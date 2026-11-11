@@ -233,6 +233,12 @@ class McpSettings extends Table {
   BoolColumn get allowReadOnlyWhileLocked =>
       boolean().withDefault(const Constant(false))();
 
+  /// When true, every tool stays available while the app is PIN-locked: the
+  /// lock covers the UI only and the vault keys stay in process memory.
+  /// Supersedes [allowReadOnlyWhileLocked]. Defaults to false.
+  BoolColumn get fullAccessWhileLocked =>
+      boolean().withDefault(const Constant(false))();
+
   /// Token-bucket refill rate in requests/second.
   IntColumn get rateLimitRps => integer().withDefault(const Constant(5))();
 
@@ -338,7 +344,7 @@ class AppDatabase extends _$AppDatabase {
   /// Written out rather than read off the registry because `drift_dev schema
   /// dump` resolves it from the source to name the snapshot it writes, and
   /// cannot evaluate a computed one. A registry test holds the two together.
-  static const int currentSchemaVersion = 22;
+  static const int currentSchemaVersion = 23;
 
   static const _runner = MigrationRunner(migrations);
 
@@ -766,6 +772,7 @@ class AppDatabase extends _$AppDatabase {
           port: data.port,
           bearerToken: data.bearerToken,
           allowReadOnlyWhileLocked: data.allowReadOnlyWhileLocked,
+          fullAccessWhileLocked: data.fullAccessWhileLocked,
           rateLimitRps: data.rateLimitRps,
           rateLimitBurst: data.rateLimitBurst,
           auditRetentionDays: data.auditRetentionDays,

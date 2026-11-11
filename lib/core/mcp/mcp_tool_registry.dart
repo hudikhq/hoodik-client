@@ -324,8 +324,10 @@ const List<Map<String, dynamic>> mcpTools = [
         'Report whether the MCP server is running, whether the app is '
         'PIN-locked, and whether the agent can mutate. No arguments. '
         'Allowed while locked. Does not return tokens, account email, or paths. '
-        'Returns {running, locked, ready}: ready is true only when the server '
-        'is running and the user is unlocked.',
+        'Returns {running, locked, ready, access}: locked is the app UI PIN '
+        'lock; ready is true when every tool, writes included, will be '
+        'served right now (unlocked, or locked with full access on); access '
+        'is what a locked app allows: full, read_only or none.',
     'inputSchema': {'type': 'object', 'properties': {}},
   },
 ];

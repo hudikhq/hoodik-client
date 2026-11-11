@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/mcp/mcp_client_configs.dart';
+import '../../../core/mcp/mcp_locked_access.dart';
 import '../../../core/mcp/mcp_server.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/database.dart';
@@ -41,7 +42,7 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
   String? _error;
   late TextEditingController _portController;
 
-  bool _allowReadOnlyWhileLocked = false;
+  McpLockedAccess _lockedAccess = McpLockedAccess.blocked;
   int _rateLimitRps = 5;
   int _rateLimitBurst = 20;
 
@@ -80,7 +81,10 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
       _port = settings?.port ?? kDefaultMcpPort;
       _portController.text = _port.toString();
       _bearerToken = loaded.plaintext ?? '';
-      _allowReadOnlyWhileLocked = settings?.allowReadOnlyWhileLocked ?? false;
+      _lockedAccess = McpLockedAccess.fromFlags(
+        allowReadOnly: settings?.allowReadOnlyWhileLocked ?? false,
+        fullAccess: settings?.fullAccessWhileLocked ?? false,
+      );
       _rateLimitRps = settings?.rateLimitRps ?? 5;
       _rateLimitBurst = settings?.rateLimitBurst ?? 20;
       _loading = false;
@@ -114,7 +118,8 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
         enabled: Value(_enabled),
         port: Value(_port),
         bearerToken: bearerTokenValue,
-        allowReadOnlyWhileLocked: Value(_allowReadOnlyWhileLocked),
+        allowReadOnlyWhileLocked: Value(_lockedAccess.allowReadOnlyFlag),
+        fullAccessWhileLocked: Value(_lockedAccess.fullAccessFlag),
         rateLimitRps: Value(_rateLimitRps),
         rateLimitBurst: Value(_rateLimitBurst),
       ),
@@ -122,8 +127,8 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
     ref.invalidate(mcpSettingsProvider);
   }
 
-  Future<void> _setAllowReadOnlyWhileLocked(bool value) async {
-    setState(() => _allowReadOnlyWhileLocked = value);
+  Future<void> _setLockedAccess(McpLockedAccess value) async {
+    setState(() => _lockedAccess = value);
     await _saveSettings();
   }
 
@@ -475,10 +480,10 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
                   ),
                   const SizedBox(height: 16),
                   McpSecuritySettings(
-                    allowReadOnlyWhileLocked: _allowReadOnlyWhileLocked,
+                    lockedAccess: _lockedAccess,
                     rateLimitRps: _rateLimitRps,
                     rateLimitBurst: _rateLimitBurst,
-                    onAllowReadOnlyChanged: _setAllowReadOnlyWhileLocked,
+                    onLockedAccessChanged: _setLockedAccess,
                     onRateLimitRpsChanged: _setRateLimitRps,
                     onRateLimitBurstChanged: _setRateLimitBurst,
                   ),

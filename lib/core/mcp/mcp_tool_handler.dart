@@ -6,6 +6,7 @@ import '../api/api_client.dart';
 import '../search/search_rank.dart';
 import 'find_in_note.dart';
 import 'mcp_gateway.dart';
+import 'mcp_locked_access.dart';
 import 'mcp_protocol.dart';
 
 /// Maximum file size for read/write operations (50 MB).
@@ -41,6 +42,7 @@ abstract class McpToolDispatcher {
 class McpToolHandler implements McpToolDispatcher {
   final McpGateway _gateway;
   final bool Function() _isLocked;
+  final McpLockedAccess Function() _lockedAccess;
 
   /// Serializes mutating tools so two in-flight encrypts cannot overlap
   /// on the FFI path (the iOS/macOS AOT SIGSEGV at 0xf).
@@ -56,8 +58,12 @@ class McpToolHandler implements McpToolDispatcher {
     'update_note',
   };
 
-  McpToolHandler(this._gateway, {bool Function()? isLocked})
-    : _isLocked = isLocked ?? (() => false);
+  McpToolHandler(
+    this._gateway, {
+    bool Function()? isLocked,
+    McpLockedAccess Function()? lockedAccess,
+  }) : _isLocked = isLocked ?? (() => false),
+       _lockedAccess = lockedAccess ?? (() => McpLockedAccess.blocked);
 
   @override
   Future<Map<String, dynamic>> handleToolCall(McpRequest request) async {
@@ -597,9 +603,19 @@ class McpToolHandler implements McpToolDispatcher {
     };
   }
 
+  /// `locked` is the UI PIN lock. `ready` is whether every tool, writes
+  /// included, will be served right now, which stays true while locked when
+  /// the user opted into full access. `access` names what a locked app
+  /// allows: `full`, `read_only` or `none`; always `full` when unlocked.
   Map<String, dynamic> _health() {
     final locked = _isLocked();
-    return {'running': true, 'locked': locked, 'ready': !locked};
+    final access = locked ? _lockedAccess() : McpLockedAccess.full;
+    return {
+      'running': true,
+      'locked': locked,
+      'ready': access == McpLockedAccess.full,
+      'access': access.wireName,
+    };
   }
 
   Future<Map<String, dynamic>> _updateNote(Map<String, dynamic> args) async {

@@ -239,18 +239,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountMcpActivityHeader => 'AKTIVITÄT';
 
   @override
-  String get accountMcpAllowReadOnlyOff =>
-      'Bei PIN-Sperre ist jeglicher Agentenzugriff pausiert';
-
-  @override
-  String get accountMcpAllowReadOnlyOn =>
-      'Agenten dürfen bei PIN-Sperre Dateien auflisten und durchsuchen';
-
-  @override
-  String get accountMcpAllowReadOnlyTitle =>
-      'Lesezugriff im gesperrten Zustand erlauben';
-
-  @override
   String get accountMcpBearerToken => 'Bearer-Token';
 
   @override
@@ -306,8 +294,36 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get accountMcpLockedAccessBlocked => 'Agenten pausieren';
+
+  @override
+  String get accountMcpLockedAccessBlockedHint =>
+      'Bei PIN-Sperre ist jeglicher Agentenzugriff pausiert';
+
+  @override
+  String get accountMcpLockedAccessFull => 'MCP entsperrt lassen';
+
+  @override
+  String get accountMcpLockedAccessFullHint =>
+      'Agenten behalten bei PIN-Sperre vollen Zugriff, auch zum Schreiben';
+
+  @override
+  String get accountMcpLockedAccessReadOnly => 'Nur lesen';
+
+  @override
+  String get accountMcpLockedAccessReadOnlyHint =>
+      'Agenten dürfen bei PIN-Sperre Dateien auflisten und durchsuchen';
+
+  @override
+  String get accountMcpLockedAccessTitle => 'Wenn Hoodik gesperrt ist';
+
+  @override
   String get accountMcpLockedFootnote =>
       'Wenn die App mit einer PIN gesperrt ist, müssen Sie sie zum Entschlüsseln von Dateiinhalten entsperren. Der Lesezugriff gibt nur verschlüsselte Metadaten preis, die der Server ohnehin kennt.';
+
+  @override
+  String get accountMcpLockedFullWarning =>
+      'MCP entsperrt lassen sperrt nur das App-Fenster. Ihre Tresorschlüssel bleiben im Speicher, daher kann jeder Agent mit dem Token Ihre Dateien lesen und ändern, bis Sie Hoodik beenden oder dies ausschalten.';
 
   @override
   String get accountMcpNoAgentActivity => 'Noch keine Agentenaktivität';

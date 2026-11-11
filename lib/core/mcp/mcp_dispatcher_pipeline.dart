@@ -6,6 +6,7 @@ import 'mcp_audit_logger.dart';
 import 'mcp_auditing_dispatcher.dart';
 import 'mcp_gateway.dart';
 import 'mcp_lock_gating_dispatcher.dart';
+import 'mcp_locked_access.dart';
 import 'mcp_rate_limiting_dispatcher.dart';
 import 'mcp_tool_handler.dart';
 
@@ -46,6 +47,7 @@ buildMcpDispatcherPipeline({
   final inner = McpToolHandler(
     ProductionMcpGateway(ref),
     isLocked: () => ref.read(isLockedProvider),
+    lockedAccess: () => mcpLockedAccessFor(ref, hooks.accountIdResolver()),
   );
 
   final auditing = AuditingMcpToolDispatcher(
@@ -60,7 +62,11 @@ buildMcpDispatcherPipeline({
     auditLogger: auditLogger,
     isLockedResolver: () => ref.read(isLockedProvider),
     allowReadOnlyWhileLockedResolver: () =>
-        _mcpAllowReadOnlyWhileLocked(ref, hooks.accountIdResolver()),
+        mcpLockedAccessFor(ref, hooks.accountIdResolver()) ==
+        McpLockedAccess.readOnly,
+    fullAccessWhileLockedResolver: () =>
+        mcpLockedAccessFor(ref, hooks.accountIdResolver()) ==
+        McpLockedAccess.full,
     bearerTokenResolver: hooks.bearerTokenResolver,
     accountIdResolver: hooks.accountIdResolver,
   );
@@ -77,12 +83,20 @@ buildMcpDispatcherPipeline({
   return (dispatcher: rateLimiting, rateLimiter: rateLimiting);
 }
 
-bool _mcpAllowReadOnlyWhileLocked(Ref ref, String? accountId) {
-  if (accountId == null) return false;
+/// What the given account's settings allow while the app is PIN-locked.
+/// Anything not yet loaded, or loaded for another account, reads as
+/// [McpLockedAccess.blocked].
+McpLockedAccess mcpLockedAccessFor(Ref ref, String? accountId) {
+  if (accountId == null) return McpLockedAccess.blocked;
   final async = ref.read(mcpSettingsProvider);
   final settings = async.valueOrNull;
-  if (settings == null || settings.accountId != accountId) return false;
-  return settings.allowReadOnlyWhileLocked;
+  if (settings == null || settings.accountId != accountId) {
+    return McpLockedAccess.blocked;
+  }
+  return McpLockedAccess.fromFlags(
+    allowReadOnly: settings.allowReadOnlyWhileLocked,
+    fullAccess: settings.fullAccessWhileLocked,
+  );
 }
 
 RateLimitSettings _resolveRateLimitSettings(Ref ref, String? accountId) {

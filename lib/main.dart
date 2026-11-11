@@ -11,6 +11,7 @@ import 'core/platform/tray_integration.dart';
 import 'core/services/connect_link.dart';
 import 'core/services/preferences.dart';
 import 'core/services/share_handler.dart';
+import 'core/mcp/mcp_locked_access.dart';
 import 'core/storage/at_rest_cipher.dart';
 import 'core/storage/no_backup.dart';
 import 'core/theme/hoodik_theme.dart';
@@ -177,13 +178,34 @@ class _HoodikAppState extends ConsumerState<HoodikApp>
       _maybeRunMcpRetention();
     } else if (state == AppLifecycleState.paused) {
       _pausedAt = DateTime.now();
-      client.stopSessionRefreshTimer();
+      if (!_mcpKeepsSessionAlive()) client.stopSessionRefreshTimer();
     } else if (state == AppLifecycleState.inactive) {
       // Don't record _pausedAt for inactive — it fires for permission
       // dialogs, notification shade, etc. Only true backgrounding (paused)
       // should trigger a lock.
-      client.stopSessionRefreshTimer();
+      if (!_mcpKeepsSessionAlive()) client.stopSessionRefreshTimer();
     }
+  }
+
+  /// True when the MCP server is serving agents that are allowed to keep
+  /// working while the app is locked, so the session must not lapse behind
+  /// a locked screen. Only affects session refresh; the PIN lock of the UI
+  /// still happens as before.
+  bool _mcpKeepsSessionAlive() {
+    final server = ref.read(mcpServerProvider);
+    final account = ref.read(activeAccountProvider);
+    final settings = ref.read(mcpSettingsProvider).valueOrNull;
+    final forAccount =
+        account != null && settings != null && settings.accountId == account.id;
+    return mcpKeepsSessionAlive(
+      serverRunning: server?.isRunning ?? false,
+      lockedAccess: forAccount
+          ? McpLockedAccess.fromFlags(
+              allowReadOnly: settings.allowReadOnlyWhileLocked,
+              fullAccess: settings.fullAccessWhileLocked,
+            )
+          : McpLockedAccess.blocked,
+    );
   }
 
   /// Check if the app should be locked behind a PIN overlay after resuming.

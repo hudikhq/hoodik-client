@@ -237,18 +237,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get accountMcpActivityHeader => 'AKTIVNOST';
 
   @override
-  String get accountMcpAllowReadOnlyOff =>
-      'Sav pristup agenata pauziran dok je aplikacija zaključana PIN-om';
-
-  @override
-  String get accountMcpAllowReadOnlyOn =>
-      'Agenti mogu listati i pretraživati datoteke dok je aplikacija zaključana PIN-om';
-
-  @override
-  String get accountMcpAllowReadOnlyTitle =>
-      'Dopusti pristup samo za čitanje dok je zaključano';
-
-  @override
   String get accountMcpBearerToken => 'Bearer token';
 
   @override
@@ -304,8 +292,36 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get accountMcpLockedAccessBlocked => 'Pauziraj agente';
+
+  @override
+  String get accountMcpLockedAccessBlockedHint =>
+      'Sav pristup agenata pauziran dok je aplikacija zaključana PIN-om';
+
+  @override
+  String get accountMcpLockedAccessFull => 'Drži MCP otključanim';
+
+  @override
+  String get accountMcpLockedAccessFullHint =>
+      'Agenti zadržavaju puni pristup, uključujući pisanje, dok je aplikacija zaključana PIN-om';
+
+  @override
+  String get accountMcpLockedAccessReadOnly => 'Samo čitanje';
+
+  @override
+  String get accountMcpLockedAccessReadOnlyHint =>
+      'Agenti mogu listati i pretraživati datoteke dok je aplikacija zaključana PIN-om';
+
+  @override
+  String get accountMcpLockedAccessTitle => 'Kad je Hoodik zaključan';
+
+  @override
   String get accountMcpLockedFootnote =>
       'Dok je aplikacija zaključana PIN-om, za dekriptiranje sadržaja datoteka moraš otključati. Pristup samo za čitanje izlaže samo enkriptirane metapodatke koje server ionako zna.';
+
+  @override
+  String get accountMcpLockedFullWarning =>
+      'Drži MCP otključanim zaključava samo prozor aplikacije. Ključevi trezora ostaju u memoriji, pa svaki agent s tokenom može čitati i mijenjati tvoje datoteke dok ne zatvoriš Hoodik ili ovo ne isključiš.';
 
   @override
   String get accountMcpNoAgentActivity => 'Još nema aktivnosti agenata';

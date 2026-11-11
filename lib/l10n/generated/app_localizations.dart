@@ -504,24 +504,6 @@ abstract class AppLocalizations {
   /// **'ACTIVITY'**
   String get accountMcpActivityHeader;
 
-  /// No description provided for @accountMcpAllowReadOnlyOff.
-  ///
-  /// In en, this message translates to:
-  /// **'All agent access paused when PIN-locked'**
-  String get accountMcpAllowReadOnlyOff;
-
-  /// No description provided for @accountMcpAllowReadOnlyOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents may list and search files when PIN-locked'**
-  String get accountMcpAllowReadOnlyOn;
-
-  /// No description provided for @accountMcpAllowReadOnlyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow read-only access while locked'**
-  String get accountMcpAllowReadOnlyTitle;
-
   /// No description provided for @accountMcpBearerToken.
   ///
   /// In en, this message translates to:
@@ -618,11 +600,59 @@ abstract class AppLocalizations {
   /// **'Last agent call {time}'**
   String accountMcpLastAgentCall(String time);
 
+  /// No description provided for @accountMcpLockedAccessBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause agents'**
+  String get accountMcpLockedAccessBlocked;
+
+  /// No description provided for @accountMcpLockedAccessBlockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All agent access paused when PIN-locked'**
+  String get accountMcpLockedAccessBlockedHint;
+
+  /// No description provided for @accountMcpLockedAccessFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep MCP unlocked'**
+  String get accountMcpLockedAccessFull;
+
+  /// No description provided for @accountMcpLockedAccessFullHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents keep full access, writes included, when PIN-locked'**
+  String get accountMcpLockedAccessFullHint;
+
+  /// No description provided for @accountMcpLockedAccessReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get accountMcpLockedAccessReadOnly;
+
+  /// No description provided for @accountMcpLockedAccessReadOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents may list and search files when PIN-locked'**
+  String get accountMcpLockedAccessReadOnlyHint;
+
+  /// No description provided for @accountMcpLockedAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When Hoodik is locked'**
+  String get accountMcpLockedAccessTitle;
+
   /// No description provided for @accountMcpLockedFootnote.
   ///
   /// In en, this message translates to:
   /// **'When the app is locked with a PIN, decrypting file content requires you to unlock. Read-only access exposes only encrypted metadata the server already knows.'**
   String get accountMcpLockedFootnote;
+
+  /// No description provided for @accountMcpLockedFullWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep MCP unlocked locks the app window only. Your vault keys stay in memory, so any agent with the token can read and change your files until you quit Hoodik or turn this off.'**
+  String get accountMcpLockedFullWarning;
 
   /// No description provided for @accountMcpNoAgentActivity.
   ///

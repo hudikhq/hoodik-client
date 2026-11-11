@@ -120,6 +120,7 @@ Future<void> _setMcpEnabled(WidgetRef ref, bool enabled) async {
       allowReadOnlyWhileLocked: Value(
         current?.allowReadOnlyWhileLocked ?? false,
       ),
+      fullAccessWhileLocked: Value(current?.fullAccessWhileLocked ?? false),
       rateLimitRps: Value(current?.rateLimitRps ?? 5),
       rateLimitBurst: Value(current?.rateLimitBurst ?? 20),
       auditRetentionDays: Value(current?.auditRetentionDays ?? 30),

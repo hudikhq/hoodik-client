@@ -238,18 +238,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountMcpActivityHeader => 'ACTIVITÉ';
 
   @override
-  String get accountMcpAllowReadOnlyOff =>
-      'Tout accès des agents est suspendu quand l’application est verrouillée';
-
-  @override
-  String get accountMcpAllowReadOnlyOn =>
-      'Les agents peuvent lister et rechercher les fichiers quand l’application est verrouillée';
-
-  @override
-  String get accountMcpAllowReadOnlyTitle =>
-      'Autoriser l’accès en lecture seule pendant le verrouillage';
-
-  @override
   String get accountMcpBearerToken => 'Jeton Bearer';
 
   @override
@@ -305,8 +293,36 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get accountMcpLockedAccessBlocked => 'Suspendre les agents';
+
+  @override
+  String get accountMcpLockedAccessBlockedHint =>
+      'Tout accès des agents est suspendu quand l\'application est verrouillée';
+
+  @override
+  String get accountMcpLockedAccessFull => 'Garder MCP déverrouillé';
+
+  @override
+  String get accountMcpLockedAccessFullHint =>
+      'Les agents gardent un accès complet, écriture comprise, quand l\'application est verrouillée';
+
+  @override
+  String get accountMcpLockedAccessReadOnly => 'Lecture seule';
+
+  @override
+  String get accountMcpLockedAccessReadOnlyHint =>
+      'Les agents peuvent lister et rechercher les fichiers quand l\'application est verrouillée';
+
+  @override
+  String get accountMcpLockedAccessTitle => 'Quand Hoodik est verrouillé';
+
+  @override
   String get accountMcpLockedFootnote =>
       'Lorsque l’application est verrouillée par un code PIN, le déchiffrement du contenu des fichiers nécessite un déverrouillage. L’accès en lecture seule n’expose que des métadonnées chiffrées que le serveur connaît déjà.';
+
+  @override
+  String get accountMcpLockedFullWarning =>
+      'Garder MCP déverrouillé ne verrouille que la fenêtre de l\'application. Vos clés du coffre restent en mémoire, donc tout agent disposant du jeton peut lire et modifier vos fichiers jusqu\'à ce que vous quittiez Hoodik ou désactiviez cette option.';
 
   @override
   String get accountMcpNoAgentActivity =>

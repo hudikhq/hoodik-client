@@ -1,5 +1,6 @@
 import '../utils/logger.dart';
 import 'mcp_audit_logger.dart';
+import 'mcp_locked_access.dart';
 import 'mcp_protocol.dart';
 import 'mcp_tool_handler.dart';
 
@@ -25,18 +26,24 @@ const Set<String> _readOnlyMcpTools = {
 bool isReadOnlyMcpTool(String toolName) => _readOnlyMcpTools.contains(toolName);
 
 /// Decorator stacked in front of the real dispatcher that refuses tool calls
-/// while the app is PIN-locked. See MCP.md for why: while the UI
-/// is locked we treat the decrypted private key as unavailable even though
-/// it is technically still in memory, so an agent cannot use a cached
-/// session to pull plaintext past a lock.
+/// while the app is PIN-locked. By default, while the UI is locked we treat
+/// the decrypted private key as unavailable even though it is technically
+/// still in memory, so an agent cannot use a cached session to pull
+/// plaintext past a lock.
 ///
-/// Read-only tools (ones that do not decrypt file content) can optionally be
-/// allowed through when the user opts in via settings. Default is deny-all.
+/// Two opt-ins loosen that, resolved through [McpLockedAccess]:
+/// - read-only: tools that do not decrypt file content are allowed through.
+/// - full access: every tool is allowed through. The lock then covers the UI
+///   only, and the vault keys staying in memory is the point. Supersedes
+///   read-only.
+///
+/// Default is deny-all (except `health`).
 class LockGatingMcpToolDispatcher implements McpToolDispatcher {
   final McpToolDispatcher _inner;
   final McpAuditLogger _auditLogger;
   final bool Function() _isLockedResolver;
   final bool Function() _allowReadOnlyWhileLockedResolver;
+  final bool Function() _fullAccessWhileLockedResolver;
   final String Function() _bearerTokenResolver;
   final String? Function() _accountIdResolver;
   final Logger _log;
@@ -46,6 +53,7 @@ class LockGatingMcpToolDispatcher implements McpToolDispatcher {
     required McpAuditLogger auditLogger,
     required bool Function() isLockedResolver,
     required bool Function() allowReadOnlyWhileLockedResolver,
+    bool Function()? fullAccessWhileLockedResolver,
     required String Function() bearerTokenResolver,
     required String? Function() accountIdResolver,
     Logger log = const Logger('mcp.dispatch'),
@@ -53,6 +61,7 @@ class LockGatingMcpToolDispatcher implements McpToolDispatcher {
        _auditLogger = auditLogger,
        _isLockedResolver = isLockedResolver,
        _allowReadOnlyWhileLockedResolver = allowReadOnlyWhileLockedResolver,
+       _fullAccessWhileLockedResolver = fullAccessWhileLockedResolver ?? _never,
        _bearerTokenResolver = bearerTokenResolver,
        _accountIdResolver = accountIdResolver,
        _log = log;
@@ -63,9 +72,17 @@ class LockGatingMcpToolDispatcher implements McpToolDispatcher {
       return _inner.handleToolCall(request);
     }
 
+    final access = McpLockedAccess.fromFlags(
+      allowReadOnly: _allowReadOnlyWhileLockedResolver(),
+      fullAccess: _fullAccessWhileLockedResolver(),
+    );
+    if (access == McpLockedAccess.full) {
+      return _inner.handleToolCall(request);
+    }
+
     final params = request.params ?? {};
     final toolName = params['name'] as String? ?? '';
-    final allowReadOnly = _allowReadOnlyWhileLockedResolver();
+    final allowReadOnly = access == McpLockedAccess.readOnly;
     // health is always allowed while locked so an agent can discover that
     // writes are paused. Other read-only tools still need the user opt-in.
     if (toolName == 'health' ||
@@ -101,3 +118,5 @@ class LockGatingMcpToolDispatcher implements McpToolDispatcher {
     return mcpErrorResponse(request.id, mcpErrorUserLocked, message);
   }
 }
+
+bool _never() => false;
