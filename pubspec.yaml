@@ -38,7 +38,7 @@ dependencies:
     # File system
     path_provider: ^2.1.5
     share_plus: ^10.1.4
-    file_picker: ^8.1.7
+    file_picker: ^11.0.3
     image_picker: ^1.1.2
 
     # Desktop drag-and-drop
