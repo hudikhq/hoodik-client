@@ -165,7 +165,7 @@ class ApiClient implements FilesClientAuth {
             }
 
             try {
-              final refreshResp = await _dio.post('/api/auth/refresh');
+              final refreshResp = await refreshOnce();
               final authResp = AuthResponse.fromResponse(refreshResp);
               updateSessionExpiry(authResp);
 
@@ -293,7 +293,7 @@ class ApiClient implements FilesClientAuth {
   /// (upload / download) so individual chunk requests don't hit 401.
   Future<void> ensureFreshSession() async {
     try {
-      final resp = await _dio.post('/api/auth/refresh');
+      final resp = await refreshOnce();
       final authResp = AuthResponse.fromResponse(resp);
       updateSessionExpiry(authResp);
     } catch (e) {
@@ -329,6 +329,8 @@ class ApiClient implements FilesClientAuth {
     _refreshTimer?.cancel();
     _refreshTimer = null;
     _refreshing = false;
+    _refreshRetryAt = null;
+    _refreshBackoff = _minRefreshBackoff;
   }
 
   Future<void> _checkAndRefresh() async {
@@ -339,6 +341,8 @@ class ApiClient implements FilesClientAuth {
 
     if (untilExpire > 60) return;
     if (_refreshing) return;
+    final retryAt = _refreshRetryAt;
+    if (retryAt != null && DateTime.now().isBefore(retryAt)) return;
 
     try {
       _refreshing = true;
@@ -346,16 +350,76 @@ class ApiClient implements FilesClientAuth {
         'refreshing session',
         fields: {'until_expire_seconds': untilExpire},
       );
-      final resp = await _dio.post('/api/auth/refresh');
+      final resp = await refreshOnce();
       final authResp = AuthResponse.fromResponse(resp);
       updateSessionExpiry(authResp);
       _refreshing = false;
+      _refreshRetryAt = null;
+      _refreshBackoff = _minRefreshBackoff;
       _log.info('session refreshed');
     } catch (e) {
       _refreshing = false;
+      if (!isSessionRejection(e)) {
+        // Network down, timeout, or server error: typical right after the
+        // Mac wakes from sleep before Wi-Fi is back. The session may still be
+        // valid, so keep the keys and retry with backoff instead of logging
+        // out. Only an explicit rejection from the server ends the session.
+        _refreshRetryAt = DateTime.now().add(_refreshBackoff);
+        _log.warn(
+          'session refresh failed, will retry',
+          fields: {
+            'error': describeError(e),
+            'retry_in_seconds': _refreshBackoff.inSeconds,
+          },
+        );
+        final doubled = _refreshBackoff * 2;
+        _refreshBackoff = doubled > _maxRefreshBackoff
+            ? _maxRefreshBackoff
+            : doubled;
+        return;
+      }
       _log.warn('session refresh failed', fields: {'error': describeError(e)});
       onSessionExpired?.call();
     }
+  }
+
+  Future<Response<dynamic>>? _refreshInFlight;
+
+  /// POST /api/auth/refresh, shared by every caller (timer, MCP and
+  /// uploads via [ensureFreshSession], the 401 retry interceptor).
+  ///
+  /// The server rotates the refresh token on each call, so two refreshes
+  /// racing each other make the loser send an already-rotated token and get
+  /// a 401, which used to be read as an expired session and wiped the keys.
+  /// Concurrent callers now await the one request already in flight.
+  @visibleForTesting
+  Future<Response<dynamic>> refreshOnce() {
+    final inFlight = _refreshInFlight;
+    if (inFlight != null) return inFlight;
+    final request = _dio.post<dynamic>('/api/auth/refresh');
+    _refreshInFlight = request;
+    request
+        .then<void>((_) {}, onError: (Object _) {})
+        .whenComplete(() {
+          if (identical(_refreshInFlight, request)) _refreshInFlight = null;
+        });
+    return request;
+  }
+
+  static const _minRefreshBackoff = Duration(seconds: 5);
+  static const _maxRefreshBackoff = Duration(seconds: 60);
+  DateTime? _refreshRetryAt;
+  Duration _refreshBackoff = _minRefreshBackoff;
+
+  /// True when [e] is the server saying the session is no longer valid
+  /// (401/403), as opposed to a transient network or server failure.
+  @visibleForTesting
+  static bool isSessionRejection(Object e) {
+    if (e is DioException) {
+      final status = e.response?.statusCode;
+      return status == 401 || status == 403;
+    }
+    return false;
   }
 
   /// Whether this client has an active session (cookie or header token).
