@@ -100,5 +100,10 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- API 30+ hides these from PackageManager unless declared. Without
+             them a real Play install looks like Play is missing and in-app
+             updates never run. -->
+        <package android:name="com.android.vending" />
+        <package android:name="com.google.android.gms" />
     </queries>
 </manifest>

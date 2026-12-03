@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'server_version.dart';
 
@@ -78,13 +80,60 @@ bool appUpdateAvailable({
   return compareSemver(current, store.version) < 0;
 }
 
+/// Installer package name for an app installed or updated by Google Play.
+const String kGooglePlayInstallerStore = 'com.android.vending';
+
+/// Whether the Play in-app update API may be called for this install.
+///
+/// True only when [installerStore] is [kGooglePlayInstallerStore] and both
+/// the Play Store and Play Services are installed and enabled. Null, empty,
+/// and any other installer are false, as is a device missing either package.
+/// No platform check — callers resolve the inputs.
+bool shouldUsePlayInAppUpdates({
+  required String? installerStore,
+  required bool playStoreAvailable,
+  required bool playServicesAvailable,
+}) {
+  return installerStore == kGooglePlayInstallerStore &&
+      playStoreAvailable &&
+      playServicesAvailable;
+}
+
+const _playAvailabilityChannel = MethodChannel(
+  'io.hoodik.app/play_availability',
+);
+
+/// Installer plus Play Store / Play Services availability. A missing channel,
+/// a non-Android host, or any lookup error counts as Play unavailable so the
+/// caller never touches the Play in-app update API.
+Future<bool> _playInAppUpdatesAllowed() async {
+  try {
+    final installerStore = (await PackageInfo.fromPlatform()).installerStore;
+    final availability = await _playAvailabilityChannel
+        .invokeMapMethod<Object?, Object?>('isPlayAvailable');
+    return shouldUsePlayInAppUpdates(
+      installerStore: installerStore,
+      playStoreAvailable: availability?['playStore'] == true,
+      playServicesAvailable: availability?['playServices'] == true,
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
 /// Starts Google Play's flexible in-app update when a newer build is live on
-/// Play. No-op that never throws off Android or on non-Play installs — the
-/// App Store path covers iOS/macOS. Returns `true` once the update has
-/// finished downloading and is ready to install, so the caller can offer the
-/// restart.
+/// Play.
+///
+/// Play Core shows a blocking system dialog ("Get the app from Google Play")
+/// when [InAppUpdate.checkForUpdate] runs on a sideload or a device without
+/// Play, and that dialog is not a Dart exception. Returns `false` immediately,
+/// without calling any [InAppUpdate] method, unless
+/// [shouldUsePlayInAppUpdates] is true. Never throws. Returns `true` once the
+/// update has finished downloading and is ready to install, so the caller can
+/// offer the restart.
 Future<bool> startPlayFlexibleUpdateIfAvailable() async {
   if (!Platform.isAndroid) return false;
+  if (!await _playInAppUpdatesAllowed()) return false;
   try {
     final info = await InAppUpdate.checkForUpdate();
     if (info.updateAvailability != UpdateAvailability.updateAvailable) {
