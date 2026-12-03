@@ -21,7 +21,7 @@ jobs:
             # Fast path never touches docker (only E2E does).
             HOODIK_PREFLIGHT_NO_DOCKER: "1"
         steps:
-            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
 
@@ -70,7 +70,7 @@ jobs:
               with:
                   workspaces: rust -> target
 
-            - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@009d70260b0f2e115cfa77447f8bd04c8e797064 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
@@ -88,7 +88,7 @@ jobs:
             # unless uploaded.
             - name: Upload release-check logs
               if: failure()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: release-check-logs
                   path: .release-check/
@@ -99,7 +99,7 @@ jobs:
         name: Build Verify (iOS, no codesign)
         runs-on: macos-latest
         steps:
-            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Clone hoodik (for shared Rust crates)
               uses: ./.github/actions/clone-hoodik
@@ -157,7 +157,7 @@ jobs:
             matrix:
                 mode: [direct, tar, chunk]
         steps:
-            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Free disk space
               run: |
@@ -186,7 +186,7 @@ jobs:
                   # and cache their own copy of it.
                   key: e2e-transfer
 
-            - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@009d70260b0f2e115cfa77447f8bd04c8e797064 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
@@ -227,7 +227,7 @@ jobs:
             # r2clean/ data in the same bucket.
             S3_PREFIX: ci-live/
         steps:
-            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             # The recipe falls back to MinIO defaults for any S3 variable
             # that is empty, which is right for local runs and wrong here: a
@@ -264,7 +264,7 @@ jobs:
                       ../hoodik -> target
                   key: e2e-transfer
 
-            - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@009d70260b0f2e115cfa77447f8bd04c8e797064 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
