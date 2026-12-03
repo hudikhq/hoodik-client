@@ -71,7 +71,7 @@ dependencies:
 
     # App-update nudge: Google Play in-app updates (Android) + running-version
     # lookup for the App Store version check (iOS/macOS)
-    in_app_update: ^4.2.3
+    in_app_update: ^5.0.0
     package_info_plus: ^9.0.1
 
     # Notes — PDF export of markdown content (parser + PDF builder + share sheet)
