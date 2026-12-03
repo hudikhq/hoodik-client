@@ -4121,6 +4121,21 @@ class $McpSettingsTable extends McpSettings
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _fullAccessWhileLockedMeta =
+      const VerificationMeta('fullAccessWhileLocked');
+  @override
+  late final GeneratedColumn<bool> fullAccessWhileLocked =
+      GeneratedColumn<bool>(
+        'full_access_while_locked',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("full_access_while_locked" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _rateLimitRpsMeta = const VerificationMeta(
     'rateLimitRps',
   );
@@ -4175,6 +4190,7 @@ class $McpSettingsTable extends McpSettings
     bearerToken,
     createdAt,
     allowReadOnlyWhileLocked,
+    fullAccessWhileLocked,
     rateLimitRps,
     rateLimitBurst,
     auditRetentionDays,
@@ -4233,6 +4249,15 @@ class $McpSettingsTable extends McpSettings
         allowReadOnlyWhileLocked.isAcceptableOrUnknown(
           data['allow_read_only_while_locked']!,
           _allowReadOnlyWhileLockedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('full_access_while_locked')) {
+      context.handle(
+        _fullAccessWhileLockedMeta,
+        fullAccessWhileLocked.isAcceptableOrUnknown(
+          data['full_access_while_locked']!,
+          _fullAccessWhileLockedMeta,
         ),
       );
     }
@@ -4305,6 +4330,10 @@ class $McpSettingsTable extends McpSettings
         DriftSqlType.bool,
         data['${effectivePrefix}allow_read_only_while_locked'],
       )!,
+      fullAccessWhileLocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}full_access_while_locked'],
+      )!,
       rateLimitRps: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}rate_limit_rps'],
@@ -4344,6 +4373,11 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
   /// all agent access while locked.
   final bool allowReadOnlyWhileLocked;
 
+  /// When true, every tool stays available while the app is PIN-locked: the
+  /// lock covers the UI only and the vault keys stay in process memory.
+  /// Supersedes [allowReadOnlyWhileLocked]. Defaults to false.
+  final bool fullAccessWhileLocked;
+
   /// Token-bucket refill rate in requests/second.
   final int rateLimitRps;
 
@@ -4366,6 +4400,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
     required this.bearerToken,
     required this.createdAt,
     required this.allowReadOnlyWhileLocked,
+    required this.fullAccessWhileLocked,
     required this.rateLimitRps,
     required this.rateLimitBurst,
     required this.auditRetentionDays,
@@ -4382,6 +4417,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
     map['allow_read_only_while_locked'] = Variable<bool>(
       allowReadOnlyWhileLocked,
     );
+    map['full_access_while_locked'] = Variable<bool>(fullAccessWhileLocked);
     map['rate_limit_rps'] = Variable<int>(rateLimitRps);
     map['rate_limit_burst'] = Variable<int>(rateLimitBurst);
     map['audit_retention_days'] = Variable<int>(auditRetentionDays);
@@ -4399,6 +4435,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
       bearerToken: Value(bearerToken),
       createdAt: Value(createdAt),
       allowReadOnlyWhileLocked: Value(allowReadOnlyWhileLocked),
+      fullAccessWhileLocked: Value(fullAccessWhileLocked),
       rateLimitRps: Value(rateLimitRps),
       rateLimitBurst: Value(rateLimitBurst),
       auditRetentionDays: Value(auditRetentionDays),
@@ -4422,6 +4459,9 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
       allowReadOnlyWhileLocked: serializer.fromJson<bool>(
         json['allowReadOnlyWhileLocked'],
       ),
+      fullAccessWhileLocked: serializer.fromJson<bool>(
+        json['fullAccessWhileLocked'],
+      ),
       rateLimitRps: serializer.fromJson<int>(json['rateLimitRps']),
       rateLimitBurst: serializer.fromJson<int>(json['rateLimitBurst']),
       auditRetentionDays: serializer.fromJson<int>(json['auditRetentionDays']),
@@ -4442,6 +4482,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
       'allowReadOnlyWhileLocked': serializer.toJson<bool>(
         allowReadOnlyWhileLocked,
       ),
+      'fullAccessWhileLocked': serializer.toJson<bool>(fullAccessWhileLocked),
       'rateLimitRps': serializer.toJson<int>(rateLimitRps),
       'rateLimitBurst': serializer.toJson<int>(rateLimitBurst),
       'auditRetentionDays': serializer.toJson<int>(auditRetentionDays),
@@ -4456,6 +4497,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
     String? bearerToken,
     DateTime? createdAt,
     bool? allowReadOnlyWhileLocked,
+    bool? fullAccessWhileLocked,
     int? rateLimitRps,
     int? rateLimitBurst,
     int? auditRetentionDays,
@@ -4468,6 +4510,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
     createdAt: createdAt ?? this.createdAt,
     allowReadOnlyWhileLocked:
         allowReadOnlyWhileLocked ?? this.allowReadOnlyWhileLocked,
+    fullAccessWhileLocked: fullAccessWhileLocked ?? this.fullAccessWhileLocked,
     rateLimitRps: rateLimitRps ?? this.rateLimitRps,
     rateLimitBurst: rateLimitBurst ?? this.rateLimitBurst,
     auditRetentionDays: auditRetentionDays ?? this.auditRetentionDays,
@@ -4487,6 +4530,9 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
       allowReadOnlyWhileLocked: data.allowReadOnlyWhileLocked.present
           ? data.allowReadOnlyWhileLocked.value
           : this.allowReadOnlyWhileLocked,
+      fullAccessWhileLocked: data.fullAccessWhileLocked.present
+          ? data.fullAccessWhileLocked.value
+          : this.fullAccessWhileLocked,
       rateLimitRps: data.rateLimitRps.present
           ? data.rateLimitRps.value
           : this.rateLimitRps,
@@ -4511,6 +4557,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
           ..write('bearerToken: $bearerToken, ')
           ..write('createdAt: $createdAt, ')
           ..write('allowReadOnlyWhileLocked: $allowReadOnlyWhileLocked, ')
+          ..write('fullAccessWhileLocked: $fullAccessWhileLocked, ')
           ..write('rateLimitRps: $rateLimitRps, ')
           ..write('rateLimitBurst: $rateLimitBurst, ')
           ..write('auditRetentionDays: $auditRetentionDays, ')
@@ -4527,6 +4574,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
     bearerToken,
     createdAt,
     allowReadOnlyWhileLocked,
+    fullAccessWhileLocked,
     rateLimitRps,
     rateLimitBurst,
     auditRetentionDays,
@@ -4542,6 +4590,7 @@ class McpSetting extends DataClass implements Insertable<McpSetting> {
           other.bearerToken == this.bearerToken &&
           other.createdAt == this.createdAt &&
           other.allowReadOnlyWhileLocked == this.allowReadOnlyWhileLocked &&
+          other.fullAccessWhileLocked == this.fullAccessWhileLocked &&
           other.rateLimitRps == this.rateLimitRps &&
           other.rateLimitBurst == this.rateLimitBurst &&
           other.auditRetentionDays == this.auditRetentionDays &&
@@ -4555,6 +4604,7 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
   final Value<String> bearerToken;
   final Value<DateTime> createdAt;
   final Value<bool> allowReadOnlyWhileLocked;
+  final Value<bool> fullAccessWhileLocked;
   final Value<int> rateLimitRps;
   final Value<int> rateLimitBurst;
   final Value<int> auditRetentionDays;
@@ -4567,6 +4617,7 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
     this.bearerToken = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.allowReadOnlyWhileLocked = const Value.absent(),
+    this.fullAccessWhileLocked = const Value.absent(),
     this.rateLimitRps = const Value.absent(),
     this.rateLimitBurst = const Value.absent(),
     this.auditRetentionDays = const Value.absent(),
@@ -4580,6 +4631,7 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
     this.bearerToken = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.allowReadOnlyWhileLocked = const Value.absent(),
+    this.fullAccessWhileLocked = const Value.absent(),
     this.rateLimitRps = const Value.absent(),
     this.rateLimitBurst = const Value.absent(),
     this.auditRetentionDays = const Value.absent(),
@@ -4593,6 +4645,7 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
     Expression<String>? bearerToken,
     Expression<DateTime>? createdAt,
     Expression<bool>? allowReadOnlyWhileLocked,
+    Expression<bool>? fullAccessWhileLocked,
     Expression<int>? rateLimitRps,
     Expression<int>? rateLimitBurst,
     Expression<int>? auditRetentionDays,
@@ -4607,6 +4660,8 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
       if (createdAt != null) 'created_at': createdAt,
       if (allowReadOnlyWhileLocked != null)
         'allow_read_only_while_locked': allowReadOnlyWhileLocked,
+      if (fullAccessWhileLocked != null)
+        'full_access_while_locked': fullAccessWhileLocked,
       if (rateLimitRps != null) 'rate_limit_rps': rateLimitRps,
       if (rateLimitBurst != null) 'rate_limit_burst': rateLimitBurst,
       if (auditRetentionDays != null)
@@ -4624,6 +4679,7 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
     Value<String>? bearerToken,
     Value<DateTime>? createdAt,
     Value<bool>? allowReadOnlyWhileLocked,
+    Value<bool>? fullAccessWhileLocked,
     Value<int>? rateLimitRps,
     Value<int>? rateLimitBurst,
     Value<int>? auditRetentionDays,
@@ -4638,6 +4694,8 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
       createdAt: createdAt ?? this.createdAt,
       allowReadOnlyWhileLocked:
           allowReadOnlyWhileLocked ?? this.allowReadOnlyWhileLocked,
+      fullAccessWhileLocked:
+          fullAccessWhileLocked ?? this.fullAccessWhileLocked,
       rateLimitRps: rateLimitRps ?? this.rateLimitRps,
       rateLimitBurst: rateLimitBurst ?? this.rateLimitBurst,
       auditRetentionDays: auditRetentionDays ?? this.auditRetentionDays,
@@ -4669,6 +4727,11 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
         allowReadOnlyWhileLocked.value,
       );
     }
+    if (fullAccessWhileLocked.present) {
+      map['full_access_while_locked'] = Variable<bool>(
+        fullAccessWhileLocked.value,
+      );
+    }
     if (rateLimitRps.present) {
       map['rate_limit_rps'] = Variable<int>(rateLimitRps.value);
     }
@@ -4698,6 +4761,7 @@ class McpSettingsCompanion extends UpdateCompanion<McpSetting> {
           ..write('bearerToken: $bearerToken, ')
           ..write('createdAt: $createdAt, ')
           ..write('allowReadOnlyWhileLocked: $allowReadOnlyWhileLocked, ')
+          ..write('fullAccessWhileLocked: $fullAccessWhileLocked, ')
           ..write('rateLimitRps: $rateLimitRps, ')
           ..write('rateLimitBurst: $rateLimitBurst, ')
           ..write('auditRetentionDays: $auditRetentionDays, ')
@@ -8142,6 +8206,7 @@ typedef $$McpSettingsTableCreateCompanionBuilder =
       Value<String> bearerToken,
       Value<DateTime> createdAt,
       Value<bool> allowReadOnlyWhileLocked,
+      Value<bool> fullAccessWhileLocked,
       Value<int> rateLimitRps,
       Value<int> rateLimitBurst,
       Value<int> auditRetentionDays,
@@ -8156,6 +8221,7 @@ typedef $$McpSettingsTableUpdateCompanionBuilder =
       Value<String> bearerToken,
       Value<DateTime> createdAt,
       Value<bool> allowReadOnlyWhileLocked,
+      Value<bool> fullAccessWhileLocked,
       Value<int> rateLimitRps,
       Value<int> rateLimitBurst,
       Value<int> auditRetentionDays,
@@ -8199,6 +8265,11 @@ class $$McpSettingsTableFilterComposer
 
   ColumnFilters<bool> get allowReadOnlyWhileLocked => $composableBuilder(
     column: $table.allowReadOnlyWhileLocked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fullAccessWhileLocked => $composableBuilder(
+    column: $table.fullAccessWhileLocked,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8262,6 +8333,11 @@ class $$McpSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get fullAccessWhileLocked => $composableBuilder(
+    column: $table.fullAccessWhileLocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get rateLimitRps => $composableBuilder(
     column: $table.rateLimitRps,
     builder: (column) => ColumnOrderings(column),
@@ -8311,6 +8387,11 @@ class $$McpSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get allowReadOnlyWhileLocked => $composableBuilder(
     column: $table.allowReadOnlyWhileLocked,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get fullAccessWhileLocked => $composableBuilder(
+    column: $table.fullAccessWhileLocked,
     builder: (column) => column,
   );
 
@@ -8372,6 +8453,7 @@ class $$McpSettingsTableTableManager
                 Value<String> bearerToken = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<bool> allowReadOnlyWhileLocked = const Value.absent(),
+                Value<bool> fullAccessWhileLocked = const Value.absent(),
                 Value<int> rateLimitRps = const Value.absent(),
                 Value<int> rateLimitBurst = const Value.absent(),
                 Value<int> auditRetentionDays = const Value.absent(),
@@ -8384,6 +8466,7 @@ class $$McpSettingsTableTableManager
                 bearerToken: bearerToken,
                 createdAt: createdAt,
                 allowReadOnlyWhileLocked: allowReadOnlyWhileLocked,
+                fullAccessWhileLocked: fullAccessWhileLocked,
                 rateLimitRps: rateLimitRps,
                 rateLimitBurst: rateLimitBurst,
                 auditRetentionDays: auditRetentionDays,
@@ -8398,6 +8481,7 @@ class $$McpSettingsTableTableManager
                 Value<String> bearerToken = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<bool> allowReadOnlyWhileLocked = const Value.absent(),
+                Value<bool> fullAccessWhileLocked = const Value.absent(),
                 Value<int> rateLimitRps = const Value.absent(),
                 Value<int> rateLimitBurst = const Value.absent(),
                 Value<int> auditRetentionDays = const Value.absent(),
@@ -8410,6 +8494,7 @@ class $$McpSettingsTableTableManager
                 bearerToken: bearerToken,
                 createdAt: createdAt,
                 allowReadOnlyWhileLocked: allowReadOnlyWhileLocked,
+                fullAccessWhileLocked: fullAccessWhileLocked,
                 rateLimitRps: rateLimitRps,
                 rateLimitBurst: rateLimitBurst,
                 auditRetentionDays: auditRetentionDays,

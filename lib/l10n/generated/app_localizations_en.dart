@@ -236,18 +236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountMcpActivityHeader => 'ACTIVITY';
 
   @override
-  String get accountMcpAllowReadOnlyOff =>
-      'All agent access paused when PIN-locked';
-
-  @override
-  String get accountMcpAllowReadOnlyOn =>
-      'Agents may list and search files when PIN-locked';
-
-  @override
-  String get accountMcpAllowReadOnlyTitle =>
-      'Allow read-only access while locked';
-
-  @override
   String get accountMcpBearerToken => 'Bearer Token';
 
   @override
@@ -302,8 +290,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accountMcpLockedAccessBlocked => 'Pause agents';
+
+  @override
+  String get accountMcpLockedAccessBlockedHint =>
+      'All agent access paused when PIN-locked';
+
+  @override
+  String get accountMcpLockedAccessFull => 'Keep MCP unlocked';
+
+  @override
+  String get accountMcpLockedAccessFullHint =>
+      'Agents keep full access, writes included, when PIN-locked';
+
+  @override
+  String get accountMcpLockedAccessReadOnly => 'Read-only';
+
+  @override
+  String get accountMcpLockedAccessReadOnlyHint =>
+      'Agents may list and search files when PIN-locked';
+
+  @override
+  String get accountMcpLockedAccessTitle => 'When Hoodik is locked';
+
+  @override
   String get accountMcpLockedFootnote =>
       'When the app is locked with a PIN, decrypting file content requires you to unlock. Read-only access exposes only encrypted metadata the server already knows.';
+
+  @override
+  String get accountMcpLockedFullWarning =>
+      'Keep MCP unlocked locks the app window only. Your vault keys stay in memory, so any agent with the token can read and change your files until you quit Hoodik or turn this off.';
 
   @override
   String get accountMcpNoAgentActivity => 'No agent activity yet';

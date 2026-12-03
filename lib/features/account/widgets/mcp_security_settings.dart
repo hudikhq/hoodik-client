@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/mcp/mcp_locked_access.dart';
 import '../../../core/widgets/adaptive.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
@@ -15,24 +16,25 @@ const List<int> mcpRateLimitRpsChoices = [1, 5, 10, 25, 100];
 const List<int> mcpRateLimitBurstChoices = [5, 20, 50, 200];
 
 /// Security + throttling section of the AI Access screen. Owns three
-/// user-visible controls: allow-read-only-while-locked toggle, rate limit
-/// rps, and burst capacity. Stateless — the parent screen owns the values
-/// and receives change callbacks.
+/// user-visible controls: what agents may do while the app is locked
+/// (pause / read-only / keep MCP unlocked), rate limit rps, and burst
+/// capacity. Stateless: the parent screen owns the values and receives
+/// change callbacks.
 class McpSecuritySettings extends StatelessWidget {
   const McpSecuritySettings({
     super.key,
-    required this.allowReadOnlyWhileLocked,
+    required this.lockedAccess,
     required this.rateLimitRps,
     required this.rateLimitBurst,
-    required this.onAllowReadOnlyChanged,
+    required this.onLockedAccessChanged,
     required this.onRateLimitRpsChanged,
     required this.onRateLimitBurstChanged,
   });
 
-  final bool allowReadOnlyWhileLocked;
+  final McpLockedAccess lockedAccess;
   final int rateLimitRps;
   final int rateLimitBurst;
-  final ValueChanged<bool> onAllowReadOnlyChanged;
+  final ValueChanged<McpLockedAccess> onLockedAccessChanged;
   final ValueChanged<int> onRateLimitRpsChanged;
   final ValueChanged<int> onRateLimitBurstChanged;
 
@@ -45,28 +47,23 @@ class McpSecuritySettings extends StatelessWidget {
         AdaptiveListSection(
           header: l10n.accountMcpSecurityHeader,
           children: [
-            AdaptiveListTile(
-              leading: const Icon(CupertinoIcons.lock_shield, size: 22),
-              title: Text(l10n.accountMcpAllowReadOnlyTitle),
-              subtitle: Text(
-                allowReadOnlyWhileLocked
-                    ? l10n.accountMcpAllowReadOnlyOn
-                    : l10n.accountMcpAllowReadOnlyOff,
-              ),
-              trailing: CupertinoSwitch(
-                value: allowReadOnlyWhileLocked,
-                onChanged: onAllowReadOnlyChanged,
-              ),
+            _LockedAccessPicker(
+              current: lockedAccess,
+              onChanged: onLockedAccessChanged,
             ),
           ],
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Text(
-            l10n.accountMcpLockedFootnote,
+            lockedAccess == McpLockedAccess.full
+                ? l10n.accountMcpLockedFullWarning
+                : l10n.accountMcpLockedFootnote,
             style: TextStyle(
               fontSize: 13,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              color: lockedAccess == McpLockedAccess.full
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.5),
             ),
           ),
         ),
@@ -106,6 +103,82 @@ class McpSecuritySettings extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Short label and one-line hint for each locked-access mode.
+({String label, String hint}) _lockedAccessCopy(
+  AppLocalizations l10n,
+  McpLockedAccess access,
+) => switch (access) {
+  McpLockedAccess.blocked => (
+    label: l10n.accountMcpLockedAccessBlocked,
+    hint: l10n.accountMcpLockedAccessBlockedHint,
+  ),
+  McpLockedAccess.readOnly => (
+    label: l10n.accountMcpLockedAccessReadOnly,
+    hint: l10n.accountMcpLockedAccessReadOnlyHint,
+  ),
+  McpLockedAccess.full => (
+    label: l10n.accountMcpLockedAccessFull,
+    hint: l10n.accountMcpLockedAccessFullHint,
+  ),
+};
+
+/// One control for the three locked-access modes, so read-only and full
+/// access can never both look switched on.
+class _LockedAccessPicker extends StatelessWidget {
+  const _LockedAccessPicker({required this.current, required this.onChanged});
+
+  final McpLockedAccess current;
+  final ValueChanged<McpLockedAccess> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final copy = _lockedAccessCopy(l10n, current);
+    return AdaptiveListTile(
+      leading: const Icon(CupertinoIcons.lock_shield, size: 22),
+      title: Text(l10n.accountMcpLockedAccessTitle),
+      subtitle: Text(copy.hint),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(copy.label, style: const TextStyle(fontSize: 14)),
+          const SizedBox(width: 4),
+          const Icon(CupertinoIcons.chevron_right, size: 16),
+        ],
+      ),
+      onTap: () => _showPicker(context),
+    );
+  }
+
+  Future<void> _showPicker(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final selected = await showModalBottomSheet<McpLockedAccess>(
+      context: context,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final value in McpLockedAccess.values)
+                ListTile(
+                  title: Text(_lockedAccessCopy(l10n, value).label),
+                  subtitle: Text(_lockedAccessCopy(l10n, value).hint),
+                  trailing: value == current
+                      ? const Icon(CupertinoIcons.check_mark)
+                      : null,
+                  onTap: () => Navigator.of(context).pop(value),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected != null && selected != current) {
+      onChanged(selected);
+    }
   }
 }
 

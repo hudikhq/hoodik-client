@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hoodik_app/core/mcp/mcp_audit_logger.dart';
 import 'package:hoodik_app/core/mcp/mcp_auditing_dispatcher.dart';
 import 'package:hoodik_app/core/mcp/mcp_lock_gating_dispatcher.dart';
+import 'package:hoodik_app/core/mcp/mcp_locked_access.dart';
 import 'package:hoodik_app/core/mcp/mcp_protocol.dart';
 import 'package:hoodik_app/core/mcp/mcp_tool_handler.dart';
 import 'package:hoodik_app/core/storage/database.dart';
@@ -38,6 +39,7 @@ void main() {
 
   bool locked = false;
   bool allowReadOnly = false;
+  bool fullAccess = false;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -45,9 +47,17 @@ void main() {
     auditLogger = McpAuditLogger(db);
     locked = false;
     allowReadOnly = false;
+    fullAccess = false;
 
     auditing = AuditingMcpToolDispatcher(
-      inner: McpToolHandler(gateway, isLocked: () => locked),
+      inner: McpToolHandler(
+        gateway,
+        isLocked: () => locked,
+        lockedAccess: () => McpLockedAccess.fromFlags(
+          allowReadOnly: allowReadOnly,
+          fullAccess: fullAccess,
+        ),
+      ),
       logger: auditLogger,
       bearerTokenResolver: () => 'bearer-token',
       accountIdResolver: () => 'acct',
@@ -61,6 +71,7 @@ void main() {
     auditLogger: auditLogger,
     isLockedResolver: () => locked,
     allowReadOnlyWhileLockedResolver: () => allowReadOnly,
+    fullAccessWhileLockedResolver: () => fullAccess,
     bearerTokenResolver: () => 'bearer-token',
     accountIdResolver: () => 'acct',
   );
@@ -159,6 +170,7 @@ void main() {
       expect(text, contains('"running":true'));
       expect(text, contains('"locked":true'));
       expect(text, contains('"ready":false'));
+      expect(text, contains('"access":"none"'));
 
       final entries = await db.getMcpAuditEntries();
       expect(entries.where((e) => e.resultStatus == 'denied'), isEmpty);
@@ -175,6 +187,7 @@ void main() {
     expect(text, contains('"running":true'));
     expect(text, contains('"locked":false'));
     expect(text, contains('"ready":true'));
+    expect(text, contains('"access":"full"'));
   });
 
   test('locked + crypto tool + policy on = still denied', () async {
@@ -240,4 +253,225 @@ void main() {
       expect(entry.errorMessage ?? '', isNot(contains('secret content')));
     },
   );
+
+  group('full access while locked', () {
+    test('default stays gated: locked + write tool = denied', () async {
+      locked = true;
+
+      final response = await _call(
+        makeDispatcher(),
+        'create_note',
+        args: {'name': 'n.md', 'content': 'x'},
+      );
+      expect(_isLockedError(response), isTrue);
+      expect(gateway.files, isEmpty);
+    });
+
+    test('locked + full access = write tool served', () async {
+      locked = true;
+      fullAccess = true;
+
+      final response = await _call(
+        makeDispatcher(),
+        'write_file',
+        args: {'name': 'x.txt', 'content': 'y'},
+      );
+      expect(_isLockedError(response), isFalse);
+      expect(response['error'], isNull);
+      expect((response['result'] as Map)['isError'], isNot(true));
+      expect(gateway.files, isNotEmpty);
+
+      final entries = await db.getMcpAuditEntries();
+      expect(entries.where((e) => e.resultStatus == 'denied'), isEmpty);
+      expect(entries.where((e) => e.resultStatus == 'ok'), hasLength(1));
+    });
+
+    test(
+      'locked + full access = crypto read and mutate tools served',
+      () async {
+        locked = true;
+        fullAccess = true;
+        final dispatcher = makeDispatcher();
+
+        for (final tool in [
+          'create_directory',
+          'list_files',
+          'storage_stats',
+        ]) {
+          final response = await _call(
+            dispatcher,
+            tool,
+            args: tool == 'create_directory' ? {'name': 'd'} : const {},
+          );
+          expect(_isLockedError(response), isFalse, reason: tool);
+        }
+        final entries = await db.getMcpAuditEntries();
+        expect(entries.where((e) => e.resultStatus == 'denied'), isEmpty);
+      },
+    );
+
+    test('full access supersedes read-only when both flags are set', () async {
+      locked = true;
+      allowReadOnly = true;
+      fullAccess = true;
+
+      final response = await _call(
+        makeDispatcher(),
+        'write_file',
+        args: {'name': 'x.txt', 'content': 'y'},
+      );
+      expect(_isLockedError(response), isFalse);
+      expect(gateway.files, isNotEmpty);
+    });
+
+    test('read-only still denies writes when full access is off', () async {
+      locked = true;
+      allowReadOnly = true;
+      fullAccess = false;
+      final dispatcher = makeDispatcher();
+
+      final listed = await _call(dispatcher, 'list_files');
+      expect(_isLockedError(listed), isFalse);
+
+      final write = await _call(
+        dispatcher,
+        'write_file',
+        args: {'name': 'x.txt', 'content': 'y'},
+        id: 2,
+      );
+      expect(_isLockedError(write), isTrue);
+      expect(write['error']['message'], contains('read-only'));
+    });
+
+    test('turning full access off mid-session gates the next call', () async {
+      locked = true;
+      fullAccess = true;
+      final dispatcher = makeDispatcher();
+
+      final ok = await _call(
+        dispatcher,
+        'create_directory',
+        args: {'name': 'a'},
+      );
+      expect(_isLockedError(ok), isFalse);
+
+      fullAccess = false;
+      final denied = await _call(
+        dispatcher,
+        'create_directory',
+        args: {'name': 'b'},
+        id: 2,
+      );
+      expect(_isLockedError(denied), isTrue);
+    });
+
+    test('health while locked + full access reports ready', () async {
+      locked = true;
+      fullAccess = true;
+
+      final response = await _call(makeDispatcher(), 'health');
+      final result = response['result'] as Map<String, dynamic>;
+      final text = (result['content'] as List).first['text'] as String;
+      expect(text, contains('"locked":true'));
+      expect(text, contains('"ready":true'));
+      expect(text, contains('"access":"full"'));
+    });
+
+    test('health while locked + read-only reports not ready', () async {
+      locked = true;
+      allowReadOnly = true;
+
+      final response = await _call(makeDispatcher(), 'health');
+      final result = response['result'] as Map<String, dynamic>;
+      final text = (result['content'] as List).first['text'] as String;
+      expect(text, contains('"locked":true'));
+      expect(text, contains('"ready":false'));
+      expect(text, contains('"access":"read_only"'));
+    });
+
+    test('dispatcher without the full-access resolver stays gated', () async {
+      locked = true;
+      fullAccess = true; // ignored: resolver not wired
+      final dispatcher = LockGatingMcpToolDispatcher(
+        inner: auditing,
+        auditLogger: auditLogger,
+        isLockedResolver: () => locked,
+        allowReadOnlyWhileLockedResolver: () => false,
+        bearerTokenResolver: () => 'bearer-token',
+        accountIdResolver: () => 'acct',
+      );
+
+      final response = await _call(
+        dispatcher,
+        'write_file',
+        args: {'name': 'x.txt', 'content': 'y'},
+      );
+      expect(_isLockedError(response), isTrue);
+    });
+  });
+
+  group('McpLockedAccess', () {
+    test('fromFlags resolves the three modes, full access wins', () {
+      expect(
+        McpLockedAccess.fromFlags(allowReadOnly: false, fullAccess: false),
+        McpLockedAccess.blocked,
+      );
+      expect(
+        McpLockedAccess.fromFlags(allowReadOnly: true, fullAccess: false),
+        McpLockedAccess.readOnly,
+      );
+      expect(
+        McpLockedAccess.fromFlags(allowReadOnly: false, fullAccess: true),
+        McpLockedAccess.full,
+      );
+      expect(
+        McpLockedAccess.fromFlags(allowReadOnly: true, fullAccess: true),
+        McpLockedAccess.full,
+      );
+    });
+
+    test('persisted flags round-trip and never both set', () {
+      for (final mode in McpLockedAccess.values) {
+        expect(mode.allowReadOnlyFlag && mode.fullAccessFlag, isFalse);
+        expect(
+          McpLockedAccess.fromFlags(
+            allowReadOnly: mode.allowReadOnlyFlag,
+            fullAccess: mode.fullAccessFlag,
+          ),
+          mode,
+        );
+      }
+    });
+
+    test('session refresh kept alive only for a running, opted-in server', () {
+      expect(
+        mcpKeepsSessionAlive(
+          serverRunning: true,
+          lockedAccess: McpLockedAccess.full,
+        ),
+        isTrue,
+      );
+      expect(
+        mcpKeepsSessionAlive(
+          serverRunning: true,
+          lockedAccess: McpLockedAccess.readOnly,
+        ),
+        isTrue,
+      );
+      expect(
+        mcpKeepsSessionAlive(
+          serverRunning: true,
+          lockedAccess: McpLockedAccess.blocked,
+        ),
+        isFalse,
+      );
+      expect(
+        mcpKeepsSessionAlive(
+          serverRunning: false,
+          lockedAccess: McpLockedAccess.full,
+        ),
+        isFalse,
+      );
+    });
+  });
 }

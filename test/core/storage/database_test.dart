@@ -754,7 +754,7 @@ void main() {
         // only what is genuinely missing applies.
         final applied = await appliedNames(db);
         expect(applied, contains('add_accounts_biometric_pin'));
-        expect(applied.last, 'rebuild_pending_downloads_file_size');
+        expect(applied.last, 'add_mcp_settings_full_access_while_locked');
         expect(applied.toSet(), hasLength(applied.length));
       },
     );
@@ -872,6 +872,7 @@ void main() {
         'trusted_fingerprints': ['email', 'owner_user_id', 'fingerprint'],
         'mcp_settings': [
           'allow_read_only_while_locked',
+          'full_access_while_locked',
           'rate_limit_rps',
           'audit_retention_days',
           'last_audit_cleanup_at',

@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/account/services/mcp_token_crypto.dart';
 import '../auth/auth_service.dart';
 import '../auth/auth_state.dart';
+import '../mcp/mcp_locked_access.dart';
 import '../mcp/mcp_server.dart';
 import '../providers.dart';
 import '../storage/database.dart';
@@ -120,6 +121,7 @@ Future<void> _setMcpEnabled(WidgetRef ref, bool enabled) async {
       allowReadOnlyWhileLocked: Value(
         current?.allowReadOnlyWhileLocked ?? false,
       ),
+      fullAccessWhileLocked: Value(current?.fullAccessWhileLocked ?? false),
       rateLimitRps: Value(current?.rateLimitRps ?? 5),
       rateLimitBurst: Value(current?.rateLimitBurst ?? 20),
       auditRetentionDays: Value(current?.auditRetentionDays ?? 30),
@@ -161,8 +163,31 @@ Future<void> _lockCurrentSession(WidgetRef ref, GoRouter router) async {
   final account = ref.read(activeAccountProvider);
   if (account?.pinEncryptedPrivateKey == null) return;
 
+  // When agents are allowed to keep working while locked, lock the UI behind
+  // the PIN overlay only. Logging out would wipe the vault keys and stop the
+  // MCP server, which defeats the setting.
+  final settings = await ref.read(databaseProvider).getMcpSettings(account!.id);
+  final server = ref.read(mcpServerProvider);
+  final lockedAccess = settings == null
+      ? McpLockedAccess.blocked
+      : McpLockedAccess.fromFlags(
+          allowReadOnly: settings.allowReadOnlyWhileLocked,
+          fullAccess: settings.fullAccessWhileLocked,
+        );
+  if (mcpKeepsSessionAlive(
+    serverRunning: server?.isRunning ?? false,
+    lockedAccess: lockedAccess,
+  )) {
+    ref.read(isLockedProvider.notifier).state = true;
+    _log.info(
+      'tray lock: ui locked, mcp kept running',
+      fields: {'access': lockedAccess.wireName},
+    );
+    await _bringAppToFront();
+    return;
+  }
+
   try {
-    final server = ref.read(mcpServerProvider);
     await server?.stop();
   } catch (e) {
     _log.warn('tray lock stop mcp failed', fields: {'error': e.toString()});
@@ -174,6 +199,6 @@ Future<void> _lockCurrentSession(WidgetRef ref, GoRouter router) async {
   ref.read(isLockedProvider.notifier).state = false;
   ref.setLoggedOut();
 
-  router.go('/auth/unlock?accountId=${account!.id}');
+  router.go('/auth/unlock?accountId=${account.id}');
   await _bringAppToFront();
 }

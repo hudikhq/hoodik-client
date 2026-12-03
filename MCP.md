@@ -98,7 +98,7 @@ Notes are editable text documents that can be updated in-place -- the preferred 
 
 | Tool | What it does |
 |------|-------------|
-| `health` | Whether MCP is running, the vault is locked, and tools are ready. Allowed while PIN-locked. |
+| `health` | Whether MCP is running, the app is PIN-locked, and tools are ready. Returns `{running, locked, ready, access}`: `ready` is true when every tool, writes included, will be served right now, and `access` is what a locked app allows (`full`, `read_only` or `none`). Allowed while PIN-locked. |
 
 ### When to use `write_file` vs `create_note`
 
