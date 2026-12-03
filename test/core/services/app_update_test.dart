@@ -185,4 +185,65 @@ void main() {
       expect(appUpdateAvailable(current: '2.0.0', store: null), isFalse);
     });
   });
+
+  group('shouldUsePlayInAppUpdates', () {
+    test('true for a Play install with Play Store and Play Services', () {
+      expect(
+        shouldUsePlayInAppUpdates(
+          installerStore: kGooglePlayInstallerStore,
+          playStoreAvailable: true,
+          playServicesAvailable: true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('false when the Play Store package is missing', () {
+      expect(
+        shouldUsePlayInAppUpdates(
+          installerStore: kGooglePlayInstallerStore,
+          playStoreAvailable: false,
+          playServicesAvailable: true,
+        ),
+        isFalse,
+      );
+    });
+
+    test('false when Play Services are missing', () {
+      expect(
+        shouldUsePlayInAppUpdates(
+          installerStore: kGooglePlayInstallerStore,
+          playStoreAvailable: true,
+          playServicesAvailable: false,
+        ),
+        isFalse,
+      );
+    });
+
+    for (final installer in <String?>[
+      null,
+      '',
+      'com.android.packageinstaller',
+      'com.google.android.packageinstaller',
+      'com.android.shell',
+      'org.fdroid.fdroid',
+      'com.amazon.venezia',
+    ]) {
+      final label = switch (installer) {
+        null => 'null',
+        '' => 'empty',
+        final name => name,
+      };
+      test('false for installer $label even when Play is available', () {
+        expect(
+          shouldUsePlayInAppUpdates(
+            installerStore: installer,
+            playStoreAvailable: true,
+            playServicesAvailable: true,
+          ),
+          isFalse,
+        );
+      });
+    }
+  });
 }
