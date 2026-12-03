@@ -4,39 +4,80 @@ description: Check out hoodik next to this repo for the shared Rust crates.
 inputs:
     pinned:
         description: >
-            A hoodik branch to build against, overriding the name pairing
-            below. Pass the HOODIK_BRANCH repository variable.
+            A hoodik branch to build against on pull requests, overriding the
+            name pairing below. Pass the HOODIK_BRANCH repository variable.
+            Ignored on push, tag, workflow_run, and workflow_dispatch, which
+            always use the SHA in HOODIK_REF.
         required: false
         default: ""
 
 runs:
     using: composite
     steps:
-        # Paired branches build against each other: a client branch that
-        # changes the FFI ships with a hoodik branch of the same name, and
-        # building it against master would fail on symbols that are not there
-        # yet. Solitary branches, and release tags, fall back to master.
+        # Pull requests (github.head_ref is set) try, in order: the pinned
+        # branch, a hoodik branch of the same name, then the SHA in HOODIK_REF.
+        # A client branch that changes the FFI can ship with a hoodik branch
+        # of the same name.
         #
-        # HOODIK_BRANCH overrides the pairing, for the two cases the name
-        # cannot express: a pair whose branches are named differently, and a
-        # release cut from a tag while the server it needs is still on a
-        # branch. Unset it once hoodik has merged, or releases keep building
-        # against a branch that no longer moves.
+        # Every other event (push to main, tags, workflow_run,
+        # workflow_dispatch) fetches that SHA and ignores HOODIK_BRANCH and
+        # branch pairing, so a tag rebuilds the same hoodik commit.
+        #
+        # Branch names come in through the environment. They are
+        # attacker-chosen text on a public repo, and interpolating them into
+        # this script would run them as shell.
         - shell: bash
           env:
-              # Through env rather than interpolated into the script: a branch
-              # name is attacker-chosen text on a public repo, and
-              # interpolation would paste it into the shell as code.
               PINNED: ${{ inputs.pinned }}
               BRANCH: ${{ github.head_ref || github.ref_name }}
+              HEAD_REF: ${{ github.head_ref }}
           run: |
-              for ref in "$PINNED" "$BRANCH" master; do
-                if [ -n "$ref" ] && git clone --depth 1 --branch "$ref" \
-                     https://github.com/hudikhq/hoodik.git ../hoodik; then
-                  echo "built against hoodik@$ref"
-                  break
-                fi
+              set -euo pipefail
+              cd "$GITHUB_WORKSPACE"
+
+              pin_file="$GITHUB_WORKSPACE/HOODIK_REF"
+              if [ ! -f "$pin_file" ]; then
+                echo "::error::HOODIK_REF is missing at the repo root" >&2
+                exit 1
+              fi
+              SHA="$(tr -d '[:space:]' < "$pin_file")"
+              if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+                echo "::error::HOODIK_REF must match ^[0-9a-f]{40}$, got: ${SHA}" >&2
+                exit 1
+              fi
+
+              fetch_pin() {
                 rm -rf ../hoodik
-              done
+                git init ../hoodik
+                git -C ../hoodik remote add origin https://github.com/hudikhq/hoodik.git
+                git -C ../hoodik fetch --depth 1 origin "$SHA"
+                git -C ../hoodik checkout --detach FETCH_HEAD
+                local got
+                got="$(git -C ../hoodik rev-parse HEAD)"
+                if [ "$got" != "$SHA" ]; then
+                  echo "::error::checked out ${got}, HOODIK_REF is ${SHA}" >&2
+                  exit 1
+                fi
+                echo "built against hoodik@${SHA}"
+              }
+
+              if [ -z "$HEAD_REF" ]; then
+                fetch_pin
+              else
+                cloned=0
+                for ref in "$PINNED" "$BRANCH"; do
+                  if [ -n "$ref" ] && git clone --depth 1 --branch "$ref" \
+                       https://github.com/hudikhq/hoodik.git ../hoodik; then
+                    echo "built against hoodik@${ref}"
+                    cloned=1
+                    break
+                  fi
+                  rm -rf ../hoodik
+                done
+                if [ "$cloned" -eq 0 ]; then
+                  fetch_pin
+                fi
+              fi
+
               test -d ../hoodik/.git
               echo "HOODIK_SHA=$(git -C ../hoodik rev-parse HEAD)" >> "$GITHUB_ENV"

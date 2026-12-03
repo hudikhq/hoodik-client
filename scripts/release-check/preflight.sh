@@ -86,6 +86,13 @@ if [ ! -d "../hoodik" ]; then
   fail "../hoodik clone not found — git clone https://github.com/hudikhq/hoodik ../hoodik"
 fi
 
+# HOODIK_REF is what release builds compile against. A different sibling HEAD
+# still builds; warn so the mismatch shows up in the preflight banner.
+pin_warn="$("$SCRIPT_DIR/../check-hoodik-pin.sh" 2>&1 >/dev/null)" || true
+if [ -n "$pin_warn" ]; then
+  rc_banner_warn "$STEP" "$pin_warn"
+fi
+
 DUR=$(( $(rc_now_ms) - START ))
 rc_banner_ok "$STEP" "$DUR" "flutter=$FLUTTER_VERSION dart=$DART_VERSION"
 rc_log_event "$STEP" "ok" "$DUR" "flutter=$FLUTTER_VERSION dart=$DART_VERSION"

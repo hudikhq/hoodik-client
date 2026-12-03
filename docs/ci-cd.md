@@ -61,36 +61,34 @@ Triggered only on version tags (`v*`). Two jobs:
 The Rust crate at `rust/` depends on `../../hoodik/transfer` and `../../hoodik/cryptfns` via local path patches. In CI, the hoodik server repo must be cloned at the correct relative path:
 
 ```
-$GITHUB_WORKSPACE/../hoodik/    <-- cloned via git clone --depth 1
+$GITHUB_WORKSPACE/../hoodik/    <-- cloned by .github/actions/clone-hoodik
 $GITHUB_WORKSPACE/              <-- hoodik-client (main checkout)
 ```
 
 The main hoodik repo is public, so no auth token is needed for the clone.
 
-**Note:** `actions/checkout@v4` restricts `path` to within `$GITHUB_WORKSPACE`, so we use `git clone --depth 1` instead for the hoodik repo.
+**Note:** `actions/checkout@v4` restricts `path` to within `$GITHUB_WORKSPACE`, so the action clones hoodik with git directly.
 
-Every workflow clones it through `.github/actions/clone-hoodik`, which picks a
-revision in this order:
+`HOODIK_REF` at the repo root is one line: the full 40-character hoodik commit SHA that release builds use. Push to `main`, tags, `workflow_run`, and `workflow_dispatch` always fetch that SHA. They ignore the `HOODIK_BRANCH` variable and branch-name pairing, so a tag rebuilds the same hoodik commit.
+
+Pull requests (`github.head_ref` is set) still try, in order:
 
 1. The `HOODIK_BRANCH` repository variable, if set and present on hoodik.
-2. A hoodik branch named the same as the branch being built. Paired branches
-   build against each other: a client branch that changes the FFI ships with a
-   hoodik branch of the same name, and building it against master would fail on
-   symbols that are not there yet.
-3. `master`.
+2. A hoodik branch named the same as the branch being built. A client branch that changes the FFI can ship with a hoodik branch of the same name.
+3. The SHA in `HOODIK_REF`.
 
-The chosen ref is echoed into the log as `built against hoodik@<ref>`.
+The chosen ref is echoed into the log as `built against hoodik@<ref>`. The resolved commit is exported as `HOODIK_SHA` for cache keys.
 
-Set `HOODIK_BRANCH` for the two cases a branch name cannot express: a pair
-whose branches are named differently, and a release cut from a tag while the
-server it needs is still on a branch — a store build otherwise links against
-master, which is the wrong server. Unset it once hoodik has merged, or every
-later release keeps building against a branch that no longer moves.
+`HOODIK_BRANCH` applies only to pull requests, and only when a branch name cannot express the pair: the branches are named differently, or the server changes are still on a hoodik branch. It does not affect a tagged release. Unset it once that hoodik branch is gone.
 
 ```bash
 gh variable set HOODIK_BRANCH --repo hudikhq/hoodik-client --body my-branch
 gh variable delete HOODIK_BRANCH --repo hudikhq/hoodik-client
 ```
+
+To bump the pin, open a pull request that replaces the SHA in `HOODIK_REF` and review that diff. CI on the pull request still uses the order above, so read the `built against hoodik@...` line. After merge, `main` and the next tag fetch the new SHA. CI has no path filter, so a pull request that only edits `HOODIK_REF` still runs the workflow.
+
+Locally, `just hoodik-pin` compares `../hoodik` to the pin. `just hoodik-checkout-pin` fetches and detaches that sibling checkout at the pinned SHA. The checkout command changes `../hoodik`, not this repo.
 
 ## Fastlane (iOS)
 
