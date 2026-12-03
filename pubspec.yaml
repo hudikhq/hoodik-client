@@ -20,7 +20,7 @@ dependencies:
     clock: ^1.1.1
 
     # State management
-    flutter_riverpod: ^2.6.1
+    flutter_riverpod: ^3.5.0
 
     # Routing
     go_router: ^14.8.1
