@@ -398,11 +398,9 @@ class ApiClient implements FilesClientAuth {
     if (inFlight != null) return inFlight;
     final request = _dio.post<dynamic>('/api/auth/refresh');
     _refreshInFlight = request;
-    request
-        .then<void>((_) {}, onError: (Object _) {})
-        .whenComplete(() {
-          if (identical(_refreshInFlight, request)) _refreshInFlight = null;
-        });
+    request.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_refreshInFlight, request)) _refreshInFlight = null;
+    });
     return request;
   }
 
