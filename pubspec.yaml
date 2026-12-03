@@ -114,7 +114,7 @@ dev_dependencies:
     #   patrol_cli 3.11.0+  pairs with  patrol 3.20.0+  (min Flutter 3.32.0)
     # Pin the package to the bottom of that range; pin the CLI separately on
     # the dev machine: `dart pub global activate patrol_cli 3.11.0`.
-    patrol: 3.20.0
+    patrol: 4.12.0
     # Lets tests swap in a fake FilePicker platform (MockPlatformInterfaceMixin).
     plugin_platform_interface: ^2.1.8
     # mutation_testing: ^0.0.5  # Phase 2 — crypto mutation coverage
