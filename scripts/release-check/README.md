@@ -85,6 +85,10 @@ Sibling repo required for the Rust path patches:
 git clone https://github.com/hudikhq/hoodik ../hoodik
 ```
 
+`HOODIK_REF` is the hoodik commit release builds use. Preflight warns when
+`../hoodik` is on a different commit. The warning does not fail the run.
+`just hoodik-checkout-pin` detaches that sibling checkout at the pin.
+
 ## Recipes
 
 ```bash
@@ -105,6 +109,8 @@ just summary                # aggregate .release-check/last-run.json
 
 just docker-hoodik-up       # boot ephemeral hoodik server on localhost:5443
 just docker-hoodik-down     # tear it down
+just hoodik-pin             # compare ../hoodik HEAD to HOODIK_REF
+just hoodik-checkout-pin    # detach ../hoodik at the pin (changes that checkout)
 
 just goldens-update-local   # regenerate goldens on the host (matches the baselines)
 just goldens-update         # regenerate goldens under docker Linux (rewrites all 40)

@@ -345,7 +345,7 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
         onComplete: isMobile
             ? () async {
                 final xFile = XFile(savePath, name: displayName);
-                await Share.shareXFiles([xFile]);
+                await SharePlus.instance.share(ShareParams(files: [xFile]));
                 try {
                   await File(savePath).delete();
                 } catch (_) {}

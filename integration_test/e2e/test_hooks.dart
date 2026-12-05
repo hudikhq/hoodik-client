@@ -140,7 +140,9 @@ class TestHooks {
     // and Patrol's hit-test reports them as not-visible. Send a "done"
     // action so the IME closes — this also fires before SetupPinScreen
     // tries to autofocus, so the PIN field becomes hit-testable.
-    await $.native.pressBack();
+    await $.platformAutomator.action(
+      android: $.platformAutomator.android.pressBack,
+    );
     await $.pumpAndSettle();
     await $.waitUntilVisible(
       $(#pinField),
@@ -177,9 +179,9 @@ class TestHooks {
     await $(FloatingActionButton).tap();
     await $('Upload File').tap();
     if (Platform.isIOS || Platform.isMacOS) {
-      await $.native.tap(Selector(text: 'Choose File'));
+      await $.platformAutomator.tap(Selector(text: 'Choose File'));
     } else if (Platform.isAndroid) {
-      await $.native.tap(Selector(text: 'Allow'));
+      await $.platformAutomator.tap(Selector(text: 'Allow'));
     }
   }
 

@@ -47,7 +47,7 @@ void main() {
       // picker (lib/features/files/widgets/file_actions_sheet.dart).
       await $(#filesFab).tap();
       await $('Upload Media').tap();
-      await $.native.tap(Selector(text: 'Choose File'));
+      await $.platformAutomator.tap(Selector(text: 'Choose File'));
 
       final upload = fixtures.png2mb;
       expect(await upload.exists(), isTrue);

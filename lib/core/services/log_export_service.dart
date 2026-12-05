@@ -139,10 +139,12 @@ class LogExportService {
   /// email pre-filled. Falls back to the default share sheet on platforms
   /// that cannot target a specific app.
   Future<void> shareViaEmail(File file) async {
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'text/plain')],
-      subject: ambientL10n.serviceBugReportSubject,
-      text: ambientL10n.serviceBugReportShareText(supportEmail),
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'text/plain')],
+        subject: ambientL10n.serviceBugReportSubject,
+        text: ambientL10n.serviceBugReportShareText(supportEmail),
+      ),
     );
   }
 

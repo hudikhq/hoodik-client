@@ -41,7 +41,9 @@ void main() {
       // Sign In leaves the soft keyboard up; SetupPinScreen mounts behind it
       // so pinField fails Patrol's hit-test until we dismiss the IME.
       await $.pumpAndSettle(timeout: const Duration(seconds: 20));
-      await $.native.pressBack();
+      await $.platformAutomator.action(
+        android: $.platformAutomator.android.pressBack,
+      );
       await $.pumpAndSettle();
 
       await $(#pinField).enterText(TestEnv.pin);

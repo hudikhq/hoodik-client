@@ -79,9 +79,12 @@ class FilesDownloadController {
         onComplete: isMobile
             ? () async {
                 final xFile = XFile(savePath, name: fileName);
-                await Share.shareXFiles([
-                  xFile,
-                ], sharePositionOrigin: shareOriginRect);
+                await SharePlus.instance.share(
+                  ShareParams(
+                    files: [xFile],
+                    sharePositionOrigin: shareOriginRect,
+                  ),
+                );
                 try {
                   await File(savePath).delete();
                 } catch (_) {}
