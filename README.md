@@ -54,6 +54,10 @@ the server.
   └── hoodik-client/  # this repo
   ```
 
+`HOODIK_REF` records the hoodik commit release builds compile against.
+`just hoodik-pin` compares your sibling checkout to that SHA.
+`just hoodik-checkout-pin` checks the sibling out at the pin and changes `../hoodik`.
+
 ### Run
 
 ```shell
@@ -113,7 +117,8 @@ transfer fix lands in every client at once:
 - **`transfer`** -- chunked upload/download with concurrent I/O, encryption, checksums
 
 Path patches in `rust/.cargo/config.toml` point at `../../hoodik/cryptfns` and
-`../../hoodik/transfer`.
+`../../hoodik/transfer`. Release builds use the hoodik commit in `HOODIK_REF`,
+so a tag does not follow hoodik `master`.
 
 ## Features
 

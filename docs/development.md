@@ -53,6 +53,24 @@ cryptfns = { path = "../../hoodik/cryptfns" }
 
 This means the main hoodik repo must be at `../../hoodik/` relative to `rust/`, which is `../hoodik/` relative to the project root.
 
+### Pinned hoodik commit
+
+`HOODIK_REF` in the repo root is the hoodik commit that release builds and non-PR CI compile against. A local sibling checkout can be on any commit. Local builds use whatever `../hoodik` currently is.
+
+```shell
+just hoodik-pin
+```
+
+That compares `git -C ../hoodik rev-parse HEAD` to `HOODIK_REF` and prints a warning when they differ. The default exit code is 0. `--strict` exits 1. `scripts/release-check/preflight.sh` runs the same check and prints the warning through the release-check banner. The run still continues.
+
+```shell
+just hoodik-checkout-pin
+```
+
+This fetches and checks out `../hoodik` in detached HEAD at the pinned SHA. It changes the sibling checkout, not this repo.
+
+To build releases against a different hoodik commit, change `HOODIK_REF` in a reviewed pull request. See [CI/CD](ci-cd.md).
+
 ### Regenerating FFI Bindings
 
 After modifying `rust/src/api.rs`:
