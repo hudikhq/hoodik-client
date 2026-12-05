@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoodik_app/core/providers.dart';
 import 'package:hoodik_app/core/services/file_operations.dart';
+import 'package:hoodik_app/core/services/hoodik_file_picker.dart';
 import 'package:hoodik_app/core/services/media_picker_channel.dart';
 import 'package:hoodik_app/core/services/sync_service.dart';
 import 'package:hoodik_app/core/services/transfer_manager.dart';
 import 'package:hoodik_app/features/files/controllers/files_upload_controller.dart';
 import 'package:hoodik_app/features/files/providers/files_notifier.dart';
 import 'package:hoodik_app/features/files/providers/files_state.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 class _FakeFileOperations extends Fake implements FileOperations {}
 
@@ -45,17 +45,17 @@ class _QuietFilesNotifier extends FilesNotifier {
   Future<void> load() async {}
 }
 
-/// Reports the load phase the way the iOS/Android native side does —
-/// `picking` once asset export starts, `done` when finished — then
+/// Reports the load phase the way the iOS/Android native side does:
+/// `picking` once asset export starts, `done` when finished, then
 /// completes with no files, as if the user cancelled.
-class _FakeFilePicker extends FilePicker with MockPlatformInterfaceMixin {
+class _FakeFilePicker extends HoodikFilePicker {
   _FakeFilePicker(this.container, {this.throwAfterLoading = false});
 
   final ProviderContainer container;
   final bool throwAfterLoading;
 
   /// [uploadPreparingProvider] observed right after the native side
-  /// signalled `picking` — the moment the "Preparing…" feedback must show.
+  /// signalled `picking`, the moment the "Preparing..." feedback must show.
   bool? preparingDuringLoad;
 
   /// Types of the transfer rows visible at the same moment.
@@ -63,18 +63,11 @@ class _FakeFilePicker extends FilePicker with MockPlatformInterfaceMixin {
 
   @override
   Future<FilePickerResult?> pickFiles({
-    String? dialogTitle,
-    String? initialDirectory,
     FileType type = FileType.any,
-    List<String>? allowedExtensions,
-    Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = true,
-    int compressionQuality = 30,
     bool allowMultiple = false,
     bool withData = false,
     bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
+    void Function(FilePickerStatus)? onFileLoading,
   }) async {
     onFileLoading?.call(FilePickerStatus.picking);
     preparingDuringLoad = container.read(uploadPreparingProvider);
@@ -90,29 +83,31 @@ class _FakeFilePicker extends FilePicker with MockPlatformInterfaceMixin {
 }
 
 void main() {
-  (ProviderContainer, FilesUploadController) setUpController({
+  (ProviderContainer, FilesUploadController, _FakeFilePicker) setUpController({
     bool throwAfterLoading = false,
   }) {
+    late final _FakeFilePicker picker;
     final container = ProviderContainer(
       overrides: [
         fileOperationsProvider.overrideWithValue(_FakeFileOperations()),
+        hoodikFilePickerProvider.overrideWith((ref) => picker),
       ],
     );
     addTearDown(container.dispose);
-    FilePicker.platform = _FakeFilePicker(
+    picker = _FakeFilePicker(container, throwAfterLoading: throwAfterLoading);
+    return (
       container,
-      throwAfterLoading: throwAfterLoading,
+      container.read(filesUploadControllerProvider(null)),
+      picker,
     );
-    return (container, container.read(filesUploadControllerProvider(null)));
   }
 
   test('media pick raises preparing during load and clears it after', () async {
-    final (container, controller) = setUpController();
+    final (container, controller, picker) = setUpController();
 
     final result = await controller.pickAndUploadMedia();
 
     expect(result, isNull);
-    final picker = FilePicker.platform as _FakeFilePicker;
     expect(picker.preparingDuringLoad, isTrue);
     expect(container.read(uploadPreparingProvider), isFalse);
   });
@@ -121,30 +116,28 @@ void main() {
   // overlay, and the row vanishes outright once the paths land — a
   // "prepared" entry in the done list would echo every upload after it.
   test('the load phase parks a transfer row and removes it after', () async {
-    final (container, controller) = setUpController();
+    final (container, controller, picker) = setUpController();
     final tm = container.read(transferManagerProvider);
 
     await controller.pickAndUploadMedia();
 
     expect(tm.transfers, isEmpty);
 
-    final picker = FilePicker.platform as _FakeFilePicker;
     expect(picker.transferTypesDuringLoad, [TransferType.uploadPrepare]);
   });
 
   test('file pick raises preparing during load and clears it after', () async {
-    final (container, controller) = setUpController();
+    final (container, controller, picker) = setUpController();
 
     final result = await controller.pickAndUploadFiles();
 
     expect(result, isNull);
-    final picker = FilePicker.platform as _FakeFilePicker;
     expect(picker.preparingDuringLoad, isTrue);
     expect(container.read(uploadPreparingProvider), isFalse);
   });
 
   test('preparing clears even when the picker throws', () async {
-    final (container, controller) = setUpController(throwAfterLoading: true);
+    final (container, controller, _) = setUpController(throwAfterLoading: true);
 
     await expectLater(controller.pickAndUploadMedia(), throwsException);
 

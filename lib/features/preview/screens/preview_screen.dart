@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io' show File, Platform;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/providers.dart';
+import '../../../core/services/hoodik_file_picker.dart';
 import '../../../core/services/plaintext_temp.dart';
 import '../../../core/widgets/app_notification.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -155,10 +155,12 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
       _nativeOverlay = true;
       final String? picked;
       try {
-        picked = await FilePicker.platform.saveFile(
-          dialogTitle: AppLocalizations.of(context).previewSaveFileTitle,
-          fileName: fileName,
-        );
+        picked = await ref
+            .read(hoodikFilePickerProvider)
+            .saveFile(
+              dialogTitle: AppLocalizations.of(context).previewSaveFileTitle,
+              fileName: fileName,
+            );
       } finally {
         _nativeOverlay = false;
       }

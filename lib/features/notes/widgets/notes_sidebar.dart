@@ -1,7 +1,6 @@
 import 'dart:io' show File, Platform;
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/providers.dart';
+import '../../../core/services/hoodik_file_picker.dart';
 import '../../../core/services/plaintext_temp.dart';
 import '../../../core/utils/l10n_lookup.dart';
 import '../../../core/widgets/adaptive.dart';
@@ -326,10 +326,12 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
         basename: displayName,
       );
     } else {
-      final picked = await FilePicker.platform.saveFile(
-        dialogTitle: _l10n.notesSaveNoteDialogTitle,
-        fileName: displayName,
-      );
+      final picked = await ref
+          .read(hoodikFilePickerProvider)
+          .saveFile(
+            dialogTitle: _l10n.notesSaveNoteDialogTitle,
+            fileName: displayName,
+          );
       if (picked == null) return; // user dismissed the save dialog — cancel
       savePath = picked;
     }

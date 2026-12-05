@@ -1,7 +1,7 @@
 name: hoodik_app
 description: "Hoodik - End-to-End Encrypted Cloud Storage"
 publish_to: "none"
-version: 2.6.2+67
+version: 2.6.2+69
 
 environment:
     sdk: ^3.11.4
@@ -38,7 +38,7 @@ dependencies:
     # File system
     path_provider: ^2.1.5
     share_plus: ^10.1.4
-    file_picker: ^8.1.7
+    file_picker: ^11.0.3
     image_picker: ^1.1.2
 
     # Desktop drag-and-drop
@@ -54,7 +54,7 @@ dependencies:
     permission_handler: ^11.3.1
 
     # Biometric authentication
-    local_auth: ^2.3.0
+    local_auth: ^3.0.2
     flutter_secure_storage: ^9.2.4
 
     # Preview
@@ -115,8 +115,6 @@ dev_dependencies:
     # Pin the package to the bottom of that range; pin the CLI separately on
     # the dev machine: `dart pub global activate patrol_cli 3.11.0`.
     patrol: 3.20.0
-    # Lets tests swap in a fake FilePicker platform (MockPlatformInterfaceMixin).
-    plugin_platform_interface: ^2.1.8
     # mutation_testing: ^0.0.5  # Phase 2 — crypto mutation coverage
 
 flutter_launcher_icons:
