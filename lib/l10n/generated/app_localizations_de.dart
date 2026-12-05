@@ -2041,6 +2041,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get linksCopyTooltip => 'Link kopieren';
 
   @override
+  String get linksCouldNotDecrypt => 'Link kann nicht entschlüsselt werden';
+
+  @override
   String linksDeleteBody(String name) {
     return 'Dies entfernt den Freigabelink für „$name“. Die Datei selbst wird nicht gelöscht.';
   }
@@ -2108,6 +2111,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get linksSetExpiry => 'Ablaufdatum festlegen';
+
+  @override
+  String get linksUnknownCipher =>
+      'Verschlüsselter Link (aktualisieren Sie die App, um ihn anzuzeigen)';
 
   @override
   String linksUpdateFailed(String error) {

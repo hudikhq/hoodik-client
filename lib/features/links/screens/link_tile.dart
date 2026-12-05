@@ -8,8 +8,18 @@ import '../../../core/widgets/app_icons.dart';
 import '../../../core/theme/hoodik_scheme.dart';
 import '../../../core/widgets/adaptive_menu.dart';
 
+/// Why a link row could not be opened. The row stays in the list so the
+/// owner can still delete it and, when the link key unwrapped, copy the URL.
+enum LinkUndecryptable {
+  /// `cipher` is neither null, ascon128a, nor aegis256.
+  unknownCipher,
+
+  /// The link key or the name ciphertext did not decrypt.
+  decryptFailed,
+}
+
 /// Decrypted public-link row for display. Names, sizes, and thumbnails are
-/// decrypted client-side before reaching this model — the server never holds
+/// decrypted client-side before reaching this model. The server never holds
 /// the plaintext.
 class LinkItem {
   final String id;
@@ -22,6 +32,7 @@ class LinkItem {
   final int? expiresAt;
   final String linkKeyHex;
   final Uint8List? thumbnailBytes;
+  final LinkUndecryptable? undecryptable;
 
   const LinkItem({
     required this.id,
@@ -34,7 +45,20 @@ class LinkItem {
     this.expiresAt,
     required this.linkKeyHex,
     this.thumbnailBytes,
+    this.undecryptable,
   });
+
+  bool get isUndecryptable => undecryptable != null;
+
+  /// The URL fragment is the link key. Without it the copied URL cannot
+  /// be opened, so copy and share stay disabled.
+  bool get canCopyUrl => linkKeyHex.isNotEmpty;
+
+  String displayName(AppLocalizations l10n) => switch (undecryptable) {
+    LinkUndecryptable.unknownCipher => l10n.linksUnknownCipher,
+    LinkUndecryptable.decryptFailed => l10n.linksCouldNotDecrypt,
+    null => name,
+  };
 
   bool get isExpired {
     if (expiresAt == null) return false;
@@ -54,6 +78,7 @@ class LinkItem {
     expiresAt: expiresAt,
     linkKeyHex: linkKeyHex,
     thumbnailBytes: bytes,
+    undecryptable: undecryptable,
   );
 }
 
@@ -85,7 +110,7 @@ class LinkTile extends StatelessWidget {
     return ListTile(
       leading: _leading(context, expired),
       title: Text(
-        link.name,
+        link.displayName(l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(color: expired ? context.colors.textMuted : null),
@@ -103,25 +128,26 @@ class LinkTile extends StatelessWidget {
           IconButton(
             icon: Icon(AppIcons.copy, size: 18),
             tooltip: l10n.linksCopyTooltip,
-            onPressed: onCopy,
+            onPressed: link.canCopyUrl ? onCopy : null,
             color: context.colors.iconMuted,
           ),
           AdaptiveMenuButton(
             icon: AppIcons.overflowVertical,
             tooltip: l10n.notesMore,
             builder: (ctx) => [
-              AdaptiveMenuAction(
-                icon: AppIcons.share,
-                iconColor: ctx.colors.sageFill,
-                label: l10n.commonShare,
-                onTap: onShare,
-              ),
+              if (link.canCopyUrl)
+                AdaptiveMenuAction(
+                  icon: AppIcons.share,
+                  iconColor: ctx.colors.sageFill,
+                  label: l10n.commonShare,
+                  onTap: onShare,
+                ),
               AdaptiveMenuAction(
                 icon: AppIcons.schedule,
                 iconColor: ctx.colors.iconEmber,
                 label: l10n.linksSetExpiry,
                 onTap: onEditExpiry,
-                sectionBreak: true,
+                sectionBreak: link.canCopyUrl,
               ),
               if (link.expiresAt != null)
                 AdaptiveMenuAction(
@@ -146,7 +172,7 @@ class LinkTile extends StatelessWidget {
   }
 
   Widget _leading(BuildContext context, bool expired) {
-    if (link.thumbnailBytes != null) {
+    if (!link.isUndecryptable && link.thumbnailBytes != null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(6),
         child: SizedBox(

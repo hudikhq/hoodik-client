@@ -3444,6 +3444,12 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get linksCopyTooltip;
 
+  /// No description provided for @linksCouldNotDecrypt.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not decrypt link'**
+  String get linksCouldNotDecrypt;
+
   /// No description provided for @linksDeleteBody.
   ///
   /// In en, this message translates to:
@@ -3545,6 +3551,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set expiry'**
   String get linksSetExpiry;
+
+  /// No description provided for @linksUnknownCipher.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted link (update the app to view)'**
+  String get linksUnknownCipher;
 
   /// No description provided for @linksUpdateFailed.
   ///
