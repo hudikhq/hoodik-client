@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/providers.dart';
+import '../../../core/services/hoodik_file_picker.dart';
 import '../../../core/services/media_picker_channel.dart';
 import '../../../core/services/transfer_manager.dart';
 import '../../../core/utils/l10n_lookup.dart';
@@ -184,14 +185,16 @@ class FilesUploadController {
   /// throws, so neither can get stuck.
   Future<FilePickerResult?> _pickFiles({FileType type = FileType.any}) async {
     try {
-      return await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        type: type,
-        withData: false,
-        withReadStream: false,
-        onFileLoading: (status) =>
-            _setPreparing(status == FilePickerStatus.picking),
-      );
+      return await _ref
+          .read(hoodikFilePickerProvider)
+          .pickFiles(
+            allowMultiple: true,
+            type: type,
+            withData: false,
+            withReadStream: false,
+            onFileLoading: (status) =>
+                _setPreparing(status == FilePickerStatus.picking),
+          );
     } finally {
       _setPreparing(false);
     }

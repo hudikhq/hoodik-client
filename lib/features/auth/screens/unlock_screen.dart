@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
+import '../../../core/utils/biometric_failure.dart';
 import '../../../core/utils/biometric_helper.dart';
 import '../../../core/utils/log_redact.dart';
 import '../../../core/utils/logger.dart';
@@ -138,10 +139,8 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     try {
       final authenticated = await _localAuth.authenticate(
         localizedReason: l10n.authUnlockHoodik,
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: false,
-        ),
+        biometricOnly: false,
+        persistAcrossBackgrounding: true,
       );
 
       if (!authenticated || !mounted) return;
@@ -155,14 +154,25 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
 
       // Use the stored PIN to unlock.
       await _unlockWithPin(pin);
+    } on LocalAuthException catch (e) {
+      // Cancel and "no hardware" stay on the PIN with no banner. Anything
+      // else is a real failure: surface a useful message and log the code
+      // so we can debug from the on-disk log. Codes seen on local_auth 2
+      // (NotEnrolled, LockedOut, PermanentlyLockedOut, no_fragment_activity,
+      // auth_in_progress) map onto LocalAuthExceptionCode.
+      if (localAuthFailureIsSilent(e)) return;
+      _log.warn(
+        'biometric authenticate failed',
+        fields: {
+          'platform_code': e.code.name,
+          'platform_message': e.description,
+          'platform_details': describeError(e),
+        },
+      );
+      if (!mounted) return;
+      setState(() => _error = _biometricMessageForLocal(e));
     } on PlatformException catch (e) {
-      // User cancelled / hardware not available is silent — stays on PIN.
-      // Anything else is a real failure: surface a useful message to the
-      // user and log the full PlatformException code + message so we can
-      // debug from the on-disk log without rebuilding the app. The codes
-      // we see in the wild include `NotEnrolled`, `LockedOut`,
-      // `PermanentlyLockedOut`, `no_fragment_activity`, `auth_in_progress`.
-      if (e.code == 'NotAvailable' || e.code == 'UserCancel') return;
+      if (platformAuthFailureIsSilent(e)) return;
       _log.warn(
         'biometric authenticate failed',
         fields: {
@@ -183,9 +193,33 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
     }
   }
 
-  /// Map a [PlatformException.code] to a user-actionable hint. Hides the
-  /// raw code from the user (those go to the log) but tells them whether
-  /// they should retry, enrol, or fall back to PIN.
+  /// Map a [LocalAuthException] to a user-actionable hint. Hides the raw
+  /// code from the user (those go to the log) but tells them whether they
+  /// should retry, enrol, or fall back to PIN.
+  String _biometricMessageForLocal(LocalAuthException e) {
+    final l10n = AppLocalizations.of(context);
+    switch (e.code) {
+      case LocalAuthExceptionCode.noBiometricsEnrolled:
+        return l10n.authBiometricNotEnrolled;
+      case LocalAuthExceptionCode.temporaryLockout:
+        return l10n.authBiometricLockedOut;
+      case LocalAuthExceptionCode.biometricLockout:
+        return l10n.authBiometricPermanentlyLockedOut;
+      case LocalAuthExceptionCode.uiUnavailable:
+        // local_auth 3 folds the old no_fragment_activity result into
+        // uiUnavailable. The description is how Android still reports a
+        // host that is not a FragmentActivity (issue #160).
+        if (localAuthFailureIsFragmentActivity(e)) {
+          return l10n.authBiometricNotConfigured;
+        }
+        return l10n.authBiometricFailedUsePin;
+      default:
+        return l10n.authBiometricFailedUsePin;
+    }
+  }
+
+  /// Leftover path if a platform implementation still throws
+  /// [PlatformException] with the local_auth 2 codes.
   String _biometricMessageFor(PlatformException e) {
     final l10n = AppLocalizations.of(context);
     switch (e.code) {

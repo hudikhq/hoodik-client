@@ -2,13 +2,13 @@ import 'dart:typed_data';
 
 import 'dart:io' show File, Platform;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/providers.dart';
+import '../../../core/services/hoodik_file_picker.dart';
 import '../../../core/services/plaintext_temp.dart';
 import '../../../core/utils/l10n_lookup.dart';
 import '../helpers/file_helpers.dart';
@@ -17,7 +17,7 @@ import 'files_action_result.dart';
 
 /// Handles the export/download flow. On mobile the file is staged in
 /// `hoodik_plaintext/` and handed to the share sheet; on desktop the
-/// user picks a destination via [FilePicker.saveFile].
+/// user picks a destination via the desktop save dialog.
 class FilesDownloadController {
   final Ref _ref;
   final String? _dirId;
@@ -58,10 +58,12 @@ class FilesDownloadController {
     if (isMobile) {
       savePath = await plaintextTempPath(fileId: file.id, basename: fileName);
     } else {
-      final picked = await FilePicker.platform.saveFile(
-        dialogTitle: ambientL10n.filesSaveFileDialogTitle,
-        fileName: fileName,
-      );
+      final picked = await _ref
+          .read(hoodikFilePickerProvider)
+          .saveFile(
+            dialogTitle: ambientL10n.filesSaveFileDialogTitle,
+            fileName: fileName,
+          );
       if (picked == null) {
         return null; // user dismissed the save dialog — cancel
       }

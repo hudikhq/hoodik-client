@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../../core/auth/auth_service.dart';
+import '../../../core/utils/biometric_failure.dart';
 import '../../../core/utils/biometric_helper.dart';
 import '../../../core/widgets/adaptive.dart';
 import '../../../core/widgets/user_avatar.dart';
@@ -73,10 +74,8 @@ class _LockOverlayState extends ConsumerState<LockOverlay> {
     try {
       final authenticated = await _localAuth.authenticate(
         localizedReason: l10n.authUnlockHoodik,
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: false,
-        ),
+        biometricOnly: false,
+        persistAcrossBackgrounding: true,
       );
 
       if (!authenticated || !mounted) return;
@@ -89,11 +88,13 @@ class _LockOverlayState extends ConsumerState<LockOverlay> {
       }
 
       await _verifyAndUnlock(pin);
+    } on LocalAuthException catch (e) {
+      if (mounted && !localAuthFailureIsSilent(e)) {
+        setState(() => _error = l10n.authBiometricFailed);
+      }
     } on PlatformException catch (e) {
-      if (mounted) {
-        if (e.code != 'NotAvailable' && e.code != 'UserCancel') {
-          setState(() => _error = l10n.authBiometricFailed);
-        }
+      if (mounted && !platformAuthFailureIsSilent(e)) {
+        setState(() => _error = l10n.authBiometricFailed);
       }
     }
   }

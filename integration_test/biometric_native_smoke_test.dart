@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hoodik_app/core/utils/biometric_failure.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -15,21 +16,23 @@ import 'package:local_auth/local_auth.dart';
 /// triggered GitHub issue #160.
 ///
 /// This test crosses the native boundary on purpose. It calls
-/// `LocalAuthentication.authenticate` against the *real* MethodChannel,
-/// then asserts the failure is anything other than the
-/// `"no_fragment_activity"` PlatformException — which is the platform
-/// channel's literal way of saying "your host activity is wrong, fix
-/// MainActivity".
+/// `LocalAuthentication.authenticate` against the real plugin, then
+/// asserts the failure is anything other than the host-activity error.
+/// local_auth 3 reports that as [LocalAuthException] code
+/// `uiUnavailable` whose description contains "FragmentActivity"
+/// (local_auth_android used to throw PlatformException code
+/// `no_fragment_activity`). A leftover PlatformException with that
+/// code still fails the test.
 ///
 /// We don't assert success. The emulator typically has no biometric
-/// enrolled, so the call legitimately fails with `NotEnrolled`,
-/// `NotAvailable`, or returns `false`. That's fine — the bug we're
-/// guarding against is a *specific* native-config error, not a
-/// general "biometric works" assertion (which can't be tested on
-/// emulators without OEM-specific setup).
+/// enrolled, so the call legitimately fails with noBiometricsEnrolled,
+/// noBiometricHardware, or returns false. That is fine. The bug this
+/// guards against is a specific native-config error, not a general
+/// "biometric works" assertion (which can't be tested on emulators
+/// without OEM-specific setup).
 ///
-/// Pre-fix this test fails with `PlatformException(code:
-/// "no_fragment_activity", ...)`. Post-fix it passes.
+/// Pre-fix this test fails on the FragmentActivity description.
+/// Post-fix it passes.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -58,17 +61,32 @@ void main() {
     try {
       await auth.authenticate(
         localizedReason: 'Hoodik integration smoke test',
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-          // Don't get stuck waiting for the user — fail fast if the
-          // emulator has no biometric. Either outcome (NotEnrolled,
-          // NotAvailable, or a quick `false`) is acceptable; only
-          // no_fragment_activity is the bug we're catching.
-          stickyAuth: false,
-        ),
+        biometricOnly: false,
+        // Don't get stuck waiting for the user. Fail fast if the
+        // emulator has no biometric. Either outcome (not enrolled,
+        // no hardware, or a quick false) is acceptable. Only the
+        // FragmentActivity host error is the bug this catches.
+        persistAcrossBackgrounding: false,
       );
-      // No exception → either succeeded (very unlikely on emulator) or
-      // returned false silently. Both are non-bug outcomes.
+      // No exception: either succeeded (very unlikely on emulator) or
+      // returned false. Both are non-bug outcomes.
+    } on LocalAuthException catch (e) {
+      // uiUnavailable also means "No Activity available". Fail only
+      // when the description is the FragmentActivity host error.
+      expect(
+        localAuthFailureIsFragmentActivity(e),
+        isFalse,
+        reason:
+            'uiUnavailable describing FragmentActivity means '
+            'MainActivity does NOT extend FlutterFragmentActivity. '
+            'See android/app/src/main/kotlin/.../MainActivity.kt. It '
+            'must use FlutterFragmentActivity for local_auth_android '
+            'to function. Issue #160.',
+      );
+      // Any other code is fine. Common ones on a fresh emulator:
+      //   noBiometricsEnrolled, noBiometricHardware, noCredentialsSet.
+      // Expected when the host activity is correct but biometrics
+      // are not set up.
     } on PlatformException catch (e) {
       expect(
         e.code,
@@ -76,16 +94,10 @@ void main() {
         reason:
             'PlatformException(code: "no_fragment_activity") means '
             'MainActivity does NOT extend FlutterFragmentActivity. '
-            'See android/app/src/main/kotlin/.../MainActivity.kt — it '
+            'See android/app/src/main/kotlin/.../MainActivity.kt. It '
             'must use FlutterFragmentActivity for local_auth_android '
             'to function. Issue #160.',
       );
-      // Any other code is fine. Common ones on a fresh emulator:
-      //   - "NotEnrolled"  : no fingerprint / face registered
-      //   - "NotAvailable" : emulator has no biometric hardware
-      //   - "PasscodeNotSet": device has no lock screen credential
-      // These are all expected when the host activity is correctly
-      // configured but the test environment lacks biometric setup.
     }
   });
 }

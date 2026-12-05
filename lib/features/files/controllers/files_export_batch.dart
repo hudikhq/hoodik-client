@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -11,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/file_operations.dart';
+import '../../../core/services/hoodik_file_picker.dart';
 import '../../../core/services/plaintext_temp.dart';
 import '../../../core/utils/l10n_lookup.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -98,9 +98,9 @@ class FilesExportBatch {
     final isMobile = Platform.isIOS || Platform.isAndroid;
     String? destDir;
     if (!isMobile) {
-      destDir = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: ambientL10n.filesSaveFileDialogTitle,
-      );
+      destDir = await _ref
+          .read(hoodikFilePickerProvider)
+          .getDirectoryPath(dialogTitle: ambientL10n.filesSaveFileDialogTitle);
       if (destDir == null) return null;
     }
 
