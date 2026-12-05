@@ -55,9 +55,9 @@ void main() {
 
       _stubBiometric(success: true);
 
-      await $.native.pressHome();
+      await $.platformAutomator.mobile.pressHome();
       await Future<void>.delayed(const Duration(seconds: 5));
-      await $.native.openApp();
+      await $.platformAutomator.mobile.openApp();
       await $.pumpAndSettle();
 
       await $.waitUntilVisible(
@@ -97,9 +97,9 @@ void main() {
 
       _stubBiometric(success: false);
 
-      await $.native.pressHome();
+      await $.platformAutomator.mobile.pressHome();
       await Future<void>.delayed(const Duration(seconds: 5));
-      await $.native.openApp();
+      await $.platformAutomator.mobile.openApp();
       await $.pumpAndSettle();
 
       await $.waitUntilVisible(

@@ -1,7 +1,7 @@
 name: hoodik_app
 description: "Hoodik - End-to-End Encrypted Cloud Storage"
 publish_to: "none"
-version: 2.6.2+67
+version: 2.6.2+68
 
 environment:
     sdk: ^3.11.4
@@ -26,20 +26,25 @@ dependencies:
     go_router: ^14.8.1
 
     # HTTP client
-    dio: ^5.7.0
+    dio: ^5.11.1
 
-    # Local database (offline cache)
-    drift: ^2.22.1
+    # Local database (offline cache).
+    # Upper bound: drift 2.34.1 replaced GeneratedDatabase.allSchemaEntities
+    # with schema. drift_dev 2.34.0 is the newest generator that still accepts
+    # analyzer 10 (2.34.1+ needs analyzer ^13, blocked by Flutter 3.41.8's
+    # pinned meta 1.17.0) and it still implements allSchemaEntities. 2.35.x
+    # needs that newer drift_dev, so it stays out on this SDK.
+    drift: ">=2.22.1 <2.34.1"
     sqlite3_flutter_libs: ^0.5.28
 
     # Key-value preferences (view mode, default landing tab, etc.)
-    shared_preferences: ^2.3.4
+    shared_preferences: ^2.5.6
 
     # File system
-    path_provider: ^2.1.5
-    share_plus: ^10.1.4
+    path_provider: ^2.1.6
+    share_plus: ^12.0.2
     file_picker: ^8.1.7
-    image_picker: ^1.1.2
+    image_picker: ^1.2.4
 
     # Desktop drag-and-drop
     desktop_drop: ^0.5.0
@@ -48,9 +53,12 @@ dependencies:
     flutter_sharing_intent: ^2.0.4
 
     # Connectivity
-    connectivity_plus: ^6.1.3
+    connectivity_plus: ^7.3.1
 
-    # Permissions
+    # Permissions. Stay on 11: permission_handler_android 14.1.1 (pulled by
+    # 13.0.2) applies a kotlin {} block without the Kotlin plugin, so
+    # assembleDebug fails script compilation on AGP 8.11.1. It also sets
+    # compileSdk 37, which this machine does not have installed.
     permission_handler: ^11.3.1
 
     # Biometric authentication
@@ -58,16 +66,16 @@ dependencies:
     flutter_secure_storage: ^9.2.4
 
     # Preview
-    webview_flutter: ^4.10.0
+    webview_flutter: ^4.14.1
     photo_view: ^0.15.0
     video_thumbnail: ^0.5.3
-    pdfx: ^2.8.0
+    pdfx: ^2.11.1
     media_kit: ^1.2.6
     media_kit_video: ^2.0.1
     media_kit_libs_video: ^1.0.7
 
     # URL launcher (legal links, App Store deep link, server chooser card)
-    url_launcher: ^6.3.1
+    url_launcher: ^6.3.3
 
     # App-update nudge: Google Play in-app updates (Android) + running-version
     # lookup for the App Store version check (iOS/macOS)
@@ -77,16 +85,21 @@ dependencies:
     # Notes — PDF export of markdown content (parser + PDF builder + share sheet)
     pdf: ^3.11.0
     printing: ^5.13.0
+    # Transitive of pdf and printing. image 4.11.0 calls
+    # ZLibDecoder.decodeLazy, which archive 4.0.9 does not have. pdf 3.12.0
+    # (newest pdf on Dart 3.11) caps archive at <4.1.0, and image 4.11.1
+    # requires archive ^4.4.0, so 4.11.x cannot resolve here.
+    image: ">=4.1.0 <4.11.0"
     markdown: ^7.3.0
 
     # Hashing (streaming SHA-256 for isolates)
-    crypto: ^3.0.6
+    crypto: ^3.0.8
 
     # UI
     shimmer: ^3.0.0
     path: ^1.9.1
-    uuid: ^4.5.3
-    dio_cookie_manager: ^3.4.0
+    uuid: ^4.6.0
+    dio_cookie_manager: ^3.5.0
     cookie_jar: ^4.0.9
     hoodik_mobile:
         path: rust_builder
@@ -108,13 +121,12 @@ dev_dependencies:
         sdk: flutter
     ffigen: ^20.1.1
 
-    # Release-check Phase 1 — Patrol for E2E on iOS + Android native runtimes.
-    # The CLI/package versions DO NOT match despite similar-looking numbers.
-    # Per patrol_cli's compatibility table:
-    #   patrol_cli 3.11.0+  pairs with  patrol 3.20.0+  (min Flutter 3.32.0)
-    # Pin the package to the bottom of that range; pin the CLI separately on
-    # the dev machine: `dart pub global activate patrol_cli 3.11.0`.
-    patrol: 3.20.0
+    # Release-check Phase 1: Patrol for E2E on iOS + Android native runtimes.
+    # The CLI and package versions do not match despite similar-looking numbers.
+    # patrol 4.0.0 needs patrol_cli 4.0.0. Coverage pull on patrol 4.12.0 needs
+    # patrol_cli 4.10.0 or newer (patrol 4.12.0 changelog). Pin the CLI on the
+    # dev machine: `dart pub global activate patrol_cli 4.10.0`.
+    patrol: 4.12.0
     # Lets tests swap in a fake FilePicker platform (MockPlatformInterfaceMixin).
     plugin_platform_interface: ^2.1.8
     # mutation_testing: ^0.0.5  # Phase 2 — crypto mutation coverage

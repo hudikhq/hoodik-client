@@ -174,9 +174,9 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
       onComplete: isMobile
           ? () async {
               final xFile = XFile(savePath, name: fileName);
-              await Share.shareXFiles([
-                xFile,
-              ], sharePositionOrigin: shareOrigin);
+              await SharePlus.instance.share(
+                ShareParams(files: [xFile], sharePositionOrigin: shareOrigin),
+              );
               try {
                 await File(savePath).delete();
               } catch (_) {}
