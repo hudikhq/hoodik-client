@@ -128,9 +128,7 @@ class FilesExportBatch {
     if (isMobile) {
       await SharePlus.instance.share(
         ShareParams(
-          files: [
-            for (final o in successes) XFile(o.path!, name: o.name),
-          ],
+          files: [for (final o in successes) XFile(o.path!, name: o.name)],
           sharePositionOrigin: shareOriginRect,
         ),
       );

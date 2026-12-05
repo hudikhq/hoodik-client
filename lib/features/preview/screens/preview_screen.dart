@@ -175,10 +175,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
           ? () async {
               final xFile = XFile(savePath, name: fileName);
               await SharePlus.instance.share(
-                ShareParams(
-                  files: [xFile],
-                  sharePositionOrigin: shareOrigin,
-                ),
+                ShareParams(files: [xFile], sharePositionOrigin: shareOrigin),
               );
               try {
                 await File(savePath).delete();
