@@ -173,6 +173,14 @@ docker-hoodik-up:
 docker-hoodik-down:
     @scripts/release-check/docker-hoodik-down.sh
 
+# Compare ../hoodik HEAD to HOODIK_REF. Warns on mismatch and exits 0.
+hoodik-pin:
+    @scripts/check-hoodik-pin.sh
+
+# Fetch origin and detach ../hoodik at HOODIK_REF. Touches the sibling checkout, not this repo.
+hoodik-checkout-pin:
+    git -C ../hoodik fetch origin && git -C ../hoodik checkout --detach "$(cat HOODIK_REF)"
+
 release-snapshot:
     @scripts/release-check/release-snapshot.sh
 
