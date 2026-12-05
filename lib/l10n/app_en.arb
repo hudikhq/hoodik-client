@@ -1187,6 +1187,7 @@
   "languageTitle": "Language",
   "linksCopiedToClipboard": "Link copied to clipboard",
   "linksCopyTooltip": "Copy link",
+  "linksCouldNotDecrypt": "Could not decrypt link",
   "linksDeleteBody": "This will remove the shared link for \"{name}\". The file itself won't be deleted.",
   "@linksDeleteBody": {
     "placeholders": {
@@ -1239,6 +1240,7 @@
   "linksNotAuthenticated": "Not authenticated",
   "linksRemoveExpiry": "Remove expiry",
   "linksSetExpiry": "Set expiry",
+  "linksUnknownCipher": "Encrypted link (update the app to view)",
   "linksUpdateFailed": "Update failed: {error}",
   "@linksUpdateFailed": {
     "placeholders": {

@@ -143,7 +143,7 @@ class LinksBodyState extends ConsumerState<LinksBody> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.linksDeleteTitle),
-        content: Text(l10n.linksDeleteBody(link.name)),
+        content: Text(l10n.linksDeleteBody(link.displayName(l10n))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

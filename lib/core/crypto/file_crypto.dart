@@ -275,6 +275,36 @@ class FileCrypto {
     return _crypto.generateSymmetricKey(cipher: 'ascon128a');
   }
 
+  /// Null and empty are the legacy ascon128a default. Anything else is
+  /// returned unchanged so the caller can reject ciphers this build
+  /// does not know.
+  String _resolveLinkCipher(String? cipher) {
+    if (cipher == null || cipher.isEmpty) return 'ascon128a';
+    return cipher;
+  }
+
+  /// Link ciphers this build can open. Null and empty mean ascon128a.
+  bool supportsLinkCipher(String? cipher) {
+    if (cipher == null || cipher.isEmpty) return true;
+    return cipher == 'ascon128a' || cipher == 'aegis256';
+  }
+
+  /// ascon128a is 32 bytes (16 key + 16 nonce). aegis256 is 64 bytes
+  /// (32 key + 32 nonce). A mismatch is reported here, before the AEAD
+  /// call, because the string helpers truncate or pad the key blob.
+  void _requireLinkKeyForCipher(Uint8List linkKey, String cipher) {
+    final expected = switch (cipher) {
+      'ascon128a' => 32,
+      'aegis256' => 64,
+      _ => throw ArgumentError('Unknown link cipher: $cipher'),
+    };
+    if (linkKey.length != expected) {
+      throw ArgumentError(
+        'Link key is ${linkKey.length} bytes; cipher $cipher expects $expected',
+      );
+    }
+  }
+
   /// Sign a file ID with the user's private key (RSA or Ed25519).
   String signFileId(String fileId) {
     if (pemIsCurve(privateKeyPem)) {
@@ -327,65 +357,81 @@ class FileCrypto {
   ///
   /// Public link recipients receive the raw link key in the URL fragment. The
   /// metadata contains `encrypted_file_key` which is the real file key (hex)
-  /// encrypted with the link key (ascon128a, double-hex like names).
+  /// encrypted with the link key (double-hex like names).
   ///
-  /// This is the client-side only path (server never decrypts content).
+  /// [cipher] is the link payload's `cipher` field. Null means legacy
+  /// ascon128a. This is the client-side only path (server never decrypts content).
   Uint8List decryptFileKeyWithLinkKey({
     required String encryptedFileKey,
     required Uint8List linkKey,
+    String? cipher,
   }) {
     final hex = decryptWithLinkKey(
       encryptedHex: encryptedFileKey,
       linkKey: linkKey,
+      cipher: cipher,
     );
     return _hexDecode(hex);
   }
 
   /// Encrypt a file's symmetric key with the link key.
   ///
-  /// The file key bytes are hex-encoded, then Ascon-128a encrypted with the
-  /// link key, then hex-encoded again. This double-hex pattern matches the
-  /// web frontend.
+  /// The file key bytes are hex-encoded, then encrypted with the link key,
+  /// then hex-encoded again. This double-hex pattern matches the web frontend.
+  /// [cipher] defaults to ascon128a, which is what link creation sends.
   String encryptFileKeyWithLinkKey({
     required Uint8List fileKey,
     required Uint8List linkKey,
+    String? cipher,
   }) {
+    final resolved = _resolveLinkCipher(cipher);
+    _requireLinkKeyForCipher(linkKey, resolved);
     final hexFileKey = _hexEncode(fileKey);
     final plaintext = Uint8List.fromList(utf8.encode(hexFileKey));
     final ciphertext = _crypto.symmetricEncryptString(
-      cipher: 'ascon128a',
+      cipher: resolved,
       key: linkKey,
       plaintext: plaintext,
     );
     return _hexEncode(ciphertext);
   }
 
-  /// Encrypt a name (or any string) with the link key (Ascon-128a).
+  /// Encrypt a name (or any string) with the link key.
   ///
-  /// Returns hex-encoded ciphertext.
+  /// Returns hex-encoded ciphertext. [cipher] defaults to ascon128a.
   String encryptWithLinkKey({
     required String text,
     required Uint8List linkKey,
+    String? cipher,
   }) {
+    final resolved = _resolveLinkCipher(cipher);
+    _requireLinkKeyForCipher(linkKey, resolved);
     final plaintext = Uint8List.fromList(utf8.encode(text));
     final ciphertext = _crypto.symmetricEncryptString(
-      cipher: 'ascon128a',
+      cipher: resolved,
       key: linkKey,
       plaintext: plaintext,
     );
     return _hexEncode(ciphertext);
   }
 
-  /// Decrypt a hex-encoded ciphertext using the link key (Ascon-128a).
+  /// Decrypt a hex-encoded ciphertext using the link key.
+  ///
+  /// [cipher] is the link payload's `cipher` field. Null or empty selects
+  /// legacy ascon128a (32-byte link key). `"aegis256"` requires 64 bytes.
+  /// Throws [ArgumentError] when the key length does not match the cipher.
   ///
   /// Returns the plaintext string.
   String decryptWithLinkKey({
     required String encryptedHex,
     required Uint8List linkKey,
+    String? cipher,
   }) {
+    final resolved = _resolveLinkCipher(cipher);
+    _requireLinkKeyForCipher(linkKey, resolved);
     final ciphertext = _hexDecode(encryptedHex);
     final plaintext = _crypto.symmetricDecryptString(
-      cipher: 'ascon128a',
+      cipher: resolved,
       key: linkKey,
       ciphertext: ciphertext,
     );

@@ -2037,6 +2037,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linksCopyTooltip => 'Copier le lien';
 
   @override
+  String get linksCouldNotDecrypt => 'Impossible de déchiffrer le lien';
+
+  @override
   String linksDeleteBody(String name) {
     return 'Cela supprimera le lien partagé pour « $name ». Le fichier lui-même ne sera pas supprimé.';
   }
@@ -2104,6 +2107,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linksSetExpiry => 'Définir l’expiration';
+
+  @override
+  String get linksUnknownCipher =>
+      'Lien chiffré (mettez l\'application à jour pour l\'afficher)';
 
   @override
   String linksUpdateFailed(String error) {
