@@ -39,7 +39,7 @@ void main() {
   patrolTearDown(() async {
     await fixtures.cleanup();
     try {
-      await _tester?.native.disableAirplaneMode();
+      await _tester?.platformAutomator.mobile.disableAirplaneMode();
     } catch (_) {}
   });
 
@@ -59,7 +59,7 @@ void main() {
       TestEnv.pin,
     );
 
-    await $.native.enableAirplaneMode();
+    await $.platformAutomator.mobile.enableAirplaneMode();
     await Future<void>.delayed(const Duration(seconds: 2));
 
     await TestHooks.openUploadPicker($);
@@ -71,7 +71,7 @@ void main() {
       reason: 'offline upload must land in the pending queue',
     );
 
-    await $.native.disableAirplaneMode();
+    await $.platformAutomator.mobile.disableAirplaneMode();
     await _waitUntil(
       () async => await TestHooks.pendingUploadCount() == 0,
       timeout: const Duration(seconds: 90),

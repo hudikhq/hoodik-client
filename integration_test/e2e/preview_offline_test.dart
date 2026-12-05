@@ -34,7 +34,7 @@ void main() {
     await fixtures.cleanup();
     try {
       final tester = await _activeTester?.call();
-      await tester?.native.disableAirplaneMode();
+      await tester?.platformAutomator.mobile.disableAirplaneMode();
     } catch (_) {}
   });
 
@@ -73,7 +73,7 @@ void main() {
     await $.tester.flingFrom(const Offset(200, 200), const Offset(0, 600), 800);
     await $.pumpAndSettle();
 
-    await $.native.enableAirplaneMode();
+    await $.platformAutomator.mobile.enableAirplaneMode();
     await Future<void>.delayed(const Duration(seconds: 2));
 
     final started = DateTime.now();

@@ -262,7 +262,7 @@ void showLinkCreatedDialog({
         ),
         TextButton(
           onPressed: () {
-            Share.share(linkUrl);
+            SharePlus.instance.share(ShareParams(text: linkUrl));
           },
           child: Text(AppLocalizations.of(ctx).commonShare),
         ),

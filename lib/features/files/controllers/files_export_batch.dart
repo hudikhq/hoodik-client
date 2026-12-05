@@ -126,9 +126,14 @@ class FilesExportBatch {
     }
 
     if (isMobile) {
-      await Share.shareXFiles([
-        for (final o in successes) XFile(o.path!, name: o.name),
-      ], sharePositionOrigin: shareOriginRect);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            for (final o in successes) XFile(o.path!, name: o.name),
+          ],
+          sharePositionOrigin: shareOriginRect,
+        ),
+      );
       for (final o in successes) {
         try {
           await File(o.path!).delete();

@@ -23,11 +23,11 @@ This gate catches it before tagging.
 ## 2. Running the gate
 
 Prerequisites: Docker Desktop, Python 3, Android SDK + a booted Android
-emulator, and `patrol_cli 3.11.0` (pinned to match `patrol 3.20.0` per the
-compat table in `~/.pub-cache/hosted/pub.dev/patrol_cli-3.11.0/lib/src/compatibility_checker/version_compatibility.dart`):
+emulator, and `patrol_cli 4.10.0` (patrol 4.0.0 needs patrol_cli 4.0.0;
+coverage pull on patrol 4.12.0 needs patrol_cli 4.10.0 or newer):
 
 ```shell
-dart pub global activate patrol_cli 3.11.0
+dart pub global activate patrol_cli 4.10.0
 ```
 
 The justfile recipe prepends `~/.pub-cache/bin` to `$PATH` automatically,

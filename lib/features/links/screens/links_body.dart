@@ -132,7 +132,9 @@ class LinksBodyState extends ConsumerState<LinksBody> {
     final origin = box != null && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
-    await Share.share(url, sharePositionOrigin: origin);
+    await SharePlus.instance.share(
+      ShareParams(text: url, sharePositionOrigin: origin),
+    );
   }
 
   Future<void> _deleteLink(LinkItem link) async {
