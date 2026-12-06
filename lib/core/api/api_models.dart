@@ -196,42 +196,63 @@ class AdminUser {
   }
 }
 
+/// Admin user plus storage totals.
+///
+/// `total_size` and `total_files` win when they are numbers. Servers up to
+/// 2.6.2 omit those keys and send one `stats` row per mime; the rows are
+/// summed and discarded. A missing or empty `stats` value sums to zero.
 class AdminUserDetail {
   final AdminUser user;
-  final List<StorageStats> stats;
+  final int totalSize;
+  final int totalFiles;
 
-  AdminUserDetail({required this.user, required this.stats});
+  AdminUserDetail({
+    required this.user,
+    required this.totalSize,
+    required this.totalFiles,
+  });
 
   factory AdminUserDetail.fromJson(Map<String, dynamic> json) {
-    final stats =
-        (json['stats'] as List?)
-            ?.map((e) => StorageStats.fromJson(e as Map<String, dynamic>))
-            .toList() ??
-        [];
+    final legacy = _sumLegacyStats(json['stats']);
     return AdminUserDetail(
       user: AdminUser.fromJson(json['user'] as Map<String, dynamic>),
-      stats: stats,
+      totalSize: _explicitTotal(json, 'total_size') ?? legacy.size,
+      totalFiles: _explicitTotal(json, 'total_files') ?? legacy.count,
     );
   }
-
-  int get totalSize => stats.fold(0, (sum, s) => sum + s.size);
-  int get totalFiles => stats.fold(0, (sum, s) => sum + s.count);
 }
 
-class StorageStats {
-  final String mime;
+class _SummedStats {
   final int size;
   final int count;
 
-  StorageStats({required this.mime, required this.size, required this.count});
+  const _SummedStats(this.size, this.count);
+}
 
-  factory StorageStats.fromJson(Map<String, dynamic> json) {
-    return StorageStats(
-      mime: json['mime'] as String? ?? 'unknown',
-      size: json['size'] as int? ?? 0,
-      count: json['count'] as int? ?? 0,
-    );
+/// Sum of legacy per-mime rows. The mime value is never stored.
+_SummedStats _sumLegacyStats(Object? raw) {
+  if (raw is! List) return const _SummedStats(0, 0);
+  var size = 0;
+  var count = 0;
+  for (final row in raw) {
+    if (row is! Map) continue;
+    size += _jsonInt(row['size']) ?? 0;
+    count += _jsonInt(row['count']) ?? 0;
   }
+  return _SummedStats(size, count);
+}
+
+/// Numeric `total_size` / `total_files`. Null when the key is absent, null,
+/// or not a number, so the caller can fall back to the legacy sum.
+int? _explicitTotal(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) return null;
+  return _jsonInt(json[key]);
+}
+
+int? _jsonInt(Object? value) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return null;
 }
 
 class AdminSession {

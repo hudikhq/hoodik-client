@@ -294,6 +294,7 @@
   "adminTabUsers": "Korisnici",
   "adminTestEmailSubtitle": "Pošalji testni email za provjeru SMTP-a",
   "adminTestEmailTitle": "Testiraj konfiguraciju emaila",
+  "adminTotalSize": "Ukupna veličina",
   "adminTwoFactorLabel": "Dvofaktorska autentifikacija",
   "adminUnlimited": "Neograničeno",
   "adminUserDeleted": "Korisnik je obrisan",

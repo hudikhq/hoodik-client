@@ -519,6 +519,7 @@
   "adminTabUsers": "Users",
   "adminTestEmailSubtitle": "Send a test email to verify SMTP",
   "adminTestEmailTitle": "Test Email Configuration",
+  "adminTotalSize": "Total size",
   "adminTwoFactorLabel": "Two-Factor Auth",
   "adminUnlimited": "Unlimited",
   "adminUserDeleted": "User deleted",
