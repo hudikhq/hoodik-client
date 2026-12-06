@@ -294,6 +294,7 @@
   "adminTabUsers": "Benutzer",
   "adminTestEmailSubtitle": "Test-E-Mail senden, um SMTP zu überprüfen",
   "adminTestEmailTitle": "E-Mail-Konfiguration testen",
+  "adminTotalSize": "Gesamtgröße",
   "adminTwoFactorLabel": "Zwei-Faktor-Authentifizierung",
   "adminUnlimited": "Unbegrenzt",
   "adminUserDeleted": "Benutzer gelöscht",

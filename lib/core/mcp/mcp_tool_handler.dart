@@ -459,14 +459,21 @@ class McpToolHandler implements McpToolDispatcher {
   }
 
   Future<Map<String, dynamic>> _storageStats() async {
-    // The listing endpoint carries no usage figures — the stats response is
-    // the only source of used_space and quota.
+    // used_space and quota always come from this response. total_size and
+    // total_files are included only when the server sent them. The per-mime
+    // stats array is never returned.
     final stats = await _gateway.getStats();
-    return {
+    final result = <String, dynamic>{
       'used_space': stats['used_space'],
       'quota': stats['quota'],
-      'stats': stats,
     };
+    if (stats.containsKey('total_size')) {
+      result['total_size'] = stats['total_size'];
+    }
+    if (stats.containsKey('total_files')) {
+      result['total_files'] = stats['total_files'];
+    }
+    return result;
   }
 
   Future<List<Map<String, dynamic>>> _listNotes(

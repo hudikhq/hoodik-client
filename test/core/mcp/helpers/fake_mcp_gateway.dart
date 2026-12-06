@@ -31,6 +31,10 @@ class FakeMcpGateway implements McpGateway {
   /// Used by the "error path" test to verify audit captures failures.
   String? throwOnTool;
 
+  /// When set, [getStats] returns this map unchanged. Tests use it to feed
+  /// an old per-mime payload (or a new totals payload) through the handler.
+  Map<String, dynamic>? statsResponse;
+
   @override
   Future<void> ensureFreshSession() async {
     ensuredFreshSession = true;
@@ -91,19 +95,12 @@ class FakeMcpGateway implements McpGateway {
 
   @override
   Future<Map<String, dynamic>> getStats() async {
-    // Mirrors the real /api/storage/stats response shape: a per-mime
-    // breakdown plus account-level used_space and quota.
-    final byMime = <String, Map<String, int>>{};
-    for (final f in files.values) {
-      final bucket = byMime.putIfAbsent(f.mime, () => {'size': 0, 'count': 0});
-      bucket['size'] = bucket['size']! + (f.size ?? 0);
-      bucket['count'] = bucket['count']! + 1;
-    }
+    final override = statsResponse;
+    if (override != null) return override;
+    // Matches StorageClient.getStats on an old server: used_space and quota
+    // only. Per-mime rows are not part of the map the handler is given
+    // unless a test installs [statsResponse].
     return {
-      'stats': [
-        for (final e in byMime.entries)
-          {'mime': e.key, 'size': e.value['size'], 'count': e.value['count']},
-      ],
       'used_space': bodies.values.fold<int>(0, (sum, b) => sum + b.length),
       'quota': 1024 * 1024 * 1024,
     };

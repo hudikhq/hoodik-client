@@ -1800,6 +1800,12 @@ abstract class AppLocalizations {
   /// **'Test Email Configuration'**
   String get adminTestEmailTitle;
 
+  /// No description provided for @adminTotalSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Total size'**
+  String get adminTotalSize;
+
   /// No description provided for @adminTwoFactorLabel.
   ///
   /// In en, this message translates to:

@@ -12,7 +12,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/theme/hoodik_scheme.dart';
 
-/// Detail screen for a single user. Shows info, storage breakdown, sessions,
+/// Detail screen for a single user. Shows info, storage totals, sessions,
 /// and admin actions (edit role/quota, disable 2FA, delete).
 class AdminUserDetailScreen extends ConsumerStatefulWidget {
   final String userId;
@@ -359,30 +359,28 @@ class _AdminUserDetailScreenState extends ConsumerState<AdminUserDetailScreen> {
 
   Widget _buildStorageStats(ThemeData theme) {
     final l10n = AppLocalizations.of(context);
-    final stats = _detail!.stats;
+    final totalSize = _detail!.totalSize;
+    final totalFiles = _detail!.totalFiles;
 
     return AdaptiveListSection(
-      header: l10n.adminStorageHeader(
-        fmt.formatBytes(_detail!.totalSize),
-        _detail!.totalFiles,
-      ),
-      children: stats.isEmpty
+      header: l10n.adminStorageHeader(fmt.formatBytes(totalSize), totalFiles),
+      children: totalFiles == 0
           ? [
               AdaptiveListTile(
                 title: Text(l10n.adminNoFiles),
                 subtitle: Text(l10n.adminNoFilesSubtitle),
               ),
             ]
-          : stats.map((s) {
-              return AdaptiveListTile(
-                title: Text(s.mime),
-                subtitle: Text(l10n.adminFileCount(s.count)),
+          : [
+              AdaptiveListTile(
+                title: Text(l10n.adminTotalSize),
                 trailing: Text(
-                  fmt.formatBytes(s.size),
+                  fmt.formatBytes(totalSize),
                   style: theme.textTheme.bodySmall,
                 ),
-              );
-            }).toList(),
+              ),
+              AdaptiveListTile(title: Text(l10n.adminFileCount(totalFiles))),
+            ],
     );
   }
 

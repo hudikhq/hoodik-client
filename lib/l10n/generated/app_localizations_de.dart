@@ -1018,6 +1018,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get adminTestEmailTitle => 'E-Mail-Konfiguration testen';
 
   @override
+  String get adminTotalSize => 'Gesamtgröße';
+
+  @override
   String get adminTwoFactorLabel => 'Zwei-Faktor-Authentifizierung';
 
   @override

@@ -9,7 +9,7 @@ Hoodik embeds an MCP server directly in the macOS app, giving AI assistants like
 - **Ask questions about your files.** "What's in my project-proposal.md?" "Summarize the meeting notes from last week." "Find all documents mentioning the Q3 budget."
 - **Create and edit documents hands-free.** "Write up a project brief based on this outline and save it to my work folder." "Update my todo list -- mark the first three items as done."
 - **Organize your storage.** "Create a folder structure for my tax documents." "Move all PDFs into a 'receipts' directory." "Rename last-quarter-report.md to 2025-q4-report.md."
-- **Get an overview of your storage.** "How much space am I using?" "What's the breakdown by file type?" "List everything in my projects folder."
+- **Get an overview of your storage.** "How much space am I using?" "List everything in my projects folder."
 - **Build on your own content.** "Read my existing blog post draft and suggest improvements." "Take the notes from my three meeting files and combine them into a summary."
 
 The key difference from connecting any other cloud storage to AI: **your files are end-to-end encrypted.** The Hoodik server that stores your data cannot read it. Only your local app (and by extension, the MCP connection on your machine) can decrypt the content.
@@ -80,7 +80,7 @@ The MCP server exposes 16 tools organized into four groups.
 | `rename_file` | Rename a file or directory. |
 | `move_files` | Move one or more files/directories to a different folder. |
 | `search_files` | Search by file name. Privacy-preserving: names are tokenized and hashed before querying the server. |
-| `storage_stats` | Storage usage, quota, and breakdown by file type. |
+| `storage_stats` | Storage usage and quota, plus total size and file count when the server sends them. |
 
 ### Notes (editable documents)
 
