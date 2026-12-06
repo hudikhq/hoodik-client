@@ -3,6 +3,10 @@ import 'package:dio/dio.dart';
 import 'file_item.dart';
 
 /// Account-level usage figures from `POST /api/storage/stats`.
+///
+/// [totalSize] and [totalFiles] are set only when the server sends
+/// `total_size` / `total_files` as numbers. Older servers omit them, and
+/// they stay null. Per-mime rows are not read.
 class StorageUsage {
   /// Bytes stored by files the caller owns, counted against [quota].
   final int usedSpace;
@@ -10,14 +14,38 @@ class StorageUsage {
   /// Byte limit for the account; null means unlimited.
   final int? quota;
 
-  const StorageUsage({required this.usedSpace, this.quota});
+  /// Explicit total bytes from a newer server. Null when the key is absent
+  /// or not a number.
+  final int? totalSize;
+
+  /// Explicit file count from a newer server. Null when the key is absent
+  /// or not a number.
+  final int? totalFiles;
+
+  const StorageUsage({
+    required this.usedSpace,
+    this.quota,
+    this.totalSize,
+    this.totalFiles,
+  });
 
   factory StorageUsage.fromJson(Map<String, dynamic> json) {
     return StorageUsage(
       usedSpace: json['used_space'] as int? ?? 0,
       quota: json['quota'] as int?,
+      totalSize: _optionalJsonInt(json, 'total_size'),
+      totalFiles: _optionalJsonInt(json, 'total_files'),
     );
   }
+}
+
+/// `null` when [key] is absent, null, or not a number.
+int? _optionalJsonInt(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) return null;
+  final value = json[key];
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return null;
 }
 
 /// HTTP client scoped to storage-quota and editable-content routes —
@@ -91,11 +119,29 @@ class StorageClient {
     await _dio.put('/api/storage/$fileId/reindex', data: data);
   }
 
-  /// `POST /api/storage/stats` — aggregated storage usage for the current
-  /// account: used-space, quota, and a breakdown by mime.
+  /// `POST /api/storage/stats` for the current account.
+  ///
+  /// The map has `used_space` and `quota`, plus `total_size` and
+  /// `total_files` when the server sent those keys. Per-mime rows are
+  /// dropped, whether they are the legacy `stats` array or a single
+  /// aggregate `{mime: "all"}` row.
   Future<Map<String, dynamic>> getStats() async {
     final resp = await _dio.post('/api/storage/stats');
-    return resp.data;
+    final data = resp.data;
+    if (data is! Map) {
+      return {'used_space': null, 'quota': null};
+    }
+    final out = <String, dynamic>{
+      'used_space': data['used_space'],
+      'quota': data['quota'],
+    };
+    if (data.containsKey('total_size')) {
+      out['total_size'] = data['total_size'];
+    }
+    if (data.containsKey('total_files')) {
+      out['total_files'] = data['total_files'];
+    }
+    return out;
   }
 
   /// `PUT /api/storage/{fileId}/content` — allocate a pending version on

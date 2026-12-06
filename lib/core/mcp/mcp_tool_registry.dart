@@ -198,8 +198,8 @@ const List<Map<String, dynamic>> mcpTools = [
   {
     'name': 'storage_stats',
     'description':
-        'Get storage usage statistics including used space, quota, '
-        'and breakdown by file type.',
+        'Get storage usage: used space, quota, and total size and file '
+        'count when the server reports them.',
     'inputSchema': {'type': 'object', 'properties': {}},
   },
   {

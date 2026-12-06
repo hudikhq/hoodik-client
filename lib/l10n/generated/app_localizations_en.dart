@@ -1001,6 +1001,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminTestEmailTitle => 'Test Email Configuration';
 
   @override
+  String get adminTotalSize => 'Total size';
+
+  @override
   String get adminTwoFactorLabel => 'Two-Factor Auth';
 
   @override
