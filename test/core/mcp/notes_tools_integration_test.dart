@@ -138,8 +138,53 @@ void main() {
       final stats = await ctx.invoke('storage_stats', {});
       expect(stats['quota'], greaterThan(0));
       expect(stats['used_space'], 'hello world'.length);
+      expect(stats.keys, unorderedEquals(['used_space', 'quota']));
 
       await ctx.assertOneAuditEntry(toolName: 'storage_stats', status: 'ok');
+    });
+
+    test('drops per-mime rows from an old-shape upstream response', () async {
+      ctx.gateway.statsResponse = {
+        'stats': [
+          {'mime': 'text/plain', 'size': 11, 'count': 1},
+          {'mime': 'image/jpeg', 'size': 2000, 'count': 3},
+        ],
+        'used_space': 2011,
+        'quota': 4096,
+        'extra': 'ignored',
+      };
+
+      final stats = await ctx.invoke('storage_stats', {});
+
+      expect(stats.keys, unorderedEquals(['used_space', 'quota']));
+      expect(stats['used_space'], 2011);
+      expect(stats['quota'], 4096);
+      expect(stats.toString(), isNot(contains('mime')));
+      expect(stats.toString(), isNot(contains('text/plain')));
+      expect(stats.toString(), isNot(contains('image/jpeg')));
+    });
+
+    test('keeps explicit totals and drops the aggregate row', () async {
+      ctx.gateway.statsResponse = {
+        'stats': [
+          {'mime': 'all', 'size': 9, 'count': 9},
+        ],
+        'used_space': 50,
+        'quota': null,
+        'total_size': 50,
+        'total_files': 2,
+      };
+
+      final stats = await ctx.invoke('storage_stats', {});
+
+      expect(
+        stats.keys,
+        unorderedEquals(['used_space', 'quota', 'total_size', 'total_files']),
+      );
+      expect(stats['total_size'], 50);
+      expect(stats['total_files'], 2);
+      expect(stats.containsKey('stats'), isFalse);
+      expect(stats.toString(), isNot(contains('mime')));
     });
   });
 }

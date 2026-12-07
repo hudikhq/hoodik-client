@@ -1014,6 +1014,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get adminTestEmailTitle => 'Testiraj konfiguraciju emaila';
 
   @override
+  String get adminTotalSize => 'Ukupna veličina';
+
+  @override
   String get adminTwoFactorLabel => 'Dvofaktorska autentifikacija';
 
   @override

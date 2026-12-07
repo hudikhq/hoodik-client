@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoodik_app/core/api/api_client.dart';
 
@@ -198,24 +199,133 @@ void main() {
   });
 
   group('AdminUserDetail', () {
-    test('totalSize and totalFiles aggregate stats', () {
-      final detail = AdminUserDetail.fromJson({
-        'user': {
-          'id': 'u1',
-          'email': 'test@test.com',
-          'created_at': 0,
-          'updated_at': 0,
-        },
-        'stats': [
-          {'mime': 'image/jpeg', 'size': 1000, 'count': 5},
-          {'mime': 'video/mp4', 'size': 2000, 'count': 3},
-          {'mime': 'text/plain', 'size': 500, 'count': 10},
-        ],
-      });
+    Map<String, dynamic> detailJson(Map<String, dynamic> extra) => {
+      'user': {
+        'id': 'u1',
+        'email': 'test@test.com',
+        'created_at': 0,
+        'updated_at': 0,
+      },
+      ...extra,
+    };
+
+    const oldPerMime = [
+      {'mime': 'image/jpeg', 'size': 1000, 'count': 5},
+      {'mime': 'video/mp4', 'size': 2000, 'count': 3},
+      {'mime': 'text/plain', 'size': 500, 'count': 10},
+    ];
+
+    test('old per-mime rows with no total keys sum to the totals', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({'stats': oldPerMime}),
+      );
 
       expect(detail.totalSize, 3500);
       expect(detail.totalFiles, 18);
-      expect(detail.stats.length, 3);
+    });
+
+    test('aggregate row yields to explicit totals', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({
+          'stats': [
+            {'mime': 'all', 'size': 1, 'count': 1},
+          ],
+          'total_size': 4096,
+          'total_files': 4,
+          'unused': 'kept-off-the-model',
+        }),
+      );
+
+      expect(detail.totalSize, 4096);
+      expect(detail.totalFiles, 4);
+    });
+
+    test('empty stats uses explicit totals', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({'stats': <Object?>[], 'total_size': 80, 'total_files': 2}),
+      );
+
+      expect(detail.totalSize, 80);
+      expect(detail.totalFiles, 2);
+    });
+
+    test('missing stats key uses explicit totals', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({'total_size': 80, 'total_files': 2}),
+      );
+
+      expect(detail.totalSize, 80);
+      expect(detail.totalFiles, 2);
+    });
+
+    test('missing stats and missing totals are zero', () {
+      final detail = AdminUserDetail.fromJson(detailJson({}));
+
+      expect(detail.totalSize, 0);
+      expect(detail.totalFiles, 0);
+    });
+
+    test('null stats does not crash and sums to zero', () {
+      final detail = AdminUserDetail.fromJson(detailJson({'stats': null}));
+
+      expect(detail.totalSize, 0);
+      expect(detail.totalFiles, 0);
+    });
+
+    test('extra unknown keys are ignored', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({
+          'stats': oldPerMime,
+          'server_version': '2.6.2',
+          'breakdown': {'image/jpeg': 1000},
+        }),
+      );
+
+      expect(detail.totalSize, 3500);
+      expect(detail.totalFiles, 18);
+    });
+
+    test('total_size as a double is truncated to int', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({
+          'stats': [
+            {'mime': 'all', 'size': 1, 'count': 1},
+          ],
+          'total_size': 3500.9,
+          'total_files': 18.0,
+        }),
+      );
+
+      expect(detail.totalSize, 3500);
+      expect(detail.totalFiles, 18);
+    });
+
+    test('string null and json null fall back to the legacy sum', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({
+          'stats': oldPerMime,
+          'total_size': 'null',
+          'total_files': null,
+        }),
+      );
+
+      expect(detail.totalSize, 3500);
+      expect(detail.totalFiles, 18);
+    });
+
+    test('odd row values are skipped and do not crash', () {
+      final detail = AdminUserDetail.fromJson(
+        detailJson({
+          'stats': [
+            {'mime': 'image/jpeg', 'size': '1000', 'count': '5'},
+            'not-a-row',
+            {'mime': 'text/plain', 'size': 500, 'count': 2},
+          ],
+        }),
+      );
+
+      expect(detail.totalSize, 500);
+      expect(detail.totalFiles, 2);
     });
   });
 
@@ -377,24 +487,150 @@ void main() {
     });
   });
 
-  group('StorageStats', () {
-    test('fromJson parses fields', () {
-      final s = StorageStats.fromJson({
-        'mime': 'video/mp4',
-        'size': 999999,
-        'count': 3,
+  group('StorageUsage', () {
+    test('old shape reads used_space and quota and leaves totals null', () {
+      final usage = StorageUsage.fromJson({
+        'stats': [
+          {'mime': 'image/jpeg', 'size': 1000, 'count': 5},
+          {'mime': 'text/plain', 'size': 500, 'count': 10},
+        ],
+        'used_space': 111,
+        'quota': 222,
       });
 
-      expect(s.mime, 'video/mp4');
-      expect(s.size, 999999);
-      expect(s.count, 3);
+      expect(usage.usedSpace, 111);
+      expect(usage.quota, 222);
+      expect(usage.totalSize, isNull);
+      expect(usage.totalFiles, isNull);
     });
 
-    test('fromJson defaults for missing', () {
-      final s = StorageStats.fromJson({});
-      expect(s.mime, 'unknown');
-      expect(s.size, 0);
-      expect(s.count, 0);
+    test('new shape reads explicit totals', () {
+      final usage = StorageUsage.fromJson({
+        'stats': [
+          {'mime': 'all', 'size': 1, 'count': 1},
+        ],
+        'used_space': 50,
+        'quota': null,
+        'total_size': 50,
+        'total_files': 2,
+        'extra': true,
+      });
+
+      expect(usage.usedSpace, 50);
+      expect(usage.quota, isNull);
+      expect(usage.totalSize, 50);
+      expect(usage.totalFiles, 2);
+    });
+
+    test('double totals become ints and a string null stays null', () {
+      final doubled = StorageUsage.fromJson({
+        'used_space': 0,
+        'total_size': 3500.9,
+        'total_files': 4.0,
+      });
+      final odd = StorageUsage.fromJson({
+        'used_space': 0,
+        'total_size': 'null',
+        'total_files': null,
+      });
+
+      expect(doubled.totalSize, 3500);
+      expect(doubled.totalFiles, 4);
+      expect(odd.totalSize, isNull);
+      expect(odd.totalFiles, isNull);
+    });
+  });
+
+  group('StorageClient.getStats', () {
+    test('old per-mime body returns only used_space and quota', () async {
+      final client = StorageClient(
+        _StatsDio({
+          'stats': [
+            {'mime': 'image/jpeg', 'size': 1000, 'count': 5},
+            {'mime': 'video/mp4', 'size': 2000, 'count': 3},
+          ],
+          'used_space': 111,
+          'quota': 222,
+        }),
+      );
+
+      final stats = await client.getStats();
+
+      expect(stats.keys, unorderedEquals(['used_space', 'quota']));
+      expect(stats['used_space'], 111);
+      expect(stats['quota'], 222);
+      expect(stats.toString(), isNot(contains('mime')));
+      expect(stats.toString(), isNot(contains('image/jpeg')));
+    });
+
+    test('new body keeps totals and drops the aggregate row', () async {
+      final client = StorageClient(
+        _StatsDio({
+          'stats': [
+            {'mime': 'all', 'size': 9, 'count': 9},
+          ],
+          'used_space': 50,
+          'quota': 80,
+          'total_size': 50,
+          'total_files': 2,
+          'extra': 'nope',
+        }),
+      );
+
+      final stats = await client.getStats();
+
+      expect(
+        stats.keys,
+        unorderedEquals(['used_space', 'quota', 'total_size', 'total_files']),
+      );
+      expect(stats['total_size'], 50);
+      expect(stats['total_files'], 2);
+      expect(stats.containsKey('stats'), isFalse);
+    });
+
+    test('empty stats plus totals keeps the totals', () async {
+      final client = StorageClient(
+        _StatsDio({
+          'stats': <Object?>[],
+          'used_space': 0,
+          'quota': null,
+          'total_size': 12,
+          'total_files': 1,
+        }),
+      );
+
+      final stats = await client.getStats();
+
+      expect(stats['total_size'], 12);
+      expect(stats['total_files'], 1);
+      expect(stats.containsKey('stats'), isFalse);
+    });
+
+    test('stats missing entirely still returns the totals', () async {
+      final client = StorageClient(
+        _StatsDio({
+          'used_space': 3,
+          'quota': 4,
+          'total_size': 3,
+          'total_files': 1,
+        }),
+      );
+
+      final stats = await client.getStats();
+
+      expect(stats['used_space'], 3);
+      expect(stats['total_files'], 1);
+      expect(stats.containsKey('stats'), isFalse);
+    });
+
+    test('a non-map body does not crash', () async {
+      final client = StorageClient(_StatsDio(null));
+
+      final stats = await client.getStats();
+
+      expect(stats.keys, unorderedEquals(['used_space', 'quota']));
+      expect(stats['used_space'], isNull);
+      expect(stats['quota'], isNull);
     });
   });
 
@@ -412,4 +648,26 @@ void main() {
       expect(page.total, 0);
     });
   });
+}
+
+class _StatsDio extends Fake implements Dio {
+  _StatsDio(this.body);
+
+  final Object? body;
+
+  @override
+  Future<Response<T>> post<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    return Response<T>(
+      requestOptions: RequestOptions(path: path),
+      data: body as T?,
+    );
+  }
 }
