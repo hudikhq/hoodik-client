@@ -2032,6 +2032,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get linksCopyTooltip => 'Kopiraj link';
 
   @override
+  String get linksCouldNotDecrypt => 'Link nije moguće dekriptirati';
+
+  @override
   String linksDeleteBody(String name) {
     return 'Ovo će ukloniti javni link za \"$name\". Sama datoteka neće biti obrisana.';
   }
@@ -2099,6 +2102,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get linksSetExpiry => 'Postavi istek';
+
+  @override
+  String get linksUnknownCipher =>
+      'Šifrirani link (ažuriraj aplikaciju da ga vidiš)';
 
   @override
   String linksUpdateFailed(String error) {

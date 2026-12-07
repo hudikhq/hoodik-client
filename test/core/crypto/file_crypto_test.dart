@@ -246,6 +246,113 @@ void main() {
       );
     });
 
+    test('aegis256 link metadata round-trips a 64-byte key', () {
+      final linkKey = crypto.generateSymmetricKey(cipher: 'aegis256');
+      expect(linkKey.length, 64);
+
+      final encryptedName = fileCrypto.encryptWithLinkKey(
+        text: 'shared.jpg',
+        linkKey: linkKey,
+        cipher: 'aegis256',
+      );
+      expect(
+        fileCrypto.decryptWithLinkKey(
+          encryptedHex: encryptedName,
+          linkKey: linkKey,
+          cipher: 'aegis256',
+        ),
+        'shared.jpg',
+      );
+
+      final fileKey = fileCrypto.generateFileKey(cipher: 'aegis256');
+      final encryptedFileKey = fileCrypto.encryptFileKeyWithLinkKey(
+        fileKey: fileKey,
+        linkKey: linkKey,
+        cipher: 'aegis256',
+      );
+      expect(
+        fileCrypto.decryptFileKeyWithLinkKey(
+          encryptedFileKey: encryptedFileKey,
+          linkKey: linkKey,
+          cipher: 'aegis256',
+        ),
+        equals(fileKey),
+      );
+    });
+
+    test('a null cipher decrypts a legacy ascon128a link name', () {
+      final linkKey = fileCrypto.generateLinkKey();
+      expect(linkKey.length, 32);
+      final encryptedName = fileCrypto.encryptWithLinkKey(
+        text: 'legacy.txt',
+        linkKey: linkKey,
+      );
+      expect(
+        fileCrypto.decryptWithLinkKey(
+          encryptedHex: encryptedName,
+          linkKey: linkKey,
+          cipher: null,
+        ),
+        'legacy.txt',
+      );
+    });
+
+    test('a link key whose length does not match the cipher throws', () {
+      final asconKey = fileCrypto.generateLinkKey();
+      expect(
+        () => fileCrypto.decryptWithLinkKey(
+          encryptedHex: '00',
+          linkKey: asconKey,
+          cipher: 'aegis256',
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message.toString(),
+            'message',
+            contains('expects 64'),
+          ),
+        ),
+      );
+
+      final aegisKey = crypto.generateSymmetricKey(cipher: 'aegis256');
+      expect(
+        () => fileCrypto.decryptFileKeyWithLinkKey(
+          encryptedFileKey: '00',
+          linkKey: aegisKey,
+          cipher: null,
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message.toString(),
+            'message',
+            contains('expects 32'),
+          ),
+        ),
+      );
+    });
+
+    // encrypt_string layout: 32-byte nonce, then AEGIS-256 ciphertext.
+    // The link key is 64 bytes. The string helper uses the first 32 as the
+    // key and ignores the embedded nonce, same as cryptfns Cipher::encrypt_string.
+    test('aegis256 link-name golden vector decrypts', () {
+      final linkKey = crypto.hexDecode(
+        '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+        '202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f',
+      );
+      const blobHex =
+          'a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf'
+          '63aa5f660dc23ca836f5914a4d5fdbcb148c34b626eebedad14f';
+
+      expect(
+        fileCrypto.decryptWithLinkKey(
+          encryptedHex: blobHex,
+          linkKey: linkKey,
+          cipher: 'aegis256',
+        ),
+        'hoodik.txt',
+      );
+    });
+
     test('link metadata roundtrips through the link key', () {
       final linkKey = fileCrypto.generateLinkKey();
       final fileKey = fileCrypto.generateFileKey();
