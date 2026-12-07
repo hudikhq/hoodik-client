@@ -15,6 +15,7 @@ import 'dart:isolate';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 import 'secure_pin_storage.dart';
+import 'signature_login_flow.dart';
 part 'auth_service_login.dart';
 part 'auth_service_registration.dart';
 part 'auth_service_migration.dart';
@@ -207,6 +208,20 @@ class AuthService {
     await _tryRecoverPrivateKey(accountId);
 
     return true;
+  }
+
+  /// Authenticate with the stored PIN key and a fresh signature login.
+  ///
+  /// [requestTotp] is how the lock screen asks for a code when the server
+  /// answers `two_factor_required`. Biometric unlock calls this same method,
+  /// so it gets the same prompt. Declared on the class so a test double can
+  /// replace the server round-trip.
+  Future<Account> unlockWithPin(
+    String accountId,
+    String pin, {
+    Future<String?> Function({required bool wrongCode})? requestTotp,
+  }) {
+    return _unlockWithStoredPin(accountId, pin, requestTotp: requestTotp);
   }
 
   /// Check if an account has a PIN-encrypted key stored.

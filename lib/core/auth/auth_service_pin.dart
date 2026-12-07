@@ -65,9 +65,13 @@ extension AuthServicePin on AuthService {
     }
   }
 
-  /// Authenticate using a stored PIN-encrypted key.
-  /// Decrypts the key, performs signature auth, sets up the session.
-  Future<Account> unlockWithPin(String accountId, String pin) async {
+  /// Body of [AuthService.unlockWithPin]. Kept on the extension so the PIN
+  /// flow stays in this part. Callers use the instance method.
+  Future<Account> _unlockWithStoredPin(
+    String accountId,
+    String pin, {
+    Future<String?> Function({required bool wrongCode})? requestTotp,
+  }) async {
     final account = await _db.getAccountById(accountId);
     if (account == null) {
       throw Exception('Account not found');
@@ -96,20 +100,6 @@ extension AuthServicePin on AuthService {
       }
     }
 
-    // Sign a fresh random-nonce challenge with the right algorithm for the
-    // pem — the old deterministic minute-bucket nonce made a second unlock in
-    // the same minute indistinguishable from a replay, so the server refused it.
-    final challenge = _crypto.createSignatureLoginChallenge(fingerprint);
-    final signature = pemIsCurve(privateKeyPem)
-        ? _crypto.ed25519Sign(
-            message: challenge.message,
-            privatePem: privateKeyPem,
-          )
-        : rust.rsaSign(
-            message: challenge.message,
-            privateKeyPem: privateKeyPem,
-          );
-
     // Find the server for this account
     final servers = await _db.getAllServers();
     final server = servers.where((s) => s.id == account.serverId).firstOrNull;
@@ -117,17 +107,37 @@ extension AuthServicePin on AuthService {
       throw Exception('Server not found for account');
     }
 
-    // Create client and authenticate via signature
-    final client = await ApiClient.create(
+    // The account's own client: persisted cookie jar, and header-auth tokens
+    // when this server uses them. A temporary client would look like a fresh
+    // login and the server would ask for 2FA even though this device already
+    // signed in. Tokens have to be on the client before the POST, or the
+    // interceptor never attaches them.
+    final client = await _clientFactory(
       baseUrl: server.url,
       accountId: accountId,
     );
+    if (server.useHeaderAuth) {
+      client.useHeaderAuth = true;
+      final jwt = account.headerJwt;
+      final refresh = account.headerRefreshToken;
+      if (jwt != null &&
+          jwt.isNotEmpty &&
+          refresh != null &&
+          refresh.isNotEmpty) {
+        client.setTokens(jwt: jwt, refresh: refresh);
+      }
+    }
 
-    final authResp = await client.auth.signatureLogin(
+    // Each attempt signs a new nonce. The server consumes it before the 2FA
+    // check, and a refresh-retry of this route is disabled for the same reason.
+    final authResp = await loginWithSignature(
+      client: client,
+      crypto: _crypto,
       fingerprint: fingerprint,
-      signature: signature,
-      timestamp: challenge.timestamp,
-      nonce: challenge.nonce,
+      sign: (message) => pemIsCurve(privateKeyPem)
+          ? _crypto.ed25519Sign(message: message, privatePem: privateKeyPem)
+          : rust.rsaSign(message: message, privateKeyPem: privateKeyPem),
+      requestTotp: requestTotp,
     );
 
     // Detect header auth mode from response headers

@@ -1149,6 +1149,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ungültige E-Mail-Adresse oder ungültiges Passwort';
 
   @override
+  String get authInvalidTfaCode => 'Ungültiger Zwei-Faktor-Code';
+
+  @override
   String get authKeyLoginIntro =>
       'Fügen Sie den Wiederherstellungsschlüssel ein, den Sie bei der Kontoeinrichtung gespeichert haben. Er verlässt dieses Gerät nie – er wird nur verwendet, um eine Anmelde-Challenge zu signieren.';
 

@@ -1143,6 +1143,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get authInvalidCredentials => 'Neispravan email ili lozinka';
 
   @override
+  String get authInvalidTfaCode => 'Neispravan 2FA kod';
+
+  @override
   String get authKeyLoginIntro =>
       'Zalijepi ključ za oporavak koji si spremio pri kreiranju računa. Nikada ne napušta ovaj uređaj – koristi se samo za potpisivanje izazova pri prijavi.';
 

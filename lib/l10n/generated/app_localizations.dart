@@ -2034,6 +2034,12 @@ abstract class AppLocalizations {
   /// **'Invalid email or password'**
   String get authInvalidCredentials;
 
+  /// No description provided for @authInvalidTfaCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid two-factor code'**
+  String get authInvalidTfaCode;
+
   /// No description provided for @authKeyLoginIntro.
   ///
   /// In en, this message translates to:

@@ -333,6 +333,7 @@
   "authForgetThisAccount": "Dieses Konto verwerfen",
   "authGetMyRecoveryKey": "Wiederherstellungsschlüssel anzeigen",
   "authInvalidCredentials": "Ungültige E-Mail-Adresse oder ungültiges Passwort",
+  "authInvalidTfaCode": "Ungültiger Zwei-Faktor-Code",
   "authKeyLoginIntro": "Fügen Sie den Wiederherstellungsschlüssel ein, den Sie bei der Kontoeinrichtung gespeichert haben. Er verlässt dieses Gerät nie – er wird nur verwendet, um eine Anmelde-Challenge zu signieren.",
   "authKeyLoginInvalidKey": "Dies ist kein gültiger privater Schlüssel",
   "authKeyLoginNoAccount": "Der Server hat den Schlüssel akzeptiert, aber kein Konto zurückgegeben",

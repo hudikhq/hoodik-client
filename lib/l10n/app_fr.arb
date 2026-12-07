@@ -333,6 +333,7 @@
   "authForgetThisAccount": "Oublier ce compte",
   "authGetMyRecoveryKey": "Obtenir ma clé de récupération",
   "authInvalidCredentials": "E-mail ou mot de passe invalide",
+  "authInvalidTfaCode": "Code 2FA invalide",
   "authKeyLoginIntro": "Collez la clé de récupération que vous avez enregistrée lors de la création de votre compte. Elle ne quitte jamais cet appareil — elle sert uniquement à signer un défi de connexion.",
   "authKeyLoginInvalidKey": "Ceci n’est pas une clé privée valide",
   "authKeyLoginNoAccount": "Le serveur a accepté la clé mais n’a renvoyé aucun compte",

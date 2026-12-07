@@ -333,6 +333,7 @@
   "authForgetThisAccount": "Zaboravi ovaj račun",
   "authGetMyRecoveryKey": "Prikaži moj ključ za oporavak",
   "authInvalidCredentials": "Neispravan email ili lozinka",
+  "authInvalidTfaCode": "Neispravan 2FA kod",
   "authKeyLoginIntro": "Zalijepi ključ za oporavak koji si spremio pri kreiranju računa. Nikada ne napušta ovaj uređaj – koristi se samo za potpisivanje izazova pri prijavi.",
   "authKeyLoginInvalidKey": "Ovo nije ispravan privatni ključ",
   "authKeyLoginNoAccount": "Server je prihvatio ključ, ali nije vratio račun",

@@ -1148,6 +1148,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authInvalidCredentials => 'E-mail ou mot de passe invalide';
 
   @override
+  String get authInvalidTfaCode => 'Code 2FA invalide';
+
+  @override
   String get authKeyLoginIntro =>
       'Collez la clé de récupération que vous avez enregistrée lors de la création de votre compte. Elle ne quitte jamais cet appareil — elle sert uniquement à signer un défi de connexion.';
 

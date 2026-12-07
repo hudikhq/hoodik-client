@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/adaptive.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/auth/auth_state.dart';
+import '../../../core/auth/signature_login_flow.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/database.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -35,8 +37,11 @@ class UnlockScreen extends ConsumerStatefulWidget {
 
 class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   final _pinController = TextEditingController();
+  final _tfaController = TextEditingController();
+  final _totp = TotpPrompt();
   final _localAuth = LocalAuthentication();
   bool _loading = false;
+  bool _showTfa = false;
   String? _error;
   Account? _storedAccount;
   Server? _currentServer;
@@ -55,8 +60,21 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
 
   @override
   void dispose() {
+    _totp.cancel();
     _pinController.dispose();
+    _tfaController.dispose();
     super.dispose();
+  }
+
+  Future<String?> _requestTotp({required bool wrongCode}) {
+    final l10n = AppLocalizations.of(context);
+    if (wrongCode) _tfaController.clear();
+    setState(() {
+      _loading = false;
+      _showTfa = true;
+      _error = wrongCode ? l10n.authInvalidTfaCode : l10n.authTfaRequired;
+    });
+    return _totp.ask();
   }
 
   Future<void> _loadStoredAccount() async {
@@ -256,6 +274,20 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
   }
 
   Future<void> _unlockWithPin(String pin) async {
+    if (_totp.isWaiting) {
+      final code = _tfaController.text.trim();
+      if (code.isEmpty) {
+        setState(() => _error = AppLocalizations.of(context).authEnterTfaCode);
+        return;
+      }
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+      _totp.submit(code);
+      return;
+    }
+
     setState(() {
       _loading = true;
       _error = null;
@@ -263,7 +295,11 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
 
     try {
       final authService = ref.read(authServiceProvider);
-      final account = await authService.unlockWithPin(_storedAccount!.id, pin);
+      final account = await authService.unlockWithPin(
+        _storedAccount!.id,
+        pin,
+        requestTotp: _requestTotp,
+      );
 
       if (mounted) {
         unawaited(HapticFeedback.lightImpact());
@@ -274,6 +310,13 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
           wrappingPrivateKey: authService.decryptedWrappingPrivateKey,
         );
         context.go(ref.read(landingBranchProvider).route);
+      }
+    } on SignatureLoginException catch (e) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = e.message;
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -455,9 +498,33 @@ class _UnlockScreenState extends ConsumerState<UnlockScreen> {
                     controller: _pinController,
                     label: l10n.authPinLabel,
                     autofocus: !_biometricAvailable,
-                    textInputAction: TextInputAction.go,
-                    onSubmitted: (_) => _unlock(),
+                    textInputAction: _showTfa
+                        ? TextInputAction.next
+                        : TextInputAction.go,
+                    onSubmitted: _showTfa ? null : (_) => _unlock(),
                   ),
+                  if (_showTfa) ...[
+                    const SizedBox(height: 16),
+                    AdaptiveTextField(
+                      key: const Key('tfaCodeField'),
+                      controller: _tfaController,
+                      label: l10n.authTfaCodeLabel,
+                      placeholder: '000000',
+                      prefix: Icon(
+                        isApplePlatform
+                            ? CupertinoIcons.shield
+                            : Icons.security,
+                        size: 18,
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.4,
+                        ),
+                      ),
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      textInputAction: TextInputAction.go,
+                      onSubmitted: (_) => _unlock(),
+                    ),
+                  ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     ErrorBanner(message: _error!),

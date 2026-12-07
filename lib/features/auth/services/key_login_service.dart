@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth_service.dart';
+import '../../../core/auth/signature_login_flow.dart';
 import '../../../core/crypto/crypto_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/database.dart';
@@ -40,13 +41,21 @@ class KeyLoginService {
     required AuthService authService,
     required CryptoService crypto,
     required AppDatabase db,
+    ApiClient Function({required String baseUrl})? createProbeClient,
+    Future<ApiClient> Function({required String baseUrl, String? accountId})?
+    createAccountClient,
   }) : _authService = authService,
        _crypto = crypto,
-       _db = db;
+       _db = db,
+       _createProbeClient = createProbeClient ?? ApiClient.createTemporary,
+       _createAccountClient = createAccountClient ?? ApiClient.create;
 
   final AuthService _authService;
   final CryptoService _crypto;
   final AppDatabase _db;
+  final ApiClient Function({required String baseUrl}) _createProbeClient;
+  final Future<ApiClient> Function({required String baseUrl, String? accountId})
+  _createAccountClient;
 
   /// Authenticate against [server] with pasted recovery [material].
   ///
@@ -57,10 +66,16 @@ class KeyLoginService {
   Future<ParsedRecoveryKey> login({
     required Server server,
     required String material,
+    Future<String?> Function({required bool wrongCode})? requestTotp,
   }) async {
     final keys = parseRecoveryKey(material);
     final fingerprint = _fingerprintOf(keys);
-    final resp = await _signatureLogin(server, keys, fingerprint);
+    final resp = await _signatureLogin(
+      server,
+      keys,
+      fingerprint,
+      requestTotp: requestTotp,
+    );
 
     final email = resp.auth.email;
     if (email == null || email.isEmpty) {
@@ -72,7 +87,7 @@ class KeyLoginService {
     // after the signature login, which is why the session starts in a
     // temporary client and is copied over here.
     final accountId = '${server.id}_${email.toLowerCase()}';
-    final client = await ApiClient.create(
+    final client = await _createAccountClient(
       baseUrl: server.url,
       accountId: accountId,
     );
@@ -156,28 +171,25 @@ class KeyLoginService {
   Future<({AuthResponse auth, CookieJar probeJar})> _signatureLogin(
     Server server,
     ParsedRecoveryKey keys,
-    String fingerprint,
-  ) async {
-    final challenge = _crypto.createSignatureLoginChallenge(fingerprint);
-    final signature = keys.isCurve
-        ? _crypto.ed25519Sign(
-            message: challenge.message,
-            privatePem: keys.identity,
-          )
-        : _crypto.rsaSign(
-            message: challenge.message,
-            privateKeyPem: keys.identity,
-          );
-
-    final probeClient = ApiClient.createTemporary(baseUrl: server.url);
+    String fingerprint, {
+    Future<String?> Function({required bool wrongCode})? requestTotp,
+  }) async {
+    // One temporary client for every attempt, so a retry keeps the jar from
+    // the first response and still does not carry a stored account session.
+    final probeClient = _createProbeClient(baseUrl: server.url);
     try {
-      final auth = await probeClient.auth.signatureLogin(
+      final auth = await loginWithSignature(
+        client: probeClient,
+        crypto: _crypto,
         fingerprint: fingerprint,
-        signature: signature,
-        timestamp: challenge.timestamp,
-        nonce: challenge.nonce,
+        sign: (message) => keys.isCurve
+            ? _crypto.ed25519Sign(message: message, privatePem: keys.identity)
+            : _crypto.rsaSign(message: message, privateKeyPem: keys.identity),
+        requestTotp: requestTotp,
       );
       return (auth: auth, probeJar: probeClient.cookieJar);
+    } on SignatureLoginException catch (e) {
+      throw KeyLoginException(e.message);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status == 401 || status == 404) {
