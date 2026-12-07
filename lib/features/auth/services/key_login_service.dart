@@ -40,13 +40,21 @@ class KeyLoginService {
     required AuthService authService,
     required CryptoService crypto,
     required AppDatabase db,
+    ApiClient Function({required String baseUrl})? createProbeClient,
+    Future<ApiClient> Function({required String baseUrl, String? accountId})?
+    createAccountClient,
   }) : _authService = authService,
        _crypto = crypto,
-       _db = db;
+       _db = db,
+       _createProbeClient = createProbeClient ?? ApiClient.createTemporary,
+       _createAccountClient = createAccountClient ?? ApiClient.create;
 
   final AuthService _authService;
   final CryptoService _crypto;
   final AppDatabase _db;
+  final ApiClient Function({required String baseUrl}) _createProbeClient;
+  final Future<ApiClient> Function({required String baseUrl, String? accountId})
+  _createAccountClient;
 
   /// Authenticate against [server] with pasted recovery [material].
   ///
@@ -57,10 +65,16 @@ class KeyLoginService {
   Future<ParsedRecoveryKey> login({
     required Server server,
     required String material,
+    Future<String?> Function({required bool wrongCode})? requestTotp,
   }) async {
     final keys = parseRecoveryKey(material);
     final fingerprint = _fingerprintOf(keys);
-    final resp = await _signatureLogin(server, keys, fingerprint);
+    final resp = await _signatureLogin(
+      server,
+      keys,
+      fingerprint,
+      requestTotp: requestTotp,
+    );
 
     final email = resp.auth.email;
     if (email == null || email.isEmpty) {
@@ -72,7 +86,7 @@ class KeyLoginService {
     // after the signature login, which is why the session starts in a
     // temporary client and is copied over here.
     final accountId = '${server.id}_${email.toLowerCase()}';
-    final client = await ApiClient.create(
+    final client = await _createAccountClient(
       baseUrl: server.url,
       accountId: accountId,
     );
@@ -156,8 +170,9 @@ class KeyLoginService {
   Future<({AuthResponse auth, CookieJar probeJar})> _signatureLogin(
     Server server,
     ParsedRecoveryKey keys,
-    String fingerprint,
-  ) async {
+    String fingerprint, {
+    Future<String?> Function({required bool wrongCode})? requestTotp,
+  }) async {
     final challenge = _crypto.createSignatureLoginChallenge(fingerprint);
     final signature = keys.isCurve
         ? _crypto.ed25519Sign(
@@ -169,7 +184,7 @@ class KeyLoginService {
             privateKeyPem: keys.identity,
           );
 
-    final probeClient = ApiClient.createTemporary(baseUrl: server.url);
+    final probeClient = _createProbeClient(baseUrl: server.url);
     try {
       final auth = await probeClient.auth.signatureLogin(
         fingerprint: fingerprint,

@@ -119,16 +119,22 @@ class AuthClient {
     required String signature,
     required int timestamp,
     required String nonce,
+    String? token,
   }) async {
-    final resp = await _dio.post(
-      '/api/auth/signature',
-      data: {
-        'fingerprint': fingerprint,
-        'signature': signature,
-        'timestamp': timestamp,
-        'nonce': nonce,
-      },
-    );
+    final body = <String, dynamic>{
+      'fingerprint': fingerprint,
+      'signature': signature,
+      'timestamp': timestamp,
+      'nonce': nonce,
+    };
+    // Older servers ignore `token`. Send it only once the user has typed a
+    // code, so a login that never asked for one keeps the original body.
+    final code = token?.trim();
+    if (code != null && code.isNotEmpty) {
+      body['token'] = code;
+    }
+
+    final resp = await _dio.post('/api/auth/signature', data: body);
     return AuthResponse.fromResponse(resp);
   }
 

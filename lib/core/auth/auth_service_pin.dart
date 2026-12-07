@@ -67,7 +67,15 @@ extension AuthServicePin on AuthService {
 
   /// Authenticate using a stored PIN-encrypted key.
   /// Decrypts the key, performs signature auth, sets up the session.
-  Future<Account> unlockWithPin(String accountId, String pin) async {
+  ///
+  /// [requestTotp] is how the lock screen asks for a code when the server
+  /// answers `two_factor_required`. Biometric unlock calls this same method,
+  /// so it gets the same prompt.
+  Future<Account> unlockWithPin(
+    String accountId,
+    String pin, {
+    Future<String?> Function({required bool wrongCode})? requestTotp,
+  }) async {
     final account = await _db.getAccountById(accountId);
     if (account == null) {
       throw Exception('Account not found');
@@ -117,8 +125,11 @@ extension AuthServicePin on AuthService {
       throw Exception('Server not found for account');
     }
 
-    // Create client and authenticate via signature
-    final client = await ApiClient.create(
+    // The account's own client: persisted cookie jar, and header-auth tokens
+    // when this server uses them. A temporary client would look like a fresh
+    // login and the server would ask for 2FA even though this device already
+    // signed in.
+    final client = await _clientFactory(
       baseUrl: server.url,
       accountId: accountId,
     );

@@ -21,14 +21,26 @@ class _FakeKeyLoginService implements KeyLoginService {
   Object? error;
   String? receivedMaterial;
   Server? receivedServer;
+  String? receivedToken;
+  bool requireTotp = false;
 
   @override
   Future<ParsedRecoveryKey> login({
     required Server server,
     required String material,
+    Future<String?> Function({required bool wrongCode})? requestTotp,
   }) async {
     receivedServer = server;
     receivedMaterial = material;
+    if (requireTotp) {
+      final code = await requestTotp?.call(wrongCode: false);
+      receivedToken = code;
+      if (code == null || code.isEmpty) {
+        throw const KeyLoginException(
+          'Two-factor authentication code required',
+        );
+      }
+    }
     final err = error;
     if (err != null) throw err;
     return const ParsedRecoveryKey(identity: 'ID_PEM', wrapping: 'WRAP_PEM');
@@ -153,6 +165,37 @@ void main() {
         find.text('This does not look like a Hoodik recovery key'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('asks for a 2FA code and retries the login with it', (
+      tester,
+    ) async {
+      fakeAuth.fakeActiveAccount = fakeAccount(id: 'srv_user@test.com');
+      fakeAuth.fakeActiveServer = fakeServer();
+      fakeKeyLogin.requireTotp = true;
+
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('recoveryKeyField')),
+        'v1|ed:ID_PEM|x:WRAP_PEM',
+      );
+      await tester.tap(find.byKey(const Key('keyLoginButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('tfaCodeField')), findsOneWidget);
+      expect(
+        find.text('Two-factor authentication code required'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byKey(const Key('tfaCodeField')), '123456');
+      await tester.tap(find.byKey(const Key('keyLoginButton')));
+      await tester.pumpAndSettle();
+
+      expect(fakeKeyLogin.receivedToken, '123456');
+      expect(find.text('SETUP_PIN'), findsOneWidget);
     });
 
     testWidgets('surfaces a rejected key from the service', (tester) async {
