@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/auth/auth_service.dart';
+import '../../../core/auth/signature_login_flow.dart';
 import '../../../core/crypto/crypto_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/database.dart';
@@ -173,26 +174,22 @@ class KeyLoginService {
     String fingerprint, {
     Future<String?> Function({required bool wrongCode})? requestTotp,
   }) async {
-    final challenge = _crypto.createSignatureLoginChallenge(fingerprint);
-    final signature = keys.isCurve
-        ? _crypto.ed25519Sign(
-            message: challenge.message,
-            privatePem: keys.identity,
-          )
-        : _crypto.rsaSign(
-            message: challenge.message,
-            privateKeyPem: keys.identity,
-          );
-
+    // One temporary client for every attempt, so a retry keeps the jar from
+    // the first response and still does not carry a stored account session.
     final probeClient = _createProbeClient(baseUrl: server.url);
     try {
-      final auth = await probeClient.auth.signatureLogin(
+      final auth = await loginWithSignature(
+        client: probeClient,
+        crypto: _crypto,
         fingerprint: fingerprint,
-        signature: signature,
-        timestamp: challenge.timestamp,
-        nonce: challenge.nonce,
+        sign: (message) => keys.isCurve
+            ? _crypto.ed25519Sign(message: message, privatePem: keys.identity)
+            : _crypto.rsaSign(message: message, privateKeyPem: keys.identity),
+        requestTotp: requestTotp,
       );
       return (auth: auth, probeJar: probeClient.cookieJar);
+    } on SignatureLoginException catch (e) {
+      throw KeyLoginException(e.message);
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status == 401 || status == 404) {

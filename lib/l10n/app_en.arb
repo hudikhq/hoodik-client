@@ -579,6 +579,7 @@
   "authForgetThisAccount": "Forget this account",
   "authGetMyRecoveryKey": "Get my recovery key",
   "authInvalidCredentials": "Invalid email or password",
+  "authInvalidTfaCode": "Invalid two-factor code",
   "authKeyLoginIntro": "Paste the recovery key you saved when you set up your account. It never leaves this device — it is only used to sign a login challenge.",
   "authKeyLoginInvalidKey": "This is not a valid private key",
   "authKeyLoginNoAccount": "The server accepted the key but returned no account",

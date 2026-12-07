@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_state.dart';
+import '../../../core/auth/signature_login_flow.dart';
 import '../../../core/providers.dart';
 import '../../../core/widgets/adaptive.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -22,17 +24,47 @@ class KeyLoginScreen extends ConsumerStatefulWidget {
 
 class _KeyLoginScreenState extends ConsumerState<KeyLoginScreen> {
   final _keyController = TextEditingController();
+  final _tfaController = TextEditingController();
+  final _totp = TotpPrompt();
   bool _loading = false;
+  bool _showTfa = false;
   String? _error;
 
   @override
   void dispose() {
+    _totp.cancel();
     _keyController.dispose();
+    _tfaController.dispose();
     super.dispose();
+  }
+
+  Future<String?> _requestTotp({required bool wrongCode}) {
+    final l10n = AppLocalizations.of(context);
+    if (wrongCode) _tfaController.clear();
+    setState(() {
+      _loading = false;
+      _showTfa = true;
+      _error = wrongCode ? l10n.authInvalidTfaCode : l10n.authTfaRequired;
+    });
+    return _totp.ask();
   }
 
   Future<void> _login() async {
     final l10n = AppLocalizations.of(context);
+    if (_totp.isWaiting) {
+      final code = _tfaController.text.trim();
+      if (code.isEmpty) {
+        setState(() => _error = l10n.authEnterTfaCode);
+        return;
+      }
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+      _totp.submit(code);
+      return;
+    }
+
     final material = _keyController.text;
     if (material.trim().isEmpty) {
       setState(() => _error = l10n.authPasteRecoveryKeyFirst);
@@ -53,7 +85,7 @@ class _KeyLoginScreenState extends ConsumerState<KeyLoginScreen> {
     try {
       final keys = await ref
           .read(keyLoginServiceProvider)
-          .login(server: server, material: material);
+          .login(server: server, material: material, requestTotp: _requestTotp);
 
       final authService = ref.read(authServiceProvider);
       final account = authService.activeAccount!;
@@ -140,6 +172,24 @@ class _KeyLoginScreenState extends ConsumerState<KeyLoginScreen> {
                     border: const OutlineInputBorder(),
                   ),
                 ),
+                if (_showTfa) ...[
+                  const SizedBox(height: 16),
+                  AdaptiveTextField(
+                    key: const Key('tfaCodeField'),
+                    controller: _tfaController,
+                    label: l10n.authTfaCodeLabel,
+                    placeholder: '000000',
+                    prefix: Icon(
+                      isApplePlatform ? CupertinoIcons.shield : Icons.security,
+                      size: 18,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    ),
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    textInputAction: TextInputAction.go,
+                    onSubmitted: (_) => _login(),
+                  ),
+                ],
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   ErrorBanner(message: _error!),

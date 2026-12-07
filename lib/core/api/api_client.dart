@@ -157,6 +157,9 @@ class ApiClient implements FilesClientAuth {
         onError: (error, handler) async {
           if (error.response?.statusCode == 401) {
             final path = error.requestOptions.path;
+            // Signature login stays on this list: the server consumes the nonce
+            // before it answers, so refreshing and replaying the same body
+            // would resend a nonce that can no longer succeed.
             if (path == '/api/auth/login' ||
                 path == '/api/auth/refresh' ||
                 path == '/api/auth/register' ||
