@@ -929,11 +929,109 @@ pub fn sign_key_rotation_audit(
 // File transfer (upload/download)
 // ---------------------------------------------------------------------------
 
+/// Hashes the native uploader computes.
+///
+/// sha256 stays inline because the returned JSON includes it and the app
+/// submits the keyed digest itself. md5, sha1, and blake2b are left unset.
+const NATIVE_UPLOAD_HASH_OPTIONS: transfer::config::UploadHashOptions =
+    transfer::config::UploadHashOptions {
+        md5: false,
+        sha1: false,
+        blake2b: false,
+        inline_sha256: true,
+    };
+
+type TransferFuture<'a, T> =
+    std::pin::Pin<Box<dyn std::future::Future<Output = transfer::error::Result<T>> + 'a>>;
+
+/// Forwards transfer HTTP calls and drops `update_hashes`.
+///
+/// After an inline upload the transfer crate PUTs the plaintext md5, sha1,
+/// sha256, and blake2b. This app submits the keyed sha256 itself, so that
+/// PUT is not sent. Chunk upload, direct bucket write, finalize, tar upload,
+/// and download all pass through unchanged.
+///
+/// Only [`upload_file`] reaches `update_hashes`. The tar upload and the
+/// download entry points never call it, so they keep the plain client.
+struct SuppressHashUpdate<C> {
+    inner: C,
+}
+
+impl<C> SuppressHashUpdate<C> {
+    fn new(inner: C) -> Self {
+        Self { inner }
+    }
+}
+
+impl<C: transfer::platform::HttpClient> transfer::platform::HttpClient for SuppressHashUpdate<C> {
+    fn upload_chunk(
+        &self,
+        auth: &transfer::types::Auth,
+        file_id: &str,
+        chunk_index: u64,
+        checksum: &str,
+        data: &[u8],
+    ) -> TransferFuture<'_, transfer::types::ChunkResponse> {
+        self.inner
+            .upload_chunk(auth, file_id, chunk_index, checksum, data)
+    }
+
+    fn download_chunk<'a>(
+        &'a self,
+        target: transfer::types::ChunkTarget<'_>,
+        chunk_index: u64,
+        on_bytes: Box<dyn Fn(u64) + 'a>,
+    ) -> TransferFuture<'a, Vec<u8>> {
+        self.inner.download_chunk(target, chunk_index, on_bytes)
+    }
+
+    fn download_all_chunks<'a>(
+        &'a self,
+        auth: &transfer::types::Auth,
+        file_id: &str,
+        on_bytes: Box<dyn Fn(u64) + 'a>,
+    ) -> TransferFuture<'a, Vec<u8>> {
+        self.inner.download_all_chunks(auth, file_id, on_bytes)
+    }
+
+    fn upload_chunks_tar(
+        &self,
+        auth: &transfer::types::Auth,
+        file_id: &str,
+        tar_body: Vec<u8>,
+    ) -> TransferFuture<'_, transfer::types::ChunkResponse> {
+        self.inner.upload_chunks_tar(auth, file_id, tar_body)
+    }
+
+    fn put_chunk_direct(&self, url: &str, data: &[u8]) -> TransferFuture<'_, ()> {
+        self.inner.put_chunk_direct(url, data)
+    }
+
+    fn finalize_upload(
+        &self,
+        auth: &transfer::types::Auth,
+        file_id: &str,
+    ) -> TransferFuture<'_, ()> {
+        self.inner.finalize_upload(auth, file_id)
+    }
+
+    fn update_hashes(
+        &self,
+        _auth: &transfer::types::Auth,
+        _file_id: &str,
+        _hashes: &transfer::types::FileHashes,
+    ) -> TransferFuture<'_, ()> {
+        // Do not read or forward the digests.
+        Box::pin(std::future::ready(Ok(())))
+    }
+}
+
 /// Upload a file to the Hoodik server.
 ///
 /// Runs the full chunked-upload pipeline from the `transfer` crate:
 /// concurrent chunk encryption + upload (8 parallel), CRC checksums, retry on
-/// mismatch, resume support, and inline SHA-256/MD5/SHA-1/BLAKE2b hashing.
+/// mismatch, and resume support. Inline SHA-256 is returned to the caller.
+/// MD5, SHA-1, and BLAKE2b are not computed, and content digests are not sent.
 ///
 /// Uses `spawn_blocking` + a single-threaded tokio `LocalSet` internally so
 /// that the transfer crate's `!Send` futures work within FRB's multi-threaded
@@ -968,8 +1066,9 @@ pub async fn upload_file(
                 cookie: Some(cookie),
             };
 
-            let http = transfer::native::http::NativeHttpClient::new()
-                .map_err(|e| e.to_string())?;
+            let http = SuppressHashUpdate::new(
+                transfer::native::http::NativeHttpClient::new().map_err(|e| e.to_string())?,
+            );
             let source =
                 transfer::native::source::FileSource::new(PathBuf::from(&file_path))
                     .await
@@ -989,8 +1088,8 @@ pub async fn upload_file(
                 cancel_flag,
             );
 
-            let mut uploader =
-                transfer::Uploader::new(auth, &file_id, encryption_key);
+            let mut uploader = transfer::Uploader::new(auth, &file_id, encryption_key)
+                .with_hash_options(NATIVE_UPLOAD_HASH_OPTIONS);
 
             if !cipher.is_empty() {
                 uploader = uploader.with_cipher(&cipher);
@@ -2248,5 +2347,390 @@ mod tests {
 
         assert_ne!(a, argon2id_derive_key(secret, b"salt-16-bytes-cd".to_vec()).await.unwrap());
         assert_ne!(a, argon2id_derive_key(b"other-secret".to_vec(), salt).await.unwrap());
+    }
+}
+
+/// Recording stand-in for [`SuppressHashUpdate`]. `update_hashes` records the
+/// call and then fails, so a wrapper that forwarded it cannot look successful.
+#[cfg(test)]
+mod suppress_hash_update {
+    use std::cell::{Cell, RefCell};
+    use std::rc::Rc;
+
+    use transfer::platform::{DataSource, HttpClient, ProgressReporter};
+    use transfer::types::{Auth, ChunkResponse, ChunkTarget, FileHashes};
+
+    use super::{SuppressHashUpdate, TransferFuture, NATIVE_UPLOAD_HASH_OPTIONS};
+
+    const HELLO_SHA256: &str = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    enum Rec {
+        UploadChunk {
+            file_id: String,
+            chunk: u64,
+            checksum: String,
+            data: Vec<u8>,
+        },
+        DownloadChunk {
+            chunk: u64,
+            url: String,
+        },
+        DownloadAll {
+            file_id: String,
+        },
+        UploadTar {
+            file_id: String,
+            body: Vec<u8>,
+        },
+        PutDirect {
+            url: String,
+            data: Vec<u8>,
+        },
+        Finalize {
+            file_id: String,
+        },
+        UpdateHashes {
+            sha256: String,
+        },
+    }
+
+    struct RecordingClient {
+        calls: Rc<RefCell<Vec<Rec>>>,
+    }
+
+    impl RecordingClient {
+        fn new(calls: Rc<RefCell<Vec<Rec>>>) -> Self {
+            Self { calls }
+        }
+    }
+
+    fn sample_auth() -> Auth {
+        Auth {
+            base_url: "http://localhost".into(),
+            jwt_token: None,
+            refresh_token: None,
+            cookie: Some("session=test".into()),
+        }
+    }
+
+    fn stored(chunks_stored: i64, finished_upload_at: i64) -> ChunkResponse {
+        ChunkResponse {
+            chunks_stored: Some(chunks_stored),
+            finished_upload_at: Some(finished_upload_at),
+        }
+    }
+
+    impl HttpClient for RecordingClient {
+        fn upload_chunk(
+            &self,
+            _auth: &Auth,
+            file_id: &str,
+            chunk_index: u64,
+            checksum: &str,
+            data: &[u8],
+        ) -> TransferFuture<'_, ChunkResponse> {
+            self.calls.borrow_mut().push(Rec::UploadChunk {
+                file_id: file_id.to_string(),
+                chunk: chunk_index,
+                checksum: checksum.to_string(),
+                data: data.to_vec(),
+            });
+            Box::pin(std::future::ready(Ok(stored(7, 99))))
+        }
+
+        fn download_chunk<'a>(
+            &'a self,
+            target: ChunkTarget<'_>,
+            chunk_index: u64,
+            on_bytes: Box<dyn Fn(u64) + 'a>,
+        ) -> TransferFuture<'a, Vec<u8>> {
+            let url = match target {
+                ChunkTarget::Direct(url) => url.to_string(),
+                ChunkTarget::Api { source, .. } => source.id().to_string(),
+            };
+            self.calls.borrow_mut().push(Rec::DownloadChunk {
+                chunk: chunk_index,
+                url,
+            });
+            let data = vec![9, 8, 7];
+            Box::pin(async move {
+                on_bytes(data.len() as u64);
+                Ok(data)
+            })
+        }
+
+        fn download_all_chunks<'a>(
+            &'a self,
+            _auth: &Auth,
+            file_id: &str,
+            on_bytes: Box<dyn Fn(u64) + 'a>,
+        ) -> TransferFuture<'a, Vec<u8>> {
+            self.calls.borrow_mut().push(Rec::DownloadAll {
+                file_id: file_id.to_string(),
+            });
+            let data = b"tar-bytes".to_vec();
+            Box::pin(async move {
+                on_bytes(data.len() as u64);
+                Ok(data)
+            })
+        }
+
+        fn upload_chunks_tar(
+            &self,
+            _auth: &Auth,
+            file_id: &str,
+            tar_body: Vec<u8>,
+        ) -> TransferFuture<'_, ChunkResponse> {
+            self.calls.borrow_mut().push(Rec::UploadTar {
+                file_id: file_id.to_string(),
+                body: tar_body,
+            });
+            Box::pin(std::future::ready(Ok(stored(2, 11))))
+        }
+
+        fn put_chunk_direct(&self, url: &str, data: &[u8]) -> TransferFuture<'_, ()> {
+            self.calls.borrow_mut().push(Rec::PutDirect {
+                url: url.to_string(),
+                data: data.to_vec(),
+            });
+            Box::pin(std::future::ready(Ok(())))
+        }
+
+        fn finalize_upload(&self, _auth: &Auth, file_id: &str) -> TransferFuture<'_, ()> {
+            self.calls.borrow_mut().push(Rec::Finalize {
+                file_id: file_id.to_string(),
+            });
+            Box::pin(std::future::ready(Ok(())))
+        }
+
+        fn update_hashes(
+            &self,
+            _auth: &Auth,
+            _file_id: &str,
+            hashes: &FileHashes,
+        ) -> TransferFuture<'_, ()> {
+            self.calls.borrow_mut().push(Rec::UpdateHashes {
+                sha256: hashes.sha256.clone(),
+            });
+            Box::pin(std::future::ready(Err(transfer::error::Error::Io(
+                "hashes must not be sent".into(),
+            ))))
+        }
+    }
+
+    fn wrapped() -> (SuppressHashUpdate<RecordingClient>, Rc<RefCell<Vec<Rec>>>) {
+        let calls = Rc::new(RefCell::new(Vec::new()));
+        let http = SuppressHashUpdate::new(RecordingClient::new(Rc::clone(&calls)));
+        (http, calls)
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn wrapper_drops_update_hashes_and_forwards_the_rest() {
+        let (http, calls) = wrapped();
+        let auth = sample_auth();
+        let hashes = FileHashes {
+            md5: Some("md5-plain".into()),
+            sha1: Some("sha1-plain".into()),
+            sha256: "sha256-plain".into(),
+            blake2b: Some("blake-plain".into()),
+        };
+
+        let uploaded = http
+            .upload_chunk(&auth, "file-1", 4, "crc", b"cipher-chunk")
+            .await
+            .unwrap();
+        assert_eq!(uploaded.chunks_stored, Some(7));
+        assert_eq!(uploaded.finished_upload_at, Some(99));
+
+        let seen = Cell::new(0u64);
+        let chunk = http
+            .download_chunk(
+                ChunkTarget::Direct("https://bucket.example/get"),
+                3,
+                Box::new(|n| seen.set(n)),
+            )
+            .await
+            .unwrap();
+        assert_eq!(chunk, vec![9, 8, 7]);
+        assert_eq!(seen.get(), 3);
+
+        let all = http
+            .download_all_chunks(&auth, "file-1", Box::new(|_| {}))
+            .await
+            .unwrap();
+        assert_eq!(all, b"tar-bytes");
+
+        let tar = http
+            .upload_chunks_tar(&auth, "file-1", b"tar-body".to_vec())
+            .await
+            .unwrap();
+        assert_eq!(tar.chunks_stored, Some(2));
+        assert_eq!(tar.finished_upload_at, Some(11));
+
+        http.put_chunk_direct("https://bucket.example/0", b"direct-body")
+            .await
+            .unwrap();
+        http.finalize_upload(&auth, "file-1").await.unwrap();
+        // The inner client fails this call. Success means it was not forwarded.
+        http.update_hashes(&auth, "file-1", &hashes).await.unwrap();
+
+        let got = calls.borrow().clone();
+        assert_eq!(
+            got,
+            vec![
+                Rec::UploadChunk {
+                    file_id: "file-1".into(),
+                    chunk: 4,
+                    checksum: "crc".into(),
+                    data: b"cipher-chunk".to_vec(),
+                },
+                Rec::DownloadChunk {
+                    chunk: 3,
+                    url: "https://bucket.example/get".into(),
+                },
+                Rec::DownloadAll {
+                    file_id: "file-1".into(),
+                },
+                Rec::UploadTar {
+                    file_id: "file-1".into(),
+                    body: b"tar-body".to_vec(),
+                },
+                Rec::PutDirect {
+                    url: "https://bucket.example/0".into(),
+                    data: b"direct-body".to_vec(),
+                },
+                Rec::Finalize {
+                    file_id: "file-1".into(),
+                },
+            ]
+        );
+    }
+
+    struct BytesSource(Vec<u8>);
+
+    impl DataSource for BytesSource {
+        fn read_chunk(&self, offset: u64, length: u64) -> TransferFuture<'_, Vec<u8>> {
+            let start = offset as usize;
+            let end = offset.saturating_add(length).min(self.0.len() as u64) as usize;
+            let chunk = self.0.get(start..end).unwrap_or_default().to_vec();
+            Box::pin(std::future::ready(Ok(chunk)))
+        }
+
+        fn total_size(&self) -> u64 {
+            self.0.len() as u64
+        }
+    }
+
+    struct NopProgress;
+
+    impl ProgressReporter for NopProgress {
+        fn on_chunk_uploaded(&self, _: &str, _: u64, _: u64, _: bool) {}
+        fn on_chunk_downloaded(&self, _: &str, _: u64, _: u64) {}
+        fn on_error(&self, _: &str, error: &str) {
+            panic!("upload reported an error: {error}");
+        }
+        fn on_complete(&self, _: &str) {}
+        fn is_cancelled(&self, _: &str) -> bool {
+            false
+        }
+    }
+
+    fn encryption_key() -> Vec<u8> {
+        let key = b"test-encryption-key!test-nonce!!".to_vec();
+        assert_eq!(key.len(), 32);
+        key
+    }
+
+    fn ciphertext_len() -> usize {
+        transfer::upload::encrypted_chunk_sizes("aegis128l", b"hello".len() as u64).unwrap()[0]
+            as usize
+    }
+
+    fn assert_sha256_only(hashes: &FileHashes) {
+        assert!(hashes.md5.is_none());
+        assert!(hashes.sha1.is_none());
+        assert!(hashes.blake2b.is_none());
+        assert_eq!(hashes.sha256, HELLO_SHA256);
+    }
+
+    async fn run_upload(already: &[u64], direct: Option<Vec<String>>) -> (FileHashes, Vec<Rec>) {
+        let (http, calls) = wrapped();
+        let source = BytesSource(b"hello".to_vec());
+        let progress = NopProgress;
+        let mut uploader = transfer::Uploader::new(sample_auth(), "file-1", encryption_key())
+            .with_cipher("aegis128l")
+            .with_hash_options(NATIVE_UPLOAD_HASH_OPTIONS);
+        if !already.is_empty() {
+            uploader = uploader.with_already_uploaded(already);
+        }
+        if let Some(urls) = direct {
+            uploader = uploader.with_direct_urls(urls);
+        }
+        let hashes = uploader
+            .run(&http, &source, &progress, None)
+            .await
+            .expect("upload");
+        let calls = calls.borrow().clone();
+        (hashes, calls)
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn uploader_relay_and_resume_do_not_send_digests() {
+        let (hashes, calls) = run_upload(&[], None).await;
+        assert_sha256_only(&hashes);
+        assert_eq!(calls.len(), 1);
+        match &calls[0] {
+            Rec::UploadChunk {
+                file_id,
+                chunk,
+                checksum,
+                data,
+            } => {
+                assert_eq!(file_id, "file-1");
+                assert_eq!(*chunk, 0);
+                assert!(!checksum.is_empty());
+                assert_eq!(data.len(), ciphertext_len());
+                assert_ne!(data.as_slice(), b"hello");
+            }
+            other => panic!("expected one relay upload, got {other:?}"),
+        }
+
+        let (hashes, calls) = run_upload(&[0], None).await;
+        assert_sha256_only(&hashes);
+        assert!(
+            calls.is_empty(),
+            "a fully resumed upload must not touch the inner client: {calls:?}"
+        );
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn uploader_direct_and_resumed_direct_skip_digests() {
+        let (hashes, calls) = run_upload(&[], Some(vec!["https://bucket.example/0".into()])).await;
+        assert_sha256_only(&hashes);
+        assert_eq!(calls.len(), 2);
+        match &calls[0] {
+            Rec::PutDirect { url, data } => {
+                assert_eq!(url, "https://bucket.example/0");
+                assert_eq!(data.len(), ciphertext_len());
+                assert_ne!(data.as_slice(), b"hello");
+            }
+            other => panic!("expected a direct put, got {other:?}"),
+        }
+        assert_eq!(
+            calls[1],
+            Rec::Finalize {
+                file_id: "file-1".into(),
+            }
+        );
+
+        let (hashes, calls) = run_upload(&[0], Some(vec!["https://bucket.example/0".into()])).await;
+        assert_sha256_only(&hashes);
+        assert_eq!(
+            calls,
+            vec![Rec::Finalize {
+                file_id: "file-1".into(),
+            }]
+        );
     }
 }
