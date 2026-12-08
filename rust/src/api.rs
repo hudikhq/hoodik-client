@@ -2644,7 +2644,7 @@ mod suppress_hash_update {
         fn on_chunk_uploaded(&self, _: &str, _: u64, _: u64, _: bool) {}
         fn on_chunk_downloaded(&self, _: &str, _: u64, _: u64) {}
         fn on_error(&self, _: &str, error: &str) {
-            panic!("upload reported an error: {error}");
+            unreachable!("upload reported an error: {error}");
         }
         fn on_complete(&self, _: &str) {}
         fn is_cancelled(&self, _: &str) -> bool {
@@ -2709,7 +2709,7 @@ mod suppress_hash_update {
                 assert_eq!(data.len(), ciphertext_len());
                 assert_ne!(data.as_slice(), b"hello");
             }
-            other => panic!("expected one relay upload, got {other:?}"),
+            other => unreachable!("expected one relay upload, got {other:?}"),
         }
 
         let (hashes, calls) = run_upload(&[0], None).await;
@@ -2731,7 +2731,7 @@ mod suppress_hash_update {
                 assert_eq!(data.len(), ciphertext_len());
                 assert_ne!(data.as_slice(), b"hello");
             }
-            other => panic!("expected a direct put, got {other:?}"),
+            other => unreachable!("expected a direct put, got {other:?}"),
         }
         assert_eq!(
             calls[1],
