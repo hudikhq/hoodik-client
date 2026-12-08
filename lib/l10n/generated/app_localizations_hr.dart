@@ -3555,4 +3555,8 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get serverBelowRecommendedVersion =>
       'Ovaj server zaostaje za verzijom za koju je aplikacija građena. Dok se ne ažurira, neke stvari mogu nedostajati.';
+
+  @override
+  String get ownKeyMismatchSignInAgain =>
+      'Ključevi na ovom uređaju ne odgovaraju ovom računu. Prijavi se ponovno za nastavak.';
 }

@@ -122,7 +122,7 @@ extension AuthServiceRegistration on AuthService {
         email: Value(authResp.email ?? normalizedEmail),
         fingerprint: Value(authResp.fingerprint ?? fingerprint),
         publicKey: Value(authResp.pubkey ?? edPub),
-        wrappingPublicKey: Value(authResp.wrappingPubkey ?? xPub),
+        wrappingPublicKey: Value(xPub),
         encryptedPrivateKey: Value(authResp.encryptedPrivateKey ?? env),
         quota: Value(authResp.quota),
         role: Value(authResp.role),

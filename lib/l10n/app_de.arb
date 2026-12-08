@@ -964,5 +964,6 @@
   "serverBelowMinimumTitle": "Dieser Server ist zu alt",
   "serverBelowMinimumBody": "Für die sichere Nutzung dieser App wird Hoodik {required} oder neuer benötigt. Dieser Server meldet {reported}. Aktualisiere den Server und versuche es erneut.",
   "serverVersionUnknown": "eine Version, die zu alt ist, um sich zu melden",
-  "serverBelowRecommendedVersion": "Dieser Server ist älter als die Version, für die diese App gebaut wurde. Bis zur Aktualisierung können Funktionen fehlen."
+  "serverBelowRecommendedVersion": "Dieser Server ist älter als die Version, für die diese App gebaut wurde. Bis zur Aktualisierung können Funktionen fehlen.",
+  "ownKeyMismatchSignInAgain": "Die Schlüssel auf diesem Gerät passen nicht zu diesem Konto. Bitte melden Sie sich erneut an, um fortzufahren."
 }

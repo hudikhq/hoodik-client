@@ -964,5 +964,6 @@
   "serverBelowMinimumTitle": "Ovaj server je prestar",
   "serverBelowMinimumBody": "Za sigurno korištenje ove aplikacije potreban je Hoodik {required} ili noviji. Ovaj javlja {reported}. Ažuriraj server pa pokušaj ponovno.",
   "serverVersionUnknown": "verzija prestara da se javi",
-  "serverBelowRecommendedVersion": "Ovaj server zaostaje za verzijom za koju je aplikacija građena. Dok se ne ažurira, neke stvari mogu nedostajati."
+  "serverBelowRecommendedVersion": "Ovaj server zaostaje za verzijom za koju je aplikacija građena. Dok se ne ažurira, neke stvari mogu nedostajati.",
+  "ownKeyMismatchSignInAgain": "Ključevi na ovom uređaju ne odgovaraju ovom računu. Prijavi se ponovno za nastavak."
 }

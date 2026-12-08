@@ -1117,6 +1117,10 @@ class RustLibWire implements BaseWire {
   );
 
   JSAny? /* flutter_rust_bridge::for_generated::WireSyncRust2DartDco */
+  wire__crate__api__wrapping_public_from_private(String private_pem) =>
+      wasmModule.wire__crate__api__wrapping_public_from_private(private_pem);
+
+  JSAny? /* flutter_rust_bridge::for_generated::WireSyncRust2DartDco */
   wire__crate__api__wrapping_unwrap(String blob, String private_pem) =>
       wasmModule.wire__crate__api__wrapping_unwrap(blob, private_pem);
 
@@ -1507,6 +1511,9 @@ extension type RustLibWasmModule._(JSObject _) implements JSObject {
     String chunks_dir,
     JSAny chunk_count,
   );
+
+  external JSAny? /* flutter_rust_bridge::for_generated::WireSyncRust2DartDco */
+  wire__crate__api__wrapping_public_from_private(String private_pem);
 
   external JSAny? /* flutter_rust_bridge::for_generated::WireSyncRust2DartDco */
   wire__crate__api__wrapping_unwrap(String blob, String private_pem);

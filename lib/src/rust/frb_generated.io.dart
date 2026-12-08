@@ -2545,6 +2545,28 @@ class RustLibWire implements BaseWire {
             )
           >();
 
+  WireSyncRust2DartDco wire__crate__api__wrapping_public_from_private(
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> private_pem,
+  ) {
+    return _wire__crate__api__wrapping_public_from_private(private_pem);
+  }
+
+  late final _wire__crate__api__wrapping_public_from_privatePtr =
+      _lookup<
+        ffi.NativeFunction<
+          WireSyncRust2DartDco Function(
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+          )
+        >
+      >('frbgen_hoodik_app_wire__crate__api__wrapping_public_from_private');
+  late final _wire__crate__api__wrapping_public_from_private =
+      _wire__crate__api__wrapping_public_from_privatePtr
+          .asFunction<
+            WireSyncRust2DartDco Function(
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            )
+          >();
+
   WireSyncRust2DartDco wire__crate__api__wrapping_unwrap(
     ffi.Pointer<wire_cst_list_prim_u_8_strict> blob,
     ffi.Pointer<wire_cst_list_prim_u_8_strict> private_pem,

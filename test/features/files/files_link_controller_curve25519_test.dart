@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoodik_app/core/api/api_client.dart';
+import 'package:hoodik_app/core/auth/own_wrapping_key.dart';
 import 'package:hoodik_app/core/crypto/crypto_service.dart';
 import 'package:hoodik_app/core/crypto/file_crypto.dart';
 import 'package:hoodik_app/core/providers.dart';
@@ -84,11 +85,15 @@ void main() {
   ProviderContainer container({
     required FileCrypto fileCrypto,
     required Account account,
+    Future<String?> Function()? ownWrap,
   }) => ProviderContainer(
     overrides: [
       fileCryptoProvider.overrideWithValue(fileCrypto),
       apiClientProvider.overrideWithValue(_FakeApiClient(links)),
       activeAccountProvider.overrideWith((ref) => account),
+      ownWrapPublicKeyProvider.overrideWithValue(
+        ownWrap ?? () async => account.wrappingPublicKey ?? account.publicKey,
+      ),
       filesNotifierProvider.overrideWith(
         () => _SeededFilesNotifier({file.id: fileKey}),
       ),
@@ -151,5 +156,52 @@ void main() {
       ),
     );
     expect(unwrapped, equals(linkKey));
+  });
+
+  test('wraps the link key to the derived key, not the account row', () async {
+    final identity = _crypto.generateEd25519KeyPair();
+    final wrapping = _crypto.generateWrappingKeyPair();
+    final other = _crypto.generateWrappingKeyPair();
+    final c = container(
+      fileCrypto: FileCrypto(
+        privateKeyPem: identity.privatePem,
+        wrappingPrivateKeyPem: wrapping.privatePem,
+      ),
+      account: _account(
+        publicKey: identity.publicPem,
+        wrappingPublicKey: other.publicPem,
+      ),
+      ownWrap: () async => wrapping.publicPem,
+    );
+    addTearDown(c.dispose);
+
+    final outcome = await c
+        .read(filesLinkControllerProvider(null))
+        .createLink(file);
+
+    expect(outcome.link, isNotNull);
+    final linkKey = _crypto.hexDecode(linkKeyHexFromUrl(outcome.link!.url));
+    final unwrapped = _crypto.wrappingUnwrap(
+      blob: links.body!['encrypted_link_key'] as String,
+      privatePem: wrapping.privatePem,
+    );
+    expect(unwrapped, equals(linkKey));
+  });
+
+  test('a key mismatch asks the user to sign in again', () async {
+    final identity = _crypto.generateEd25519KeyPair();
+    final c = container(
+      fileCrypto: FileCrypto(privateKeyPem: identity.privatePem),
+      account: _account(publicKey: identity.publicPem),
+      ownWrap: () async => throw const OwnKeyMismatchException(),
+    );
+    addTearDown(c.dispose);
+
+    final outcome = await c
+        .read(filesLinkControllerProvider(null))
+        .createLink(file);
+
+    expect(outcome.link, isNull);
+    expect(outcome.error!.message, contains('Sign in again'));
   });
 }

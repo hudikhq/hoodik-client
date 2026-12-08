@@ -3564,4 +3564,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get serverBelowRecommendedVersion =>
       'Ce serveur est plus ancien que la version pour laquelle cette application a été conçue. Certaines fonctions peuvent manquer jusqu\'à sa mise à jour.';
+
+  @override
+  String get ownKeyMismatchSignInAgain =>
+      'Les clés sur cet appareil ne correspondent pas à ce compte. Veuillez vous reconnecter pour continuer.';
 }

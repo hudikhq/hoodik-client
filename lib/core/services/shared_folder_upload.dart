@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import '../api/shares_client.dart';
 import '../api/shares_models.dart';
+import '../crypto/pem_key_type.dart';
 import '../crypto/share_crypto.dart';
+import '../utils/l10n_lookup.dart';
 import '../../features/shares/services/folder_membership.dart';
 
 /// Produces and POSTs the multi-key create for a file landing in a shared
@@ -31,6 +33,7 @@ class SharedFolderUpload {
     required this.folderMembership,
     required this.shareCrypto,
     required this.callerUserId,
+    this.ownWrapPublicKey,
   });
 
   final SharesClient client;
@@ -41,6 +44,11 @@ class SharedFolderUpload {
   /// event's sender. Must be [activeServerUserIdProvider], never the local
   /// composite account id.
   final String callerUserId;
+
+  /// Public key for the caller's own member wrap, derived from the unlocked
+  /// private key. When null, the roster entry is used (tests). When set, a
+  /// missing key fails the upload.
+  final Future<String?> Function()? ownWrapPublicKey;
 
   /// Wrap [fileKey] for every current member of [folderId], sign the audit
   /// event, and create the file via `POST /api/storage/upload-multikey`.
@@ -80,18 +88,14 @@ class SharedFolderUpload {
     final rosterId = rosterFolderId ?? folderId;
     var roster = await _verifiedRoster(rosterId);
 
-    Future<String> submit(FolderMembersResponse snapshot) {
+    Future<String> submit(FolderMembersResponse snapshot) async {
       final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final ownKey = await _callerWrapKey();
       final memberKeys = snapshot.members
           .map(
             (m) => MemberKey(
               userId: m.userId,
-              encryptedKey: shareCrypto.wrapForRecipient(
-                fileKey: fileKey,
-                recipientPubkey: m.pubkey,
-                recipientKeyType: m.keyType,
-                recipientWrappingPubkey: m.wrappingPubkey,
-              ),
+              encryptedKey: _wrapMember(m, fileKey, ownKey),
               isOwnerOfFile: m.userId == callerUserId,
             ),
           )
@@ -149,6 +153,42 @@ class SharedFolderUpload {
       roster = await _verifiedRoster(rosterId);
       return submit(roster);
     }
+  }
+
+  Future<String?> _callerWrapKey() async {
+    final resolve = ownWrapPublicKey;
+    if (resolve == null) return null;
+    final key = await resolve();
+    if (key == null || key.isEmpty) {
+      throw Exception(ambientL10n.filesPublicKeyUnavailable);
+    }
+    return key;
+  }
+
+  /// The caller's own slot uses [ownKey] when the upload was given one.
+  /// Everyone else keeps the roster key.
+  String _wrapMember(FolderMember m, Uint8List fileKey, String? ownKey) {
+    if (m.userId == callerUserId && ownKey != null) {
+      if (pemIsCurve(ownKey)) {
+        return shareCrypto.wrapForRecipient(
+          fileKey: fileKey,
+          recipientPubkey: ownKey,
+          recipientKeyType: 'curve25519',
+          recipientWrappingPubkey: ownKey,
+        );
+      }
+      return shareCrypto.wrapForRecipient(
+        fileKey: fileKey,
+        recipientPubkey: ownKey,
+        recipientKeyType: 'rsa',
+      );
+    }
+    return shareCrypto.wrapForRecipient(
+      fileKey: fileKey,
+      recipientPubkey: m.pubkey,
+      recipientKeyType: m.keyType,
+      recipientWrappingPubkey: m.wrappingPubkey,
+    );
   }
 
   Future<FolderMembersResponse> _verifiedRoster(String rosterFolderId) =>

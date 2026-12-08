@@ -2479,5 +2479,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ownKeyMismatchSignInAgain": "The keys on this device do not match this account. Sign in again to continue."
 }

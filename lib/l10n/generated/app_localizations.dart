@@ -5816,6 +5816,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This server is behind the version this app was built for. Some things may be missing until it is updated.'**
   String get serverBelowRecommendedVersion;
+
+  /// No description provided for @ownKeyMismatchSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The keys on this device do not match this account. Sign in again to continue.'**
+  String get ownKeyMismatchSignInAgain;
 }
 
 class _AppLocalizationsDelegate

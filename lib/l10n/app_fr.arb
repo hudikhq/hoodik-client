@@ -964,5 +964,6 @@
   "serverBelowMinimumTitle": "Ce serveur est trop ancien",
   "serverBelowMinimumBody": "Hoodik {required} ou plus récent est nécessaire pour utiliser cette application en toute sécurité. Celui-ci annonce {reported}. Mettez le serveur à jour, puis réessayez.",
   "serverVersionUnknown": "une version trop ancienne pour être annoncée",
-  "serverBelowRecommendedVersion": "Ce serveur est plus ancien que la version pour laquelle cette application a été conçue. Certaines fonctions peuvent manquer jusqu'à sa mise à jour."
+  "serverBelowRecommendedVersion": "Ce serveur est plus ancien que la version pour laquelle cette application a été conçue. Certaines fonctions peuvent manquer jusqu'à sa mise à jour.",
+  "ownKeyMismatchSignInAgain": "Les clés sur cet appareil ne correspondent pas à ce compte. Veuillez vous reconnecter pour continuer."
 }

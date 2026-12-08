@@ -37,7 +37,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -340853346;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 215919110;
 
 // Section: executor
 
@@ -1658,6 +1658,24 @@ fn wire__crate__api__upload_file_as_tar_impl(
                     .await,
                 )
             }
+        },
+    )
+}
+fn wire__crate__api__wrapping_public_from_private_impl(
+    private_pem: impl CstDecode<String>,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartDco {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::DcoCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "wrapping_public_from_private",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let api_private_pem = private_pem.cst_decode();
+            transform_result_dco::<_, _, String>((move || {
+                let output_ok = crate::api::wrapping_public_from_private(api_private_pem)?;
+                Ok(output_ok)
+            })())
         },
     )
 }
@@ -3454,6 +3472,13 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_hoodik_app_wire__crate__api__wrapping_public_from_private(
+        private_pem: *mut wire_cst_list_prim_u_8_strict,
+    ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartDco {
+        wire__crate__api__wrapping_public_from_private_impl(private_pem)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_hoodik_app_wire__crate__api__wrapping_unwrap(
         blob: *mut wire_cst_list_prim_u_8_strict,
         private_pem: *mut wire_cst_list_prim_u_8_strict,
@@ -4712,6 +4737,13 @@ mod web {
             chunks_dir,
             chunk_count,
         )
+    }
+
+    #[wasm_bindgen]
+    pub fn wire__crate__api__wrapping_public_from_private(
+        private_pem: String,
+    ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartDco {
+        wire__crate__api__wrapping_public_from_private_impl(private_pem)
     }
 
     #[wasm_bindgen]

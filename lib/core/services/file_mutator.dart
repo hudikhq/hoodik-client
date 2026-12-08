@@ -17,7 +17,7 @@ import '../crypto/off_ui_crypto.dart';
 class FileMutator {
   final ApiClient _client;
   final FileCrypto _fileCrypto;
-  final String _publicKeyPem;
+  final Future<String> Function() _ownWrapPublicKey;
   final String _defaultCipher;
   final SharedFolderTargetResolver? _sharedTarget;
   final SharedFolderUpload? _sharedUpload;
@@ -26,12 +26,14 @@ class FileMutator {
     required ApiClient client,
     required FileCrypto fileCrypto,
     required String publicKeyPem,
+    Future<String> Function()? resolveOwnWrapPublicKey,
     String defaultCipher = 'aegis128l',
     SharedFolderTargetResolver? sharedTarget,
     SharedFolderUpload? sharedUpload,
   }) : _client = client,
        _fileCrypto = fileCrypto,
-       _publicKeyPem = publicKeyPem,
+       _ownWrapPublicKey =
+           resolveOwnWrapPublicKey ?? (() async => publicKeyPem),
        _defaultCipher = defaultCipher,
        _sharedTarget = sharedTarget,
        _sharedUpload = sharedUpload;
@@ -50,13 +52,14 @@ class FileMutator {
     FileItem? parentItem,
   }) async {
     final cipher = _defaultCipher;
+    final publicKeyPem = await _ownWrapPublicKey();
 
     final prepared = await prepareFolderCreateOffUi(
       name: name,
       cipher: cipher,
       privateKeyPem: _fileCrypto.privateKeyPem,
       wrappingPrivateKeyPem: _fileCrypto.wrappingPrivateKeyPem,
-      publicKeyPem: _publicKeyPem,
+      publicKeyPem: publicKeyPem,
     );
     final fileKey = prepared.fileKey;
 

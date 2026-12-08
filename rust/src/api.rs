@@ -101,6 +101,15 @@ pub fn generate_wrapping_keypair() -> Result<WrappingKeyPair, String> {
     })
 }
 
+/// Derive the hybrid wrapping public key PEM from a wrapping private key PEM.
+///
+/// This is the same derivation [generate_wrapping_keypair] uses. Callers that
+/// wrap the user's own data use it instead of a public key supplied separately.
+#[frb(sync)]
+pub fn wrapping_public_from_private(private_pem: String) -> Result<String, String> {
+    cryptfns::ecdh::public::from_private(&private_pem).map_err(|e| e.to_string())
+}
+
 /// Wrap a file key to a recipient's hybrid wrapping public key.
 /// Returns the wrap blob as a base64 string.
 #[frb(sync)]
@@ -1856,6 +1865,13 @@ mod tests {
         let info = rsa_public_from_private(keypair.private_key_pem).unwrap();
         assert_eq!(info.public_key_pem, keypair.public_key_pem);
         assert_eq!(info.fingerprint, keypair.fingerprint);
+    }
+
+    #[test]
+    fn test_wrapping_public_from_private() {
+        let keypair = generate_wrapping_keypair().unwrap();
+        let derived = wrapping_public_from_private(keypair.private_pem).unwrap();
+        assert_eq!(derived, keypair.public_pem);
     }
 
     #[test]

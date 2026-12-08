@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/auth/own_wrapping_key.dart';
 import '../../../core/crypto/file_crypto.dart';
 import '../../../core/crypto/share_crypto.dart';
 import '../../../core/providers.dart';
@@ -67,7 +68,6 @@ class FilesForkController {
     final client = _ref.read(apiClientProvider);
     final downloader = _ref.read(fileDownloaderProvider);
     final callerId = _ref.read(activeServerUserIdProvider);
-    final callerPubkey = _ref.read(activeAccountProvider)?.publicKey;
 
     if (shareCrypto == null ||
         fileCrypto == null ||
@@ -75,8 +75,21 @@ class FilesForkController {
         downloader == null) {
       return ForkOutcome.failure(ambientL10n.filesNotAuthenticated);
     }
-    if (callerId == null || callerPubkey == null) {
+    if (callerId == null) {
       return ForkOutcome.failure(ambientL10n.filesAccountNotInitialized);
+    }
+
+    // The new file key is wrapped to the key derived from the unlocked
+    // private key, not the public key stored on the account row.
+    final String callerPubkey;
+    try {
+      final derived = await _ref.read(ownWrapPublicKeyProvider)();
+      if (derived == null || derived.isEmpty) {
+        return ForkOutcome.failure(ambientL10n.filesAccountNotInitialized);
+      }
+      callerPubkey = derived;
+    } on OwnKeyMismatchException catch (e) {
+      return ForkOutcome.failure(e.toString());
     }
 
     final sourceKey = _resolveSourceKey(source);
