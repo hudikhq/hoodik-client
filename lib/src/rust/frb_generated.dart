@@ -64,7 +64,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => -340853346;
+  int get rustContentHash => 215919110;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -429,6 +429,8 @@ abstract class RustLibApi extends BaseApi {
     required String chunksDir,
     required BigInt chunkCount,
   });
+
+  String crateApiWrappingPublicFromPrivate({required String privatePem});
 
   Uint8List crateApiWrappingUnwrap({
     required String blob,
@@ -2697,6 +2699,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     debugName: "upload_file_as_tar",
     argNames: ["baseUrl", "cookie", "fileId", "chunksDir", "chunkCount"],
   );
+
+  @override
+  String crateApiWrappingPublicFromPrivate({required String privatePem}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          var arg0 = cst_encode_String(privatePem);
+          return wire.wire__crate__api__wrapping_public_from_private(arg0);
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_String,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWrappingPublicFromPrivateConstMeta,
+        argValues: [privatePem],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWrappingPublicFromPrivateConstMeta =>
+      const TaskConstMeta(
+        debugName: "wrapping_public_from_private",
+        argNames: ["privatePem"],
+      );
 
   @override
   Uint8List crateApiWrappingUnwrap({

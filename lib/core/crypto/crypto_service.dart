@@ -341,6 +341,16 @@ class CryptoService {
     return rust.generateWrappingKeypair();
   }
 
+  /// Hybrid wrapping public key PEM for [privatePem].
+  String wrappingPublicFromPrivate({required String privatePem}) {
+    return rust.wrappingPublicFromPrivate(privatePem: privatePem);
+  }
+
+  /// RSA public key PEM and fingerprint for [privateKeyPem].
+  rust.RsaPublicInfo rsaPublicFromPrivate({required String privateKeyPem}) {
+    return rust.rsaPublicFromPrivate(privateKeyPem: privateKeyPem);
+  }
+
   /// Wrap a file key for a recipient's hybrid wrapping public key.
   /// Returns the wrap blob as a base64 string.
   String wrappingWrap({

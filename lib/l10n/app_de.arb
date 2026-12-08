@@ -345,6 +345,9 @@
   "authLastUsed": "Zuletzt verwendet {time}",
   "authLater": "Später",
   "authLearnMore": "Mehr erfahren",
+  "authLegacyPasswordBody": "Dieser Server verlangt die ältere Anmeldemethode, bei der Ihr Passwort an den Server gesendet wird. Fahren Sie nur fort, wenn dieses Konto vor Hoodik 2.0 erstellt wurde.",
+  "authLegacyPasswordContinue": "Fortfahren",
+  "authLegacyPasswordTitle": "Ältere Anmeldemethode",
   "authLogIn": "Anmelden",
   "authLogInWithKey": "Mit Schlüssel anmelden",
   "authLogInWithPassword": "Mit E-Mail und Passwort anmelden",
@@ -357,6 +360,7 @@
   "authNoAccountFound": "Kein Konto gefunden",
   "authNoActiveAccountOrKey": "Kein aktives Konto oder privater Schlüssel verfügbar",
   "authNoServerSelected": "Kein Server ausgewählt",
+  "authOpaqueLoginRefused": "Dieses Konto verwendet die sichere Anmeldung, aber der Server hat verlangt, das Passwort zu senden. Die Anmeldung wurde abgebrochen.",
   "authPasswordLabel": "Passwort",
   "authPasswordsDoNotMatch": "Passwörter stimmen nicht überein",
   "authPasteRecoveryKeyFirst": "Fügen Sie zuerst Ihren Wiederherstellungsschlüssel ein",
@@ -372,6 +376,7 @@
   "authRegistrationFailed": "Registrierung fehlgeschlagen: {error}",
   "authRegistrationNotAllowed": "Registrierung ist für diese E-Mail-Adresse nicht erlaubt",
   "authSavedServers": "GESPEICHERTE SERVER",
+  "authSecureSignInUnsupported": "Dieser Server unterstützt die sichere Anmeldung nicht. Bitte aktualisieren Sie den Server und versuchen Sie es erneut.",
   "authServerTooOldForRegister": "Dieser Server ist zu alt, um über diese App ein Konto zu erstellen. Bitte aktualisieren Sie den Server oder melden Sie sich mit einem bestehenden Konto an.",
   "authServerUrlLabel": "Server-URL",
   "authServerUrlRequired": "Bitte geben Sie eine Server-URL ein",
@@ -964,5 +969,6 @@
   "serverBelowMinimumTitle": "Dieser Server ist zu alt",
   "serverBelowMinimumBody": "Für die sichere Nutzung dieser App wird Hoodik {required} oder neuer benötigt. Dieser Server meldet {reported}. Aktualisiere den Server und versuche es erneut.",
   "serverVersionUnknown": "eine Version, die zu alt ist, um sich zu melden",
-  "serverBelowRecommendedVersion": "Dieser Server ist älter als die Version, für die diese App gebaut wurde. Bis zur Aktualisierung können Funktionen fehlen."
+  "serverBelowRecommendedVersion": "Dieser Server ist älter als die Version, für die diese App gebaut wurde. Bis zur Aktualisierung können Funktionen fehlen.",
+  "ownKeyMismatchSignInAgain": "Die Schlüssel auf diesem Gerät passen nicht zu diesem Konto. Bitte melden Sie sich erneut an, um fortzufahren."
 }

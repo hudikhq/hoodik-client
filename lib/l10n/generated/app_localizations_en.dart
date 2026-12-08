@@ -1173,6 +1173,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLearnMore => 'Learn more';
 
   @override
+  String get authLegacyPasswordBody =>
+      'This server asks for the older sign-in method, which sends your password to the server. Continue only if this account was created before Hoodik 2.0.';
+
+  @override
+  String get authLegacyPasswordContinue => 'Continue';
+
+  @override
+  String get authLegacyPasswordTitle => 'Older sign-in method';
+
+  @override
   String get authLogIn => 'Log In';
 
   @override
@@ -1210,6 +1220,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authNoServerSelected => 'No server selected';
+
+  @override
+  String get authOpaqueLoginRefused =>
+      'This account uses secure sign-in, but the server asked to send your password. Sign-in was stopped.';
 
   @override
   String get authPasswordLabel => 'Password';
@@ -1262,6 +1276,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSavedServers => 'SAVED SERVERS';
+
+  @override
+  String get authSecureSignInUnsupported =>
+      'This server does not support secure sign-in. Update the server and try again.';
 
   @override
   String get authServerTooOldForRegister =>
@@ -3516,4 +3534,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get serverBelowRecommendedVersion =>
       'This server is behind the version this app was built for. Some things may be missing until it is updated.';
+
+  @override
+  String get ownKeyMismatchSignInAgain =>
+      'The keys on this device do not match this account. Sign in again to continue.';
 }

@@ -1194,6 +1194,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authLearnMore => 'Mehr erfahren';
 
   @override
+  String get authLegacyPasswordBody =>
+      'Dieser Server verlangt die ältere Anmeldemethode, bei der Ihr Passwort an den Server gesendet wird. Fahren Sie nur fort, wenn dieses Konto vor Hoodik 2.0 erstellt wurde.';
+
+  @override
+  String get authLegacyPasswordContinue => 'Fortfahren';
+
+  @override
+  String get authLegacyPasswordTitle => 'Ältere Anmeldemethode';
+
+  @override
   String get authLogIn => 'Anmelden';
 
   @override
@@ -1232,6 +1242,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authNoServerSelected => 'Kein Server ausgewählt';
+
+  @override
+  String get authOpaqueLoginRefused =>
+      'Dieses Konto verwendet die sichere Anmeldung, aber der Server hat verlangt, das Passwort zu senden. Die Anmeldung wurde abgebrochen.';
 
   @override
   String get authPasswordLabel => 'Passwort';
@@ -1285,6 +1299,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authSavedServers => 'GESPEICHERTE SERVER';
+
+  @override
+  String get authSecureSignInUnsupported =>
+      'Dieser Server unterstützt die sichere Anmeldung nicht. Bitte aktualisieren Sie den Server und versuchen Sie es erneut.';
 
   @override
   String get authServerTooOldForRegister =>
@@ -3572,4 +3590,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get serverBelowRecommendedVersion =>
       'Dieser Server ist älter als die Version, für die diese App gebaut wurde. Bis zur Aktualisierung können Funktionen fehlen.';
+
+  @override
+  String get ownKeyMismatchSignInAgain =>
+      'Die Schlüssel auf diesem Gerät passen nicht zu diesem Konto. Bitte melden Sie sich erneut an, um fortzufahren.';
 }

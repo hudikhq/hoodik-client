@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/auth/own_wrapping_key.dart';
 import '../../../core/mcp/mcp_client_configs.dart';
 import '../../../core/mcp/mcp_connection_tester.dart';
 import '../../../core/mcp/mcp_server.dart';
@@ -97,13 +98,19 @@ class _McpConnectWizardScreenState
     }
   }
 
-  Future<void> _persistSettings({bool enabled = true}) async {
+  Future<bool> _persistSettings({bool enabled = true}) async {
     final accountId = _accountId;
-    if (accountId == null) return;
-    if (_bearerToken.isEmpty) return;
+    if (accountId == null) return false;
+    if (_bearerToken.isEmpty) return false;
 
-    final encrypted = encryptMcpToken(ref, _bearerToken);
-    if (encrypted == null) return;
+    final String? encrypted;
+    try {
+      encrypted = await encryptMcpToken(ref, _bearerToken);
+    } on OwnKeyMismatchException catch (e) {
+      if (mounted) setState(() => _startError = e.toString());
+      return false;
+    }
+    if (encrypted == null) return false;
 
     final db = ref.read(databaseProvider);
     await db.upsertMcpSettings(
@@ -115,6 +122,7 @@ class _McpConnectWizardScreenState
       ),
     );
     ref.invalidate(mcpSettingsProvider);
+    return true;
   }
 
   Future<void> _enableServer() async {
@@ -130,7 +138,11 @@ class _McpConnectWizardScreenState
       _startError = null;
     });
 
-    await _persistSettings(enabled: true);
+    final saved = await _persistSettings(enabled: true);
+    if (!saved) {
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
     try {
       if (!server.isRunning && _bearerToken.isNotEmpty) {
         await server.start(port: _port, bearerToken: _bearerToken);
@@ -150,7 +162,8 @@ class _McpConnectWizardScreenState
       _testState = WizardTestState.idle;
       _testResult = null;
     });
-    await _persistSettings();
+    final saved = await _persistSettings();
+    if (!saved) return;
 
     final server = ref.read(mcpServerProvider);
     if (server != null && server.isRunning) {

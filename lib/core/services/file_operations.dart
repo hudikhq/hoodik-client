@@ -57,6 +57,7 @@ class FileOperations {
     required CryptoService crypto,
     String? wrappingPrivateKeyPem,
     String? wrappingPublicKeyPem,
+    Future<String> Function()? resolveOwnWrapPublicKey,
     String defaultCipher = 'aegis128l',
     TransferManager? transferManager,
     WorkerManager? workerManager,
@@ -78,11 +79,11 @@ class FileOperations {
       wrappingPrivateKeyPem: wrappingPrivateKeyPem,
       crypto: crypto,
     );
-    // Curve accounts wrap their own file keys to the hybrid wrapping key — the
-    // Ed25519 identity key can't do key wrapping. Legacy RSA accounts have no wrapping
-    // key and fall back to their RSA public key. FileCrypto keys the algorithm
-    // off the private material it holds, so call sites only need the right key.
-    final ownWrapPublicKey = wrappingPublicKeyPem ?? publicKeyPem;
+    // Curve accounts wrap to the hybrid wrapping key. The Ed25519 identity
+    // key cannot wrap. Legacy RSA accounts have no wrapping key and use
+    // their RSA public key. [resolveOwnWrapPublicKey], when set, supplies
+    // that key when a write encrypts. Otherwise the PEM passed in is used.
+    final staticWrapKey = wrappingPublicKeyPem ?? publicKeyPem;
     // Built up front rather than inline: renaming a note re-indexes its body,
     // which means reading it back, so the mutator needs the same downloader
     // this instance hands out.
@@ -102,7 +103,8 @@ class FileOperations {
       mutator: FileMutator(
         client: client,
         fileCrypto: fileCrypto,
-        publicKeyPem: ownWrapPublicKey,
+        publicKeyPem: staticWrapKey,
+        resolveOwnWrapPublicKey: resolveOwnWrapPublicKey,
         defaultCipher: defaultCipher,
         sharedTarget: sharedTarget,
         sharedUpload: sharedUpload,
@@ -110,7 +112,8 @@ class FileOperations {
       uploader: FileUploader(
         client: client,
         fileCrypto: fileCrypto,
-        publicKeyPem: ownWrapPublicKey,
+        publicKeyPem: staticWrapKey,
+        resolveOwnWrapPublicKey: resolveOwnWrapPublicKey,
         defaultCipher: defaultCipher,
         transferManager: transferManager,
         workerManager: workerManager,

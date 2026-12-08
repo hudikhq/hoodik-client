@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/account/services/mcp_token_crypto.dart';
 import '../auth/auth_service.dart';
+import '../auth/own_wrapping_key.dart';
 import '../auth/auth_state.dart';
 import '../mcp/mcp_locked_access.dart';
 import '../mcp/mcp_server.dart';
@@ -106,10 +107,22 @@ Future<void> _setMcpEnabled(WidgetRef ref, bool enabled) async {
 
   final db = ref.read(databaseProvider);
   final current = await db.getMcpSettings(account.id);
-  final encryptedToken = resolveStoredMcpCiphertext(
-    storedCiphertext: current?.bearerToken,
-    encrypt: (plaintext) => encryptMcpToken(ref, plaintext),
-  );
+  final String? encryptedToken;
+  try {
+    final ownPublicKey = await ref.read(ownWrapPublicKeyProvider)();
+    encryptedToken = resolveStoredMcpCiphertext(
+      storedCiphertext: current?.bearerToken,
+      encrypt: (plaintext) => encryptMcpTokenWith(
+        account,
+        ref.read(cryptoServiceProvider),
+        plaintext,
+        ownPublicKey: ownPublicKey,
+      ),
+    );
+  } on OwnKeyMismatchException catch (e) {
+    _log.warn('mcp token wrap skipped', fields: {'error': e.toString()});
+    return;
+  }
   if (encryptedToken == null || encryptedToken.isEmpty) return;
 
   await db.upsertMcpSettings(

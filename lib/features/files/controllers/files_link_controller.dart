@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../../core/auth/own_wrapping_key.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/thumbnail_loader.dart';
 import '../../../core/utils/l10n_lookup.dart';
@@ -50,14 +51,20 @@ class FilesLinkController {
         FilesActionResult.error(ambientL10n.filesNotAuthenticated),
       );
     }
-    // Curve accounts wrap the link key to their hybrid wrapping key; the Ed25519
-    // identity in `publicKey` can't do key wrapping. Legacy RSA accounts have no
-    // wrapping key and fall back to their RSA public key.
-    final wrapPublicKey = account.wrappingPublicKey ?? account.publicKey;
-    if (wrapPublicKey == null) {
-      return LinkCreationOutcome.failure(
-        FilesActionResult.error(ambientL10n.filesPublicKeyUnavailable),
-      );
+    // Derived from the unlocked private key. The account row's copy is not
+    // used: a curve account wraps to its hybrid key, a legacy RSA account
+    // to its RSA public key.
+    final String wrapPublicKey;
+    try {
+      final derived = await _ref.read(ownWrapPublicKeyProvider)();
+      if (derived == null || derived.isEmpty) {
+        return LinkCreationOutcome.failure(
+          FilesActionResult.error(ambientL10n.filesPublicKeyUnavailable),
+        );
+      }
+      wrapPublicKey = derived;
+    } on OwnKeyMismatchException catch (e) {
+      return LinkCreationOutcome.failure(FilesActionResult.error(e.toString()));
     }
 
     final notifierState = _ref.read(filesNotifierProvider(_dirId));

@@ -127,6 +127,11 @@ class KeyLoginService {
     if (!adopted) {
       throw KeyLoginException(ambientL10n.authKeyLoginSessionFailed);
     }
+    _authService.adoptUnlockedKeys(
+      identityPrivateKey: keys.identity,
+      wrappingPrivateKey: keys.wrapping,
+      legacyRsaPrivateKey: keys.legacyRsa,
+    );
     return keys;
   }
 

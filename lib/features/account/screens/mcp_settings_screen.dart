@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/auth/own_wrapping_key.dart';
 import '../../../core/mcp/mcp_client_configs.dart';
 import '../../../core/mcp/mcp_locked_access.dart';
 import '../../../core/mcp/mcp_server.dart';
@@ -100,14 +101,20 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
     }
   }
 
-  Future<void> _saveSettings() async {
+  Future<bool> _saveSettings() async {
     final accountId = _accountId;
-    if (accountId == null) return;
+    if (accountId == null) return false;
 
     Value<String> bearerTokenValue = const Value.absent();
     if (_bearerToken.isNotEmpty) {
-      final encryptedToken = encryptMcpToken(ref, _bearerToken);
-      if (encryptedToken == null) return;
+      final String? encryptedToken;
+      try {
+        encryptedToken = await encryptMcpToken(ref, _bearerToken);
+      } on OwnKeyMismatchException catch (e) {
+        if (mounted) setState(() => _error = e.toString());
+        return false;
+      }
+      if (encryptedToken == null) return false;
       bearerTokenValue = Value(encryptedToken);
     }
 
@@ -125,6 +132,7 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
       ),
     );
     ref.invalidate(mcpSettingsProvider);
+    return true;
   }
 
   Future<void> _setLockedAccess(McpLockedAccess value) async {
@@ -144,8 +152,8 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
 
   Future<void> _toggleEnabled(bool value) async {
     setState(() => _enabled = value);
-    await _saveSettings();
-    if (!mounted) return;
+    final saved = await _saveSettings();
+    if (!mounted || !saved) return;
 
     if (value) {
       await _startServer();
@@ -183,7 +191,8 @@ class _McpSettingsScreenState extends ConsumerState<McpSettingsScreen> {
     setState(() {
       _bearerToken = const Uuid().v4();
     });
-    await _saveSettings();
+    final saved = await _saveSettings();
+    if (!saved) return;
 
     final server = ref.read(mcpServerProvider);
     if (server != null && server.isRunning) {

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/auth/own_wrapping_key.dart';
 import '../../../core/crypto/crypto_service.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/database.dart';
@@ -13,16 +14,22 @@ import '../../../core/storage/database.dart';
 ///
 /// Curve accounts hold an Ed25519 identity key that can't do RSA, so the
 /// dispatch keys off [Account.wrappingPublicKey]: present means curve (hybrid
-/// wrapping), absent means legacy RSA. The token is a String, carried as its
-/// UTF-8 bytes.
+/// wrapping), absent means legacy RSA. The bytes come from the unlocked
+/// private key. The token is a String, carried as its UTF-8 bytes.
 ///
 /// Returns null when the required key material is missing rather than throwing,
 /// matching the call sites that skip persistence when encryption can't proceed.
-String? encryptMcpToken(WidgetRef ref, String plaintext) => encryptMcpTokenWith(
-  ref.read(activeAccountProvider),
-  ref.read(cryptoServiceProvider),
-  plaintext,
-);
+/// Throws [OwnKeyMismatchException] when the unlocked key does not match the
+/// account after a refresh.
+Future<String?> encryptMcpToken(WidgetRef ref, String plaintext) async {
+  final ownPublicKey = await ref.read(ownWrapPublicKeyProvider)();
+  return encryptMcpTokenWith(
+    ref.read(activeAccountProvider),
+    ref.read(cryptoServiceProvider),
+    plaintext,
+    ownPublicKey: ownPublicKey,
+  );
+}
 
 /// Decrypts a token produced by [encryptMcpToken]. Returns null on any failure
 /// (wrong account, wrapping key not ready, corrupted or previous-format
@@ -39,22 +46,25 @@ String? decryptMcpToken(WidgetRef ref, String ciphertext) =>
 
 /// Value-based core of [encryptMcpToken], shared with call sites that hold a
 /// plain [Ref] rather than a [WidgetRef].
+///
+/// [ownPublicKey] is the key the ciphertext is wrapped to. The account row
+/// only chooses the algorithm: a wrapping key on the row means hybrid wrap,
+/// otherwise RSA. A null [ownPublicKey] returns null and does not fall back
+/// to the row.
 String? encryptMcpTokenWith(
   Account? account,
   CryptoService crypto,
-  String plaintext,
-) {
-  final wrappingPublicKey = account?.wrappingPublicKey;
-  if (wrappingPublicKey != null) {
+  String plaintext, {
+  String? ownPublicKey,
+}) {
+  if (ownPublicKey == null || ownPublicKey.isEmpty) return null;
+  if (account?.wrappingPublicKey != null) {
     return crypto.wrappingWrap(
       fileKey: Uint8List.fromList(utf8.encode(plaintext)),
-      recipientPublicPem: wrappingPublicKey,
+      recipientPublicPem: ownPublicKey,
     );
   }
-
-  final publicKey = account?.publicKey;
-  if (publicKey == null) return null;
-  return crypto.rsaEncrypt(plaintext: plaintext, publicKeyPem: publicKey);
+  return crypto.rsaEncrypt(plaintext: plaintext, publicKeyPem: ownPublicKey);
 }
 
 /// Value-based core of [decryptMcpToken].

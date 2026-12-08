@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'storage/database.dart';
 import 'auth/auth_service.dart';
+import 'auth/own_wrapping_key.dart';
 import 'auth/secure_pin_storage.dart';
 import 'api/api_client.dart';
 import 'crypto/crypto_service.dart';
@@ -46,6 +47,7 @@ import 'services/server_version.dart';
 import 'services/sync_service.dart';
 import 'services/tar_fallback.dart';
 import 'services/transfer_manager.dart';
+import 'utils/l10n_lookup.dart';
 import 'workers/worker_manager.dart';
 import '../features/preview/providers/preview_providers.dart';
 import '../features/preview/providers/preview_cache.dart';
@@ -68,10 +70,26 @@ final securePinStorageProvider = Provider<SecurePinStorage>((ref) {
 
 /// Auth service — manages login, accounts, cookies.
 final authServiceProvider = Provider<AuthService>((ref) {
-  return AuthService(
+  final auth = AuthService(
     ref.watch(databaseProvider),
     ref.watch(securePinStorageProvider),
   );
+  // A key refresh rewrites the account row. Push that row into the session
+  // the rest of the app reads. This provider does not watch the account, so
+  // the assignment does not rebuild it.
+  auth.onAccountUpdated = (account) {
+    ref.read(activeAccountProvider.notifier).state = account;
+  };
+  return auth;
+});
+
+/// Public key writes use for this account's own data.
+///
+/// Derived from the unlocked private key. Null when the session is locked.
+/// Throws [OwnKeyMismatchException] when the account row still disagrees
+/// after one refresh.
+final ownWrapPublicKeyProvider = Provider<Future<String?> Function()>((ref) {
+  return () => ref.read(authServiceProvider).ownWrappingPublicKey();
 });
 
 /// Whether the user is currently authenticated.
@@ -732,13 +750,21 @@ final fileOperationsProvider = Provider<FileOperations?>((ref) {
   );
   final sharedUpload = ref.watch(sharedFolderUploadProvider);
 
+  final auth = ref.read(authServiceProvider);
   final ops = FileOperations(
     client: client,
     privateKeyPem: pk,
     publicKeyPem: publicKey,
     wrappingPrivateKeyPem: ref.watch(decryptedWrappingPrivateKeyProvider),
-    wrappingPublicKeyPem: account.wrappingPublicKey,
     crypto: ref.watch(cryptoServiceProvider),
+    // The wrap key is derived when the write runs. A missing key fails the
+    // write. The account row's copy is not a substitute.
+    resolveOwnWrapPublicKey: () => auth.ownWrappingPublicKey().then((key) {
+      if (key == null || key.isEmpty) {
+        throw Exception(ambientL10n.filesPublicKeyUnavailable);
+      }
+      return key;
+    }),
     // Null while the capability probe is still in flight (or offline);
     // the historical default keeps uploads working either way.
     defaultCipher: capabilities?.defaultCipher ?? 'aegis128l',
@@ -861,11 +887,13 @@ final sharedFolderUploadProvider = Provider<SharedFolderUpload?>((ref) {
       callerUserId == null) {
     return null;
   }
+  final auth = ref.read(authServiceProvider);
   return SharedFolderUpload(
     client: client.shares,
     folderMembership: membership,
     shareCrypto: crypto,
     callerUserId: callerUserId,
+    ownWrapPublicKey: auth.ownWrappingPublicKey,
   );
 });
 

@@ -345,6 +345,9 @@
   "authLastUsed": "Dernière utilisation {time}",
   "authLater": "Plus tard",
   "authLearnMore": "En savoir plus",
+  "authLegacyPasswordBody": "Ce serveur demande l'ancienne méthode de connexion, qui envoie votre mot de passe au serveur. Continuez seulement si ce compte a été créé avant Hoodik 2.0.",
+  "authLegacyPasswordContinue": "Continuer",
+  "authLegacyPasswordTitle": "Ancienne méthode de connexion",
   "authLogIn": "Se connecter",
   "authLogInWithKey": "Se connecter avec votre clé",
   "authLogInWithPassword": "Connexion avec e-mail et mot de passe",
@@ -357,6 +360,7 @@
   "authNoAccountFound": "Aucun compte trouvé",
   "authNoActiveAccountOrKey": "Aucun compte actif ni clé privée disponible",
   "authNoServerSelected": "Aucun serveur sélectionné",
+  "authOpaqueLoginRefused": "Ce compte utilise la connexion sécurisée, mais le serveur a demandé d'envoyer le mot de passe. La connexion a été interrompue.",
   "authPasswordLabel": "Mot de passe",
   "authPasswordsDoNotMatch": "Les mots de passe ne correspondent pas",
   "authPasteRecoveryKeyFirst": "Collez d’abord votre clé de récupération",
@@ -372,6 +376,7 @@
   "authRegistrationFailed": "Échec de l’inscription : {error}",
   "authRegistrationNotAllowed": "L’inscription n’est pas autorisée pour cette adresse e-mail",
   "authSavedServers": "SERVEURS ENREGISTRÉS",
+  "authSecureSignInUnsupported": "Ce serveur ne prend pas en charge la connexion sécurisée. Mettez le serveur à jour, puis réessayez.",
   "authServerTooOldForRegister": "Ce serveur est trop ancien pour créer un compte depuis cette application. Mettez à jour le serveur, ou connectez-vous à un compte existant.",
   "authServerUrlLabel": "URL du serveur",
   "authServerUrlRequired": "Veuillez saisir une URL de serveur",
@@ -964,5 +969,6 @@
   "serverBelowMinimumTitle": "Ce serveur est trop ancien",
   "serverBelowMinimumBody": "Hoodik {required} ou plus récent est nécessaire pour utiliser cette application en toute sécurité. Celui-ci annonce {reported}. Mettez le serveur à jour, puis réessayez.",
   "serverVersionUnknown": "une version trop ancienne pour être annoncée",
-  "serverBelowRecommendedVersion": "Ce serveur est plus ancien que la version pour laquelle cette application a été conçue. Certaines fonctions peuvent manquer jusqu'à sa mise à jour."
+  "serverBelowRecommendedVersion": "Ce serveur est plus ancien que la version pour laquelle cette application a été conçue. Certaines fonctions peuvent manquer jusqu'à sa mise à jour.",
+  "ownKeyMismatchSignInAgain": "Les clés sur cet appareil ne correspondent pas à ce compte. Veuillez vous reconnecter pour continuer."
 }

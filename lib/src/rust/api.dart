@@ -6,7 +6,9 @@
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `audit_action_from_u8`, `bytes_to_array_ffi`, `clear_progress`, `register_cancel_flag`, `register_progress`, `share_role_from_u8`
+// These functions are ignored because they are not marked as `pub`: `audit_action_from_u8`, `bytes_to_array_ffi`, `clear_progress`, `new`, `register_cancel_flag`, `register_progress`, `share_role_from_u8`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `SuppressHashUpdate`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `download_all_chunks`, `download_chunk`, `finalize_upload`, `put_chunk_direct`, `update_hashes`, `upload_chunk`, `upload_chunks_tar`
 
 /// Generate a new RSA-2048 keypair.
 /// Returns (private_key_pem, public_key_pem, fingerprint).
@@ -60,6 +62,15 @@ String rsaDecrypt({
 /// Returns the private and public key PEM containers.
 WrappingKeyPair generateWrappingKeypair() =>
     RustLib.instance.api.crateApiGenerateWrappingKeypair();
+
+/// Derive the hybrid wrapping public key PEM from a wrapping private key PEM.
+///
+/// This is the same derivation [generate_wrapping_keypair] uses. Callers that
+/// wrap the user's own data use it instead of a public key supplied separately.
+String wrappingPublicFromPrivate({required String privatePem}) => RustLib
+    .instance
+    .api
+    .crateApiWrappingPublicFromPrivate(privatePem: privatePem);
 
 /// Wrap a file key to a recipient's hybrid wrapping public key.
 /// Returns the wrap blob as a base64 string.
@@ -589,7 +600,8 @@ String signKeyRotationAudit({
 ///
 /// Runs the full chunked-upload pipeline from the `transfer` crate:
 /// concurrent chunk encryption + upload (8 parallel), CRC checksums, retry on
-/// mismatch, resume support, and inline SHA-256/MD5/SHA-1/BLAKE2b hashing.
+/// mismatch, and resume support. Inline SHA-256 is returned to the caller.
+/// MD5, SHA-1, and BLAKE2b are not computed, and content digests are not sent.
 ///
 /// Uses `spawn_blocking` + a single-threaded tokio `LocalSet` internally so
 /// that the transfer crate's `!Send` futures work within FRB's multi-threaded

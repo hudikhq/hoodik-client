@@ -58,6 +58,9 @@ void main() {
           FakeForkApiClient(sharesClient, filesClient, FakeForkAuthClient()),
         ),
         fileDownloaderProvider.overrideWithValue(downloader),
+        ownWrapPublicKeyProvider.overrideWithValue(
+          () async => caller.publicKeyPem,
+        ),
         filesNotifierProvider.overrideWith(() => SeededFilesNotifier(seed)),
       ],
     );

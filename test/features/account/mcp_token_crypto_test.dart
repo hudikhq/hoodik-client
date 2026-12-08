@@ -28,7 +28,12 @@ void main() {
       final acc = account(wrappingPublicKey: kp.publicPem);
       const token = 'a-secret-bearer-token-1234';
 
-      final ciphertext = encryptMcpTokenWith(acc, crypto, token);
+      final ciphertext = encryptMcpTokenWith(
+        acc,
+        crypto,
+        token,
+        ownPublicKey: kp.publicPem,
+      );
       expect(ciphertext, isNotNull);
 
       final plaintext = decryptMcpTokenWith(
@@ -46,7 +51,12 @@ void main() {
       final other = crypto.generateWrappingKeyPair();
       final acc = account(wrappingPublicKey: kp.publicPem);
 
-      final ciphertext = encryptMcpTokenWith(acc, crypto, 'token')!;
+      final ciphertext = encryptMcpTokenWith(
+        acc,
+        crypto,
+        'token',
+        ownPublicKey: kp.publicPem,
+      )!;
       final plaintext = decryptMcpTokenWith(
         account: acc,
         crypto: crypto,
@@ -66,7 +76,12 @@ void main() {
       final acc = account(publicKey: rsa.publicKeyPem);
       const token = 'legacy-rsa-bearer-token';
 
-      final ciphertext = encryptMcpTokenWith(acc, crypto, token);
+      final ciphertext = encryptMcpTokenWith(
+        acc,
+        crypto,
+        token,
+        ownPublicKey: rsa.publicKeyPem,
+      );
       expect(ciphertext, isNotNull);
 
       final plaintext = decryptMcpTokenWith(
@@ -83,7 +98,12 @@ void main() {
       final acc = account(publicKey: rsa.publicKeyPem);
       final other = rust.generateRsaKeypair();
 
-      final ciphertext = encryptMcpTokenWith(acc, crypto, 'token')!;
+      final ciphertext = encryptMcpTokenWith(
+        acc,
+        crypto,
+        'token',
+        ownPublicKey: rsa.publicKeyPem,
+      )!;
       final plaintext = decryptMcpTokenWith(
         account: acc,
         crypto: crypto,
@@ -98,6 +118,42 @@ void main() {
   test('missing key material returns null instead of throwing', () {
     final acc = account();
     expect(encryptMcpTokenWith(acc, crypto, 'token'), isNull);
+  });
+
+  test('wraps to the supplied key when the account row holds another', () {
+    final real = crypto.generateWrappingKeyPair();
+    final other = crypto.generateWrappingKeyPair();
+    final acc = account(wrappingPublicKey: other.publicPem);
+    const token = 'token-for-the-real-key';
+
+    final ciphertext = encryptMcpTokenWith(
+      acc,
+      crypto,
+      token,
+      ownPublicKey: real.publicPem,
+    );
+    expect(ciphertext, isNotNull);
+
+    expect(
+      decryptMcpTokenWith(
+        account: acc,
+        crypto: crypto,
+        identityPrivateKey: null,
+        wrappingPrivateKey: real.privatePem,
+        ciphertext: ciphertext!,
+      ),
+      token,
+    );
+    expect(
+      decryptMcpTokenWith(
+        account: acc,
+        crypto: crypto,
+        identityPrivateKey: null,
+        wrappingPrivateKey: other.privatePem,
+        ciphertext: ciphertext,
+      ),
+      isNull,
+    );
   });
 
   group('loadMcpBearerToken', () {

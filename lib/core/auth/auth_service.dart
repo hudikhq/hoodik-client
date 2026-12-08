@@ -14,6 +14,9 @@ import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import 'login_errors.dart';
+import 'opaque_account_memory.dart';
+import 'own_wrapping_key.dart';
 import 'secure_pin_storage.dart';
 import 'signature_login_flow.dart';
 part 'auth_service_login.dart';
@@ -47,6 +50,12 @@ class AuthService {
   final CryptoService _crypto;
   final DeviceKeyVault _vault;
   final ApiClientFactory _clientFactory;
+  final OwnWrappingKey _ownWrap;
+  final OpaqueAccountMemory _opaqueAccounts;
+  final OpaqueLoginCrypto _opaqueLogin;
+
+  /// Fired after an account refresh rewrites the local public keys.
+  void Function(Account account)? onAccountUpdated;
 
   ApiClient? _activeClient;
   Account? _activeAccount;
@@ -78,9 +87,14 @@ class AuthService {
     CryptoService crypto = const CryptoService(),
     DeviceKeyVault? deviceKeyVault,
     ApiClientFactory clientFactory = _defaultClientFactory,
+    OpaqueAccountMemory? opaqueAccounts,
+    OpaqueLoginCrypto opaqueLogin = const OpaqueLoginCrypto(),
   }) : _crypto = crypto,
+       _ownWrap = OwnWrappingKey(crypto),
        _vault = deviceKeyVault ?? DeviceKeyVault(crypto: crypto),
-       _clientFactory = clientFactory;
+       _clientFactory = clientFactory,
+       _opaqueAccounts = opaqueAccounts ?? OpaqueAccountMemory(),
+       _opaqueLogin = opaqueLogin;
 
   ApiClient? get activeClient => _activeClient;
   Account? get activeAccount => _activeAccount;
@@ -98,6 +112,73 @@ class AuthService {
   /// The retained RSA private key for a migrated account, or null. Available
   /// this session for decrypting pre-migration ciphertext and for recovery.
   String? get decryptedLegacyRsaPrivateKey => _decryptedLegacyRsaPrivateKey;
+
+  /// Public key this device wraps its own data to.
+  ///
+  /// Derived from the unlocked wrapping private key, or from the RSA
+  /// identity private key when the account has no wrapping key. Returns
+  /// null when those keys are not in memory. Throws
+  /// [OwnKeyMismatchException] when the account row still disagrees after
+  /// one refresh.
+  Future<String?> ownWrappingPublicKey() {
+    return _ownWrap.resolve(
+      account: _activeAccount,
+      wrappingPrivateKey: _decryptedWrappingPrivateKey,
+      identityPrivateKey: _decryptedPrivateKey,
+      refreshAccount: _refreshOwnKeySnapshot,
+    );
+  }
+
+  /// Install keys the caller already unlocked.
+  ///
+  /// Key login proves the pasted key with a signature and then keeps it in
+  /// the session providers. The fields here have to match, or a later write
+  /// sees a locked session.
+  void adoptUnlockedKeys({
+    required String identityPrivateKey,
+    String? wrappingPrivateKey,
+    String? legacyRsaPrivateKey,
+  }) {
+    _decryptedPrivateKey = identityPrivateKey;
+    _decryptedWrappingPrivateKey = wrappingPrivateKey;
+    _decryptedLegacyRsaPrivateKey = legacyRsaPrivateKey;
+  }
+
+  Future<ServerKeySnapshot?> _refreshOwnKeySnapshot() async {
+    final client = _activeClient;
+    final current = _activeAccount;
+    if (client == null || current == null) return null;
+    try {
+      final auth = await client.auth.getSelf();
+      await _db.updateAccountPublicKeys(
+        current.id,
+        publicKey: auth.pubkey,
+        wrappingPublicKey: auth.wrappingPubkey,
+      );
+      final updated = await _db.getAccountById(current.id);
+      if (updated != null) {
+        _activeAccount = updated;
+        try {
+          onAccountUpdated?.call(updated);
+        } catch (e) {
+          _log.warn(
+            'account refresh listener failed',
+            fields: {'error': redactException(e)},
+          );
+        }
+      }
+      return ServerKeySnapshot(
+        publicKey: auth.pubkey,
+        wrappingPublicKey: auth.wrappingPubkey,
+      );
+    } catch (e) {
+      _log.warn(
+        'account key refresh failed',
+        fields: {'error': redactException(e)},
+      );
+      return null;
+    }
+  }
 
   /// Set the active client, seed the session expiry, and start the refresh
   /// timer.  Mirrors the web frontend's `setupAuthenticated`.

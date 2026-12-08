@@ -47,7 +47,7 @@ class SaveConflictException implements Exception {
 class FileUploader {
   final ApiClient _client;
   final FileCrypto _fileCrypto;
-  final String _publicKeyPem;
+  final Future<String> Function() _ownWrapPublicKey;
   final String _defaultCipher;
   final TransferManager? _transferManager;
   final WorkerManager? _workerManager;
@@ -77,6 +77,7 @@ class FileUploader {
     required ApiClient client,
     required FileCrypto fileCrypto,
     required String publicKeyPem,
+    Future<String> Function()? resolveOwnWrapPublicKey,
     String defaultCipher = 'aegis128l',
     TransferManager? transferManager,
     WorkerManager? workerManager,
@@ -90,7 +91,8 @@ class FileUploader {
     SharedFolderUpload? sharedUpload,
   }) : _client = client,
        _fileCrypto = fileCrypto,
-       _publicKeyPem = publicKeyPem,
+       _ownWrapPublicKey =
+           resolveOwnWrapPublicKey ?? (() async => publicKeyPem),
        _defaultCipher = defaultCipher,
        _transferManager = transferManager,
        _workerManager = workerManager,
@@ -144,11 +146,12 @@ class FileUploader {
       throw Exception(ambientL10n.serviceUploadWorkerUnavailable);
     }
 
+    final publicKeyPem = await _ownWrapPublicKey();
     final pipeline = BinaryUploadPipeline(
       tarSupported: _tarSupported,
       client: _client,
       fileCrypto: _fileCrypto,
-      publicKeyPem: _publicKeyPem,
+      publicKeyPem: publicKeyPem,
       defaultCipher: _defaultCipher,
       workerManager: wm,
       offlineManager: offline,
@@ -183,6 +186,7 @@ class FileUploader {
   }) async {
     _requireEncryptWorker();
     await _client.ensureFreshSession();
+    final publicKeyPem = await _ownWrapPublicKey();
     final cipher = _defaultCipher;
 
     final bytes = Uint8List.fromList(utf8.encode(content));
@@ -228,7 +232,7 @@ class FileUploader {
     if (fileId == null) {
       final encryptedKey = _fileCrypto.encryptFileKey(
         fileKey: fileKey,
-        publicKeyPem: _publicKeyPem,
+        publicKeyPem: publicKeyPem,
       );
       final entry = await _client.files.createFileEntry(
         encryptedKey: encryptedKey,

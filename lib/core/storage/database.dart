@@ -451,6 +451,26 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Write public key columns from an account refresh.
+  ///
+  /// Null arguments are left as they are, so a response that omits a key
+  /// does not wipe the value already stored.
+  Future<void> updateAccountPublicKeys(
+    String accountId, {
+    String? publicKey,
+    String? wrappingPublicKey,
+  }) async {
+    if (publicKey == null && wrappingPublicKey == null) return;
+    await (update(accounts)..where((a) => a.id.equals(accountId))).write(
+      AccountsCompanion(
+        publicKey: publicKey == null ? const Value.absent() : Value(publicKey),
+        wrappingPublicKey: wrappingPublicKey == null
+            ? const Value.absent()
+            : Value(wrappingPublicKey),
+      ),
+    );
+  }
+
   /// Keep the cached quota in step with what the server reports. The row
   /// is otherwise only written at login, so a plan change on the server
   /// would show a stale limit until the next full re-login.
