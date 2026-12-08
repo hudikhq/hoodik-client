@@ -1186,6 +1186,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get authLearnMore => 'Saznaj više';
 
   @override
+  String get authLegacyPasswordBody =>
+      'Ovaj server traži stariju metodu prijave, koja šalje tvoju lozinku na server. Nastavi samo ako je ovaj račun kreiran prije Hoodik 2.0.';
+
+  @override
+  String get authLegacyPasswordContinue => 'Nastavi';
+
+  @override
+  String get authLegacyPasswordTitle => 'Starija metoda prijave';
+
+  @override
   String get authLogIn => 'Prijavi se';
 
   @override
@@ -1223,6 +1233,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get authNoServerSelected => 'Nije odabran server';
+
+  @override
+  String get authOpaqueLoginRefused =>
+      'Ovaj račun koristi sigurnu prijavu, ali server traži slanje lozinke. Prijava je zaustavljena.';
 
   @override
   String get authPasswordLabel => 'Lozinka';
@@ -1276,6 +1290,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get authSavedServers => 'SPREMLJENI SERVERI';
+
+  @override
+  String get authSecureSignInUnsupported =>
+      'Ovaj server ne podržava sigurnu prijavu. Ažuriraj server i pokušaj ponovo.';
 
   @override
   String get authServerTooOldForRegister =>

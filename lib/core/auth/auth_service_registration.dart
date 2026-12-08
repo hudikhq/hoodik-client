@@ -87,6 +87,10 @@ extension AuthServiceRegistration on AuthService {
       locale: Intl.defaultLocale?.split('_').first,
     );
 
+    // The account exists and authenticates with OPAQUE, including when the
+    // server withholds a session until the email is verified.
+    await _opaqueAccounts.remember(accountId);
+
     // The server enforces email activation: the account exists but no session
     // was issued. Persist the identity so the login screen can find it, and
     // leave the key material for the post-activation login to establish.

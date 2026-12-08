@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hoodik_app/core/auth/auth_service.dart';
 import 'package:hoodik_app/core/auth/secure_pin_storage.dart';
 import 'package:hoodik_app/core/crypto/crypto_service.dart';
@@ -55,6 +56,7 @@ void main() {
 
   test('seed', () async {
     HttpOverrides.global = null;
+    SharedPreferences.setMockInitialValues({});
     await RustLib.init();
     final support = Directory.systemTemp.createTempSync('hoodik-seed');
     binding.defaultBinaryMessenger.setMockMethodCallHandler(

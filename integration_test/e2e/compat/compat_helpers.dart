@@ -241,10 +241,13 @@ Future<({Account account, Server server})> compatLogin(
   final auth = container.read(authServiceProvider);
 
   final server = await auth.addServer(CompatEnv.serverUrl);
+  // The bootstrap script creates a legacy account. The sign-in screen asks
+  // before using this path; the harness has already chosen it.
   final account = await auth.login(
     server: server,
     email: CompatEnv.email,
     password: CompatEnv.password,
+    allowLegacyPassword: true,
   );
 
   if (auth.decryptedPrivateKey == null) {

@@ -14,6 +14,8 @@ import 'dart:isolate';
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import 'login_errors.dart';
+import 'opaque_account_memory.dart';
 import 'own_wrapping_key.dart';
 import 'secure_pin_storage.dart';
 import 'signature_login_flow.dart';
@@ -49,6 +51,8 @@ class AuthService {
   final DeviceKeyVault _vault;
   final ApiClientFactory _clientFactory;
   final OwnWrappingKey _ownWrap;
+  final OpaqueAccountMemory _opaqueAccounts;
+  final OpaqueLoginCrypto _opaqueLogin;
 
   /// Fired after an account refresh rewrites the local public keys.
   void Function(Account account)? onAccountUpdated;
@@ -83,10 +87,14 @@ class AuthService {
     CryptoService crypto = const CryptoService(),
     DeviceKeyVault? deviceKeyVault,
     ApiClientFactory clientFactory = _defaultClientFactory,
+    OpaqueAccountMemory? opaqueAccounts,
+    OpaqueLoginCrypto opaqueLogin = const OpaqueLoginCrypto(),
   }) : _crypto = crypto,
        _ownWrap = OwnWrappingKey(crypto),
        _vault = deviceKeyVault ?? DeviceKeyVault(crypto: crypto),
-       _clientFactory = clientFactory;
+       _clientFactory = clientFactory,
+       _opaqueAccounts = opaqueAccounts ?? OpaqueAccountMemory(),
+       _opaqueLogin = opaqueLogin;
 
   ApiClient? get activeClient => _activeClient;
   Account? get activeAccount => _activeAccount;

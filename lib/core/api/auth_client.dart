@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../auth/login_errors.dart';
 import '../services/server_version.dart';
 import 'api_models.dart';
 import 'transfer_token.dart';
@@ -174,10 +175,14 @@ class AuthClient {
     return TransferToken.fromJson(resp.data);
   }
 
-  /// `POST /api/auth/login/start` — credential-request + email.
-  /// Returns either {method: 'password'} or {method: 'opaque', login_id, credential_response},
-  /// or null when the server has no /login/start route (predates OPAQUE).
-  Future<Map<String, dynamic>?> loginStart({
+  /// `POST /api/auth/login/start`: credential request + email.
+  ///
+  /// The body is `{method: 'password', ksf}` or
+  /// `{method: 'opaque', login_id, credential_response, ksf}`. A 404, or a
+  /// body that is not a map, throws [SecureSignInUnsupported]. Every server
+  /// this app supports has had this route since 2.0.0, so a missing route
+  /// is not a reason to send the password.
+  Future<Map<String, dynamic>> loginStart({
     required String email,
     required String credentialRequest,
   }) async {
@@ -186,11 +191,17 @@ class AuthClient {
         '/api/auth/login/start',
         data: {'email': email, 'credential_request': credentialRequest},
       );
-      return (resp.data as Map).cast<String, dynamic>();
+      final data = resp.data;
+      if (data is! Map) throw const SecureSignInUnsupported();
+      try {
+        return data.cast<String, dynamic>();
+      } on TypeError {
+        throw const SecureSignInUnsupported();
+      }
     } on DioException catch (e) {
-      // Servers predating the OPAQUE endpoints have no /login/start route;
-      // returning null signals the caller to use the legacy password login.
-      if (e.response?.statusCode == 404) return null;
+      if (e.response?.statusCode == 404) {
+        throw const SecureSignInUnsupported();
+      }
       rethrow;
     }
   }

@@ -4,8 +4,10 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hoodik_app/core/api/api_client.dart';
 import 'package:hoodik_app/core/auth/auth_service.dart';
+import 'package:hoodik_app/core/auth/opaque_account_memory.dart';
 import 'package:hoodik_app/core/auth/secure_pin_storage.dart';
 import 'package:hoodik_app/core/crypto/crypto_service.dart';
 import 'package:hoodik_app/core/crypto/device_key_vault.dart';
@@ -29,7 +31,7 @@ class _FakeAuthClient extends Fake implements AuthClient {
   Map<String, String>? completed;
 
   @override
-  Future<Map<String, dynamic>?> loginStart({
+  Future<Map<String, dynamic>> loginStart({
     required String email,
     required String credentialRequest,
   }) async => {'method': 'password'};
@@ -163,6 +165,7 @@ void main() {
   late Server server;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     server = await db.insertServer(
       ServersCompanion(
@@ -223,6 +226,7 @@ void main() {
       server: server,
       email: email,
       password: password,
+      allowLegacyPassword: true,
     );
 
     // Login itself succeeds; the migration aborts silently and never commits.
@@ -235,6 +239,11 @@ void main() {
     expect(service.decryptedPrivateKey, rsa.privateKeyPem);
     expect(service.decryptedWrappingPrivateKey, isNull);
     expect(service.decryptedLegacyRsaPrivateKey, isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getStringList(OpaqueAccountMemory.storageKey) ?? const <String>[],
+      isEmpty,
+    );
   });
 
   test(
@@ -274,8 +283,19 @@ void main() {
             _FakeApiClient(fakeAuth),
       );
 
-      await service.login(server: server, email: email, password: password);
+      await service.login(
+        server: server,
+        email: email,
+        password: password,
+        allowLegacyPassword: true,
+      );
       expect(fakeAuth.migrationCompleteCalls, 1);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getStringList(OpaqueAccountMemory.storageKey),
+        contains('${server.id}_$email'),
+      );
 
       // The local row must mirror exactly what the server was told, or the next
       // quick unlock signs with the Ed25519 key but sends the stale RSA

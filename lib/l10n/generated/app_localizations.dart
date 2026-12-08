@@ -2106,6 +2106,24 @@ abstract class AppLocalizations {
   /// **'Learn more'**
   String get authLearnMore;
 
+  /// No description provided for @authLegacyPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This server asks for the older sign-in method, which sends your password to the server. Continue only if this account was created before Hoodik 2.0.'**
+  String get authLegacyPasswordBody;
+
+  /// No description provided for @authLegacyPasswordContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get authLegacyPasswordContinue;
+
+  /// No description provided for @authLegacyPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Older sign-in method'**
+  String get authLegacyPasswordTitle;
+
   /// No description provided for @authLogIn.
   ///
   /// In en, this message translates to:
@@ -2177,6 +2195,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No server selected'**
   String get authNoServerSelected;
+
+  /// No description provided for @authOpaqueLoginRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This account uses secure sign-in, but the server asked to send your password. Sign-in was stopped.'**
+  String get authOpaqueLoginRefused;
 
   /// No description provided for @authPasswordLabel.
   ///
@@ -2267,6 +2291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SAVED SERVERS'**
   String get authSavedServers;
+
+  /// No description provided for @authSecureSignInUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not support secure sign-in. Update the server and try again.'**
+  String get authSecureSignInUnsupported;
 
   /// No description provided for @authServerTooOldForRegister.
   ///

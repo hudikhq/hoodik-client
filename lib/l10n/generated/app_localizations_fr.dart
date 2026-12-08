@@ -1192,6 +1192,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authLearnMore => 'En savoir plus';
 
   @override
+  String get authLegacyPasswordBody =>
+      'Ce serveur demande l\'ancienne méthode de connexion, qui envoie votre mot de passe au serveur. Continuez seulement si ce compte a été créé avant Hoodik 2.0.';
+
+  @override
+  String get authLegacyPasswordContinue => 'Continuer';
+
+  @override
+  String get authLegacyPasswordTitle => 'Ancienne méthode de connexion';
+
+  @override
   String get authLogIn => 'Se connecter';
 
   @override
@@ -1230,6 +1240,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authNoServerSelected => 'Aucun serveur sélectionné';
+
+  @override
+  String get authOpaqueLoginRefused =>
+      'Ce compte utilise la connexion sécurisée, mais le serveur a demandé d\'envoyer le mot de passe. La connexion a été interrompue.';
 
   @override
   String get authPasswordLabel => 'Mot de passe';
@@ -1285,6 +1299,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authSavedServers => 'SERVEURS ENREGISTRÉS';
+
+  @override
+  String get authSecureSignInUnsupported =>
+      'Ce serveur ne prend pas en charge la connexion sécurisée. Mettez le serveur à jour, puis réessayez.';
 
   @override
   String get authServerTooOldForRegister =>

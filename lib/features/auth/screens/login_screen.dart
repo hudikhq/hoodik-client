@@ -11,6 +11,7 @@ import '../../../core/widgets/adaptive.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/auth/auth_state.dart';
+import '../../../core/auth/login_errors.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/connect_link.dart';
 import '../../../core/storage/database.dart';
@@ -37,6 +38,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _showTfa = false;
   String? _error;
   List<Account> _serverAccounts = [];
+
+  /// Email the user already confirmed the older sign-in method for.
+  /// Kept so the 2FA retry does not ask again, and so a different email
+  /// still asks.
+  String? _legacyPasswordEmail;
 
   @override
   void initState() {
@@ -183,9 +189,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         email: email,
         password: password,
         tfaToken: tfaToken.isNotEmpty ? tfaToken : null,
+        allowLegacyPassword: _legacyPasswordEmail == email.toLowerCase(),
       );
 
       if (!mounted) return;
+      _legacyPasswordEmail = null;
 
       ref.setLoggedIn(
         account: account,
@@ -211,6 +219,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _log.debug('routing to landing', fields: {'landing': landing});
         context.go(landing);
       }
+    } on LegacyPasswordLoginRequired {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = null;
+      });
+      final proceed = await showAdaptiveAlert<bool>(
+        context: context,
+        title: l10n.authLegacyPasswordTitle,
+        content: l10n.authLegacyPasswordBody,
+        actions: [
+          AdaptiveDialogAction(label: l10n.commonCancel, value: false),
+          AdaptiveDialogAction(
+            label: l10n.authLegacyPasswordContinue,
+            value: true,
+            isDefault: true,
+          ),
+        ],
+      );
+      if (!mounted || proceed != true) return;
+      _legacyPasswordEmail = email.toLowerCase();
+      await _login();
+    } on SecureSignInUnsupported {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = l10n.authSecureSignInUnsupported;
+      });
+    } on OpaqueLoginRefused {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = l10n.authOpaqueLoginRefused;
+      });
     } on DioException catch (e) {
       if (mounted) {
         final statusCode = e.response?.statusCode;
