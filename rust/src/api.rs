@@ -1028,7 +1028,7 @@ impl<C: transfer::platform::HttpClient> transfer::platform::HttpClient for Suppr
         &self,
         _auth: &transfer::types::Auth,
         _file_id: &str,
-        _hashes: &transfer::types::FileHashes,
+        _hashes: &transfer::types::KeyedHashes,
     ) -> TransferFuture<'_, ()> {
         // Do not read or forward the digests.
         Box::pin(std::future::ready(Ok(())))
@@ -2374,7 +2374,7 @@ mod suppress_hash_update {
     use std::rc::Rc;
 
     use transfer::platform::{DataSource, HttpClient, ProgressReporter};
-    use transfer::types::{Auth, ChunkResponse, ChunkTarget, FileHashes};
+    use transfer::types::{Auth, ChunkResponse, ChunkTarget, FileHashes, KeyedHashes};
 
     use super::{SuppressHashUpdate, TransferFuture, NATIVE_UPLOAD_HASH_OPTIONS};
 
@@ -2524,7 +2524,7 @@ mod suppress_hash_update {
             &self,
             _auth: &Auth,
             _file_id: &str,
-            hashes: &FileHashes,
+            hashes: &KeyedHashes,
         ) -> TransferFuture<'_, ()> {
             self.calls.borrow_mut().push(Rec::UpdateHashes {
                 sha256: hashes.sha256.clone(),
@@ -2545,11 +2545,9 @@ mod suppress_hash_update {
     async fn wrapper_drops_update_hashes_and_forwards_the_rest() {
         let (http, calls) = wrapped();
         let auth = sample_auth();
-        let hashes = FileHashes {
-            md5: Some("md5-plain".into()),
-            sha1: Some("sha1-plain".into()),
-            sha256: "sha256-plain".into(),
-            blake2b: Some("blake-plain".into()),
+        let hashes = KeyedHashes {
+            sha256: "sha256-keyed".into(),
+            search_tokens_file: vec!["sha256-keyed:1".into()],
         };
 
         let uploaded = http
