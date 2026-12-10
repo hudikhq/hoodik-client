@@ -12,7 +12,7 @@ dependencies:
     flutter_localizations:
         sdk: flutter
     intl: any
-    cupertino_icons: ^1.0.8
+    cupertino_icons: ^2.0.0
     flutter_rust_bridge: 2.11.1
 
     # Injectable wall clock — use `clock.now()` instead of `DateTime.now()`
