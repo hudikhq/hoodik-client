@@ -119,7 +119,7 @@ dev_dependencies:
     url_launcher_platform_interface: ^2.3.2
     integration_test:
         sdk: flutter
-    ffigen: ^20.1.1
+    ffigen: ^23.0.0
 
     # Release-check Phase 1: Patrol for E2E on iOS + Android native runtimes.
     # The CLI and package versions do not match despite similar-looking numbers.
