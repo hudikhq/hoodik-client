@@ -13,7 +13,7 @@ dependencies:
         sdk: flutter
     intl: any
     cupertino_icons: ^1.0.8
-    flutter_rust_bridge: 2.11.1
+    flutter_rust_bridge: 2.13.0
 
     # Injectable wall clock — use `clock.now()` instead of `DateTime.now()`
     # so goldens / unit tests can pin "now" via `withClock(Clock.fixed(...))`.
@@ -35,25 +35,25 @@ dependencies:
     # pinned meta 1.17.0) and it still implements allSchemaEntities. 2.35.x
     # needs that newer drift_dev, so it stays out on this SDK.
     drift: ">=2.22.1 <2.34.1"
-    sqlite3_flutter_libs: ^0.5.28
+    sqlite3_flutter_libs: ^0.6.0+eol
 
     # Key-value preferences (view mode, default landing tab, etc.)
     shared_preferences: ^2.5.6
 
     # File system
     path_provider: ^2.1.6
-    share_plus: ^12.0.2
-    file_picker: ^11.0.3
+    share_plus: ^13.3.1
+    file_picker: ^13.6.1
     image_picker: ^1.2.4
 
     # Desktop drag-and-drop
-    desktop_drop: ^0.5.0
+    desktop_drop: ^0.8.0
 
     # Mobile share intent handling
     flutter_sharing_intent: ^2.0.4
 
     # Connectivity
-    connectivity_plus: ^7.3.1
+    connectivity_plus: ^7.3.2
 
     # Permissions. Stay on 11: permission_handler_android 14.1.1 (pulled by
     # 13.0.2) applies a kotlin {} block without the Kotlin plugin, so
@@ -63,7 +63,7 @@ dependencies:
 
     # Biometric authentication
     local_auth: ^3.0.2
-    flutter_secure_storage: ^9.2.4
+    flutter_secure_storage: ^11.2.0
 
     # Preview
     webview_flutter: ^4.14.1
@@ -80,16 +80,16 @@ dependencies:
     # App-update nudge: Google Play in-app updates (Android) + running-version
     # lookup for the App Store version check (iOS/macOS)
     in_app_update: ^4.2.3
-    package_info_plus: ^9.0.1
+    package_info_plus: ^10.2.2
 
     # Notes — PDF export of markdown content (parser + PDF builder + share sheet)
     pdf: ^3.11.0
-    printing: ^5.13.0
+    printing: ^5.15.1
     # Transitive of pdf and printing. image 4.11.0 calls
     # ZLibDecoder.decodeLazy, which archive 4.0.9 does not have. pdf 3.12.0
     # (newest pdf on Dart 3.11) caps archive at <4.1.0, and image 4.11.1
     # requires archive ^4.4.0, so 4.11.x cannot resolve here.
-    image: ">=4.1.0 <4.11.0"
+    image: ^4.13.1
     markdown: ^7.3.0
 
     # Hashing (streaming SHA-256 for isolates)
@@ -103,16 +103,16 @@ dependencies:
     cookie_jar: ^4.0.9
     hoodik_mobile:
         path: rust_builder
-    background_downloader: ^9.5.4
-    tray_manager: ^0.5.2
-    app_links: ^7.0.0
+    background_downloader: ^9.7.1
+    tray_manager: ^0.9.2
+    app_links: ^7.2.2
 
 dev_dependencies:
     flutter_test:
         sdk: flutter
     flutter_lints: ^6.0.0
     flutter_launcher_icons: ^0.14.3
-    build_runner: ^2.13.1
+    build_runner: ^2.17.1
     drift_dev: ^2.32.1
     mockito: ^5.4.5
     # Lets tests swap in a recording fake for url_launcher.
