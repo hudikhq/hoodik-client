@@ -34,7 +34,7 @@ jobs:
                     /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
                   df -h /
 
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
                   flutter-version: "3.41.x"
                   channel: stable
@@ -70,7 +70,7 @@ jobs:
               with:
                   workspaces: rust -> target
 
-            - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
@@ -116,7 +116,7 @@ jobs:
                   workspaces: rust -> target
                   key: ios-ci
 
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
                   flutter-version: "3.41.x"
                   channel: stable
@@ -186,12 +186,12 @@ jobs:
                   # and cache their own copy of it.
                   key: e2e-transfer
 
-            - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
 
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
                   flutter-version: "3.41.x"
                   channel: stable
@@ -264,12 +264,12 @@ jobs:
                       ../hoodik -> target
                   key: e2e-transfer
 
-            - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
 
-            - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+            - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
                   flutter-version: "3.41.x"
                   channel: stable
