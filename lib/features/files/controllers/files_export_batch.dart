@@ -133,9 +133,7 @@ class FilesExportBatch {
         ),
       );
       for (final o in successes) {
-        try {
-          await File(o.path!).delete();
-        } catch (_) {}
+        await deletePlaintextTempFile(o.path!);
       }
     }
 

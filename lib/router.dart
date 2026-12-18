@@ -45,6 +45,49 @@ final _searchBranchKey = GlobalKey<NavigatorState>();
 final _shareBranchKey = GlobalKey<NavigatorState>();
 final _accountBranchKey = GlobalKey<NavigatorState>();
 
+/// Reconcile [NavigationNotification] with nested [StatefulShellRoute]
+/// branch stacks before updating the platform back handler.
+///
+/// When a root-level overlay route (such as /preview/:fileId, which uses
+/// parentNavigatorKey: rootNavigatorKey) pops, the root Navigator drops back
+/// to its single shell page and dispatches
+/// NavigationNotification(canHandlePop: false) even when the active shell
+/// branch Navigator still has pushed routes (such as nested folders).
+/// Forwarding false to [SystemNavigator.setFrameworkHandlesBack] causes
+/// Android's system back gesture to minimize the app instead of popping the
+/// branch route.
+bool handleNavigationNotification(
+  GoRouter router,
+  NavigationNotification notification, {
+  void Function(bool)? setFrameworkHandlesBack,
+}) {
+  final lifecycle = WidgetsBinding.instance.lifecycleState;
+  if (lifecycle == null || lifecycle == AppLifecycleState.detached) {
+    return true;
+  }
+  final canHandlePop = notification.canHandlePop || router.canPop();
+  (setFrameworkHandlesBack ?? SystemNavigator.setFrameworkHandlesBack)(
+    canHandlePop,
+  );
+  return true;
+}
+
+/// Sync the platform back handler with [router.canPop] after a shell branch
+/// switch, where [IndexedStack] changes index without firing a navigator
+/// history notification.
+void syncFrameworkHandlesBack(
+  GoRouter router, {
+  void Function(bool)? setFrameworkHandlesBack,
+}) {
+  final lifecycle = WidgetsBinding.instance.lifecycleState;
+  if (lifecycle == null || lifecycle == AppLifecycleState.detached) {
+    return;
+  }
+  if (router.canPop()) {
+    (setFrameworkHandlesBack ?? SystemNavigator.setFrameworkHandlesBack)(true);
+  }
+}
+
 /// Build a GoRouter. Access to protected routes is gated on [isLoggedIn],
 /// checked on every navigation.
 GoRouter buildRouter(bool Function() isLoggedIn) {
@@ -304,15 +347,19 @@ class MainShell extends ConsumerWidget {
 
   const MainShell({super.key, required this.navigationShell});
 
-  void _onTap(int index) {
+  void _onTap(BuildContext context, int index) {
     HapticFeedback.selectionClick();
-    // `initialLocation: true` when tapping the current tab again resets
-    // that branch to its root route — mirrors the iOS tab-bar convention
+    // 'initialLocation: true' when tapping the current tab again resets
+    // that branch to its root route - mirrors the iOS tab-bar convention
     // where re-tapping a tab pops its stack.
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
     );
+    final router = GoRouter.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      syncFrameworkHandlesBack(router);
+    });
   }
 
   /// Pick the current window title from the active branch, preferring
@@ -401,7 +448,7 @@ class MainShell extends ConsumerWidget {
               _ShellRail(
                 destinations: destinations,
                 currentIndex: currentIndex,
-                onSelected: _onTap,
+                onSelected: (index) => _onTap(context, index),
               ),
               VerticalDivider(
                 width: 0.5,
@@ -429,7 +476,7 @@ class MainShell extends ConsumerWidget {
             if (!hideTabBar)
               CupertinoTabBar(
                 currentIndex: currentIndex,
-                onTap: _onTap,
+                onTap: (index) => _onTap(context, index),
                 activeColor: CupertinoTheme.of(context).primaryColor,
                 items: [
                   for (final d in destinations)
@@ -457,7 +504,7 @@ class MainShell extends ConsumerWidget {
           ? null
           : NavigationBar(
               selectedIndex: currentIndex,
-              onDestinationSelected: _onTap,
+              onDestinationSelected: (index) => _onTap(context, index),
               destinations: [
                 for (final d in destinations)
                   NavigationDestination(

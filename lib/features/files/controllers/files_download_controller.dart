@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'dart:io' show File, Platform;
+import 'dart:io' show Platform;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,9 +85,7 @@ class FilesDownloadController {
                     sharePositionOrigin: shareOriginRect,
                   ),
                 );
-                try {
-                  await File(savePath).delete();
-                } catch (_) {}
+                await deletePlaintextTempFile(savePath);
               }
             : null,
       );
