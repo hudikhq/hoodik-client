@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show File, Platform;
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -179,9 +179,7 @@ class _PreviewScreenState extends ConsumerState<PreviewScreen> {
               await SharePlus.instance.share(
                 ShareParams(files: [xFile], sharePositionOrigin: shareOrigin),
               );
-              try {
-                await File(savePath).delete();
-              } catch (_) {}
+              await deletePlaintextTempFile(savePath);
             }
           : null,
     );

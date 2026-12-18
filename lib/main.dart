@@ -465,6 +465,8 @@ class _HoodikAppState extends ConsumerState<HoodikApp>
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: appRouter,
+          onNavigationNotification: (notification) =>
+              handleNavigationNotification(appRouter, notification),
           // Wrap every navigator child with the privacy shield so the
           // app switcher snapshot (and any brief out-of-focus moment
           // on mobile) hides sensitive content behind a blur, and with

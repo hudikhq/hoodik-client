@@ -1,4 +1,4 @@
-import 'dart:io' show File, Platform;
+import 'dart:io' show Platform;
 import 'dart:typed_data';
 
 import 'package:flutter/cupertino.dart';
@@ -346,9 +346,7 @@ class _NotesSidebarState extends ConsumerState<NotesSidebar> {
             ? () async {
                 final xFile = XFile(savePath, name: displayName);
                 await SharePlus.instance.share(ShareParams(files: [xFile]));
-                try {
-                  await File(savePath).delete();
-                } catch (_) {}
+                await deletePlaintextTempFile(savePath);
               }
             : null,
       );

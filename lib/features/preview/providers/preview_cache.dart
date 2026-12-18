@@ -131,9 +131,6 @@ class PreviewCache {
 
   static Future<void> _deleteTempFile(String? path) async {
     if (path == null) return;
-    try {
-      final f = File(path);
-      if (await f.exists()) await f.delete();
-    } catch (_) {}
+    await deletePlaintextTempFile(path);
   }
 }
