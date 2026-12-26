@@ -9,6 +9,7 @@ import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_fr.dart';
 import 'app_localizations_hr.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -100,6 +101,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fr'),
     Locale('hr'),
+    Locale('zh'),
   ];
 
   /// No description provided for @accountActiveTransfers.
@@ -5865,7 +5867,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['de', 'en', 'fr', 'hr'].contains(locale.languageCode);
+      <String>['de', 'en', 'fr', 'hr', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -5882,6 +5884,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsFr();
     case 'hr':
       return AppLocalizationsHr();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(
