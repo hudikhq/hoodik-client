@@ -139,6 +139,55 @@ jobs:
                   CARGO_BUILD_JOBS: "2"
                   CARGO_INCREMENTAL: "0"
 
+            - name: Build standalone release APK
+              run: flutter build apk --release --target-platform android-arm64,android-arm
+              env:
+                  CARGO_BUILD_JOBS: "2"
+                  CARGO_INCREMENTAL: "0"
+
+            - name: Verify standalone APK (no pairip, release-signed)
+              run: |
+                  set -euo pipefail
+                  apk="build/app/outputs/flutter-apk/app-release.apk"
+                  test -f "$apk"
+
+                  if unzip -l "$apk" | grep -qi "pairip"; then
+                    echo "Standalone APK contains pairip entries" >&2
+                    exit 1
+                  fi
+                  if unzip -p "$apk" 'classes*.dex' | grep -aqi "pairip"; then
+                    echo "Standalone APK contains pairip references in dex" >&2
+                    exit 1
+                  fi
+
+                  sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+                  aapt2_bin="$(find "$sdk_root/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)"
+                  if [ -n "$aapt2_bin" ]; then
+                    if "$aapt2_bin" dump xmltree "$apk" --file AndroidManifest.xml | grep -qi "pairip"; then
+                      echo "Standalone APK manifest contains pairip" >&2
+                      exit 1
+                    fi
+                  elif unzip -p "$apk" AndroidManifest.xml | tr -d '\0' | grep -aqi "pairip"; then
+                    echo "Standalone APK manifest contains pairip" >&2
+                    exit 1
+                  fi
+
+                  apksigner_bin="$(find "$sdk_root/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+                  if [ -n "$apksigner_bin" ]; then
+                    certs="$("$apksigner_bin" verify --print-certs "$apk")"
+                  else
+                    certs="$(keytool -printcert -jarfile "$apk")"
+                  fi
+                  echo "$certs"
+                  if [ -z "$certs" ]; then
+                    echo "Standalone APK signature verification produced no certificate info" >&2
+                    exit 1
+                  fi
+                  if echo "$certs" | grep -qi "Android Debug"; then
+                    echo "Standalone APK is signed with the Android Debug certificate" >&2
+                    exit 1
+                  fi
+
             - name: Save Rust build cache
               if: always() && steps.rust-cache.outputs.cache-hit != 'true'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -157,27 +206,18 @@ jobs:
                   track: internal
                   status: draft
 
-            # Play processes the uploaded bundle into APKs signed with the app
-            # signing key. Attaching that universal APK (rather than one signed
-            # with the upload key) means a GitHub download carries the same
-            # signature as a store install, so either source can update the
-            # other. The release object already exists when a tag fires this
-            # workflow (auto-tag-release creates it after green CI); manual
-            # dispatch runs have no tag to attach to, hence the guards.
-            - name: Fetch Play-signed universal APK
-              if: startsWith(github.ref, 'refs/tags/')
-              env:
-                  GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
-              run: |
-                  python3 -m pip install --quiet google-auth requests
-                  version_code="$(sed -n 's/^version: .*+//p' pubspec.yaml)"
-                  python3 scripts/release/fetch_play_universal_apk.py \
-                      --package com.hudikhq.hoodik \
-                      --version-code "$version_code" \
-                      --output "hoodik-${GITHUB_REF_NAME//+/-}.apk"
-
-            - name: Attach APK to GitHub release
+            # Attach the standalone CI-built APK (signed with the upload key,
+            # free of Play's pairip wrapper) to the GitHub release so devices
+            # without Google Play can install and run it directly. The release
+            # object already exists when a tag fires this workflow
+            # (auto-tag-release creates it after green CI); manual dispatch runs
+            # have no tag to attach to, hence the guard.
+            - name: Attach standalone APK to GitHub release
               if: startsWith(github.ref, 'refs/tags/')
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: gh release upload "$GITHUB_REF_NAME" "hoodik-${GITHUB_REF_NAME//+/-}.apk" --clobber
+              run: |
+                  set -euo pipefail
+                  out="hoodik-${GITHUB_REF_NAME//+/-}.apk"
+                  cp build/app/outputs/flutter-apk/app-release.apk "$out"
+                  gh release upload "$GITHUB_REF_NAME" "$out" --clobber

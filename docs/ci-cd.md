@@ -52,9 +52,10 @@ Triggered only on version tags (`v*`). Two jobs:
 - Clones hoodik repo for Rust crates
 - Decodes signing keystore from secrets
 - Creates `android/key.properties` from secrets
-- Builds: `flutter build appbundle --release`
+- Builds: `flutter build appbundle --release --target-platform android-arm64,android-arm` and standalone `flutter build apk --release --target-platform android-arm64,android-arm` (signed with the upload keystore)
+- Verifies the standalone APK has no `pairip` wrapper and is release-signed
 - Uploads the bundle to Google Play internal track (`r0adkll/upload-google-play@v1`)
-- Downloads the Play-signed universal APK (`generatedApks` API, `scripts/release/fetch_play_universal_apk.py`) and attaches it to the GitHub release
+- Attaches the standalone upload-key-signed APK to the GitHub release (separate signature from Play App Signing; users switching from Google Play or an older Play-fetched GitHub APK need a one-time uninstall)
 
 ## Rust FFI in CI
 

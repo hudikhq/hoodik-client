@@ -74,18 +74,38 @@ extension AuthServiceRegistration on AuthService {
       throw Exception('ed25519 self-check failed');
     }
 
-    final authResp = await client.auth.register(
-      email: normalizedEmail,
-      pubkey: edPub,
-      wrappingPubkey: xPub,
-      fingerprint: fingerprint,
-      encryptedPrivateKey: env,
-      opaqueRegistrationUpload: regFinish.message,
-      secret: tfaSecret,
-      token: tfaToken,
-      invitationId: invitationId,
-      locale: Intl.defaultLocale?.split('_').first,
-    );
+    final locale = Intl.defaultLocale?.split('_').first;
+    AuthResponse? authResp;
+    try {
+      authResp = await client.auth.register(
+        email: normalizedEmail,
+        pubkey: edPub,
+        wrappingPubkey: xPub,
+        fingerprint: fingerprint,
+        encryptedPrivateKey: env,
+        opaqueRegistrationUpload: regFinish.message,
+        secret: tfaSecret,
+        token: tfaToken,
+        invitationId: invitationId,
+        locale: locale,
+      );
+    } on DioException catch (e) {
+      if (locale == null || !_isInvalidLocaleError(e)) rethrow;
+      _log.info(
+        'register: server rejected locale $locale, retrying without locale',
+      );
+      authResp = await client.auth.register(
+        email: normalizedEmail,
+        pubkey: edPub,
+        wrappingPubkey: xPub,
+        fingerprint: fingerprint,
+        encryptedPrivateKey: env,
+        opaqueRegistrationUpload: regFinish.message,
+        secret: tfaSecret,
+        token: tfaToken,
+        invitationId: invitationId,
+      );
+    }
 
     // The account exists and authenticates with OPAQUE, including when the
     // server withholds a session until the email is verified.
@@ -146,4 +166,17 @@ extension AuthServiceRegistration on AuthService {
     _log.info('register: completed');
     return account;
   }
+}
+
+bool _isInvalidLocaleError(DioException e) {
+  if (e.response?.statusCode != 400) return false;
+  final data = e.response?.data;
+  if (data is Map) {
+    final message = data['message'];
+    if (message is String && message == 'invalid_locale') return true;
+    final error = data['error'];
+    if (error is String && error == 'invalid_locale') return true;
+  }
+  if (data is String && data.contains('invalid_locale')) return true;
+  return false;
 }

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:markdown/markdown.dart' as md;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -26,6 +28,27 @@ String _safePdfName(String fileName) {
   return '$base.pdf';
 }
 
+const Duration _pdfFontLoadTimeout = Duration(seconds: 5);
+
+@visibleForTesting
+Future<pw.Font> loadPdfFontWithFallback(
+  Future<pw.Font> Function() loader, {
+  required pw.Font Function() fallback,
+  Duration timeout = _pdfFontLoadTimeout,
+}) async {
+  try {
+    return await loader().timeout(timeout);
+  } catch (_) {
+    return fallback();
+  }
+}
+
+@visibleForTesting
+Future<Uint8List> buildNotePdfForTest({
+  required String markdown,
+  required String fileName,
+}) => _buildPdf(markdown: markdown, fileName: fileName);
+
 Future<Uint8List> _buildPdf({
   required String markdown,
   required String fileName,
@@ -35,14 +58,30 @@ Future<Uint8List> _buildPdf({
     encodeHtml: false,
   ).parseLines(markdown.split('\n'));
 
-  // Bundle a real font so unicode (em-dash, smart quotes, code symbols)
-  // renders cleanly across platforms — the default Helvetica only
-  // supports basic Latin.
-  final regular = await PdfGoogleFonts.notoSansRegular();
-  final bold = await PdfGoogleFonts.notoSansBold();
-  final italic = await PdfGoogleFonts.notoSansItalic();
-  final boldItalic = await PdfGoogleFonts.notoSansBoldItalic();
-  final mono = await PdfGoogleFonts.jetBrainsMonoRegular();
+  // The 5 TTFs are bundled under google_fonts/ so PdfGoogleFonts loads
+  // them from the app asset bundle offline with zero network calls.
+  // Wrap each load in a defensive timeout + built-in PDF font fallback
+  // so export never hangs if any font lookup ever falls back to network.
+  final regular = await loadPdfFontWithFallback(
+    PdfGoogleFonts.notoSansRegular,
+    fallback: pw.Font.helvetica,
+  );
+  final bold = await loadPdfFontWithFallback(
+    PdfGoogleFonts.notoSansBold,
+    fallback: pw.Font.helveticaBold,
+  );
+  final italic = await loadPdfFontWithFallback(
+    PdfGoogleFonts.notoSansItalic,
+    fallback: pw.Font.helveticaOblique,
+  );
+  final boldItalic = await loadPdfFontWithFallback(
+    PdfGoogleFonts.notoSansBoldItalic,
+    fallback: pw.Font.helveticaBoldOblique,
+  );
+  final mono = await loadPdfFontWithFallback(
+    PdfGoogleFonts.jetBrainsMonoRegular,
+    fallback: pw.Font.courier,
+  );
 
   final theme = pw.ThemeData.withFont(
     base: regular,

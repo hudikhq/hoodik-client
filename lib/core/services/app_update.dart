@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'latest_release.dart';
 import 'server_version.dart';
 
 /// The version currently live on the App Store for a bundle id, plus a deep
@@ -70,8 +71,9 @@ class AppStoreVersionFetcher {
 /// True only when we know both the running version and the store version and
 /// the store is strictly newer. A `null` on either side means "we don't know"
 /// so we stay quiet — the same no-guesswork rule the outdated-server banner
-/// follows. On Android [store] is always null (Play drives its own flow), so
-/// this banner is effectively Apple-only.
+/// follows. On Play-installed Android [store] is null (Play drives its own
+/// flow); on Apple platforms and non-Play Android installs [store] comes
+/// from the App Store or GitHub Releases respectively.
 bool appUpdateAvailable({
   required String? current,
   required AppStoreVersion? store,
@@ -103,10 +105,55 @@ const _playAvailabilityChannel = MethodChannel(
   'io.hoodik.app/play_availability',
 );
 
+/// GitHub repository that publishes standalone Android APK releases.
+const String kClientGitHubRepo = 'hudikhq/hoodik-client';
+
+/// Fallback URL when the GitHub Releases API omits html_url.
+const String kClientGitHubReleasesUrl =
+    'https://github.com/hudikhq/hoodik-client/releases';
+
+/// Fetches the latest published Hoodik client release from GitHub Releases for
+/// non-Play Android installs. Strips any "+build" metadata from the tag so the
+/// displayed version matches PackageInfo.version (e.g. "2.6.4"). Returns null
+/// on any failure.
+Future<AppStoreVersion?> fetchLatestGitHubClientVersion({
+  required LatestReleaseFetcher fetcher,
+  String repo = kClientGitHubRepo,
+}) async {
+  final release = await fetcher.fetch(repo: repo);
+  if (release == null) return null;
+  final version = release.version.split('+').first.trim();
+  if (version.isEmpty) return null;
+  final url = release.htmlUrl.isNotEmpty
+      ? release.htmlUrl
+      : kClientGitHubReleasesUrl;
+  return AppStoreVersion(version: version, storeUrl: url);
+}
+
+/// Resolves the latest published app version for the current platform:
+/// - iOS / macOS: Apple App Store lookup
+/// - Android (Google Play install): null (Play handles in-app updates)
+/// - Android (non-Play install): GitHub Releases for hudikhq/hoodik-client
+/// - Other platforms: null
+Future<AppStoreVersion?> resolveLatestAppVersion({
+  required bool isApple,
+  required bool isAndroid,
+  required Future<bool> Function() playUpdatesAllowed,
+  required Future<AppStoreVersion?> Function() fetchAppStore,
+  required Future<AppStoreVersion?> Function() fetchGitHubRelease,
+}) async {
+  if (isApple) return fetchAppStore();
+  if (isAndroid) {
+    if (await playUpdatesAllowed()) return null;
+    return fetchGitHubRelease();
+  }
+  return null;
+}
+
 /// Installer plus Play Store / Play Services availability. A missing channel,
 /// a non-Android host, or any lookup error counts as Play unavailable so the
 /// caller never touches the Play in-app update API.
-Future<bool> _playInAppUpdatesAllowed() async {
+Future<bool> isPlayInAppUpdatesAllowed() async {
   try {
     final installerStore = (await PackageInfo.fromPlatform()).installerStore;
     final availability = await _playAvailabilityChannel
@@ -133,7 +180,7 @@ Future<bool> _playInAppUpdatesAllowed() async {
 /// offer the restart.
 Future<bool> startPlayFlexibleUpdateIfAvailable() async {
   if (!Platform.isAndroid) return false;
-  if (!await _playInAppUpdatesAllowed()) return false;
+  if (!await isPlayInAppUpdatesAllowed()) return false;
   try {
     final info = await InAppUpdate.checkForUpdate();
     if (info.updateAvailability != UpdateAvailability.updateAvailable) {
