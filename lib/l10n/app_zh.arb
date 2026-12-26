@@ -1,0 +1,2489 @@
+{
+  "@@locale": "zh",
+  "accountActiveTransfers": "有传输正在进行",
+  "accountAdminHeader": "管理",
+  "accountAdminPanel": "管理面板",
+  "accountAdminPanelSubtitle": "用户、邀请和设置",
+  "accountAiAccessMacosOnly": "通过 MCP 的 AI 访问仅在 Hoodik 的 macOS 版本中可用。",
+  "accountAiAccessSubtitle": "供 AI 代理使用的 MCP 服务器",
+  "accountAiAccessTitle": "AI 访问",
+  "accountAllAccountsHeader": "所有账户",
+  "accountAppearance": "外观",
+  "accountAppearanceSubtitle": "浅色、深色或跟随系统",
+  "accountAuditAllStatuses": "所有状态",
+  "accountAuditAllTools": "所有工具",
+  "accountAuditClearConfirmBody": "这会永久删除所有已记录的工具调用。您的文件不受影响。",
+  "accountAuditClearConfirmTitle": "清除审计日志？",
+  "accountAuditClearLog": "清除日志",
+  "accountAuditCleared": "审计日志已清除",
+  "accountAuditDuration": "耗时",
+  "accountAuditEmptyBody": "每次 AI 工具调用都会记录在这里。启用 AI 访问并连接代理后即可查看活动。",
+  "accountAuditEmptyTitle": "还没有审计记录",
+  "accountAuditError": "错误",
+  "accountAuditFilterByStatus": "按状态筛选",
+  "accountAuditFilterByTool": "按工具筛选",
+  "accountAuditLoadFailed": "加载失败：{error}",
+  "@accountAuditLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountAuditLogTitle": "审计日志",
+  "accountAuditMilliseconds": "{ms} 毫秒",
+  "@accountAuditMilliseconds": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "accountAuditNoParams": "（无参数）",
+  "accountAuditParamsHash": "参数哈希",
+  "accountAuditSession": "会话",
+  "accountAuditStatus": "状态",
+  "accountAuditStatusDenied": "已拒绝",
+  "accountAuditStatusOk": "成功",
+  "accountAuditTimestamp": "时间",
+  "accountClear": "清除",
+  "accountDefaultLanding": "默认起始页",
+  "accountDefaultLandingSubtitle": "应用打开时显示的标签页",
+  "accountDiagnosticsExportLogs": "导出日志",
+  "accountDiagnosticsLogsInfo": "日志可能包含文件名和服务器地址，方便您辨认每一行对应的内容。日志绝不包含文件内容、密码或加密密钥。您可以查看每一行，并在发送前删除任何内容。",
+  "accountDiagnosticsNoTelemetryBody": "Hoodik 不使用 Sentry、崩溃报告工具或任何第三方分析服务。唯一离开您设备的数据，是加密文件同步所必需的数据。",
+  "accountDiagnosticsNoTracking": "我们不会追踪您设备的任何信息。",
+  "accountDiagnosticsStep1": "完全关闭 Hoodik。",
+  "accountDiagnosticsStep2": "重新打开它。",
+  "accountDiagnosticsStep3": "尝试重现该问题。",
+  "accountDiagnosticsStep4": "回到这里，点击下方的“导出日志”。",
+  "accountDiagnosticsSubtitle": "发送问题报告——无遥测",
+  "accountDiagnosticsTellUsBody": "这意味着出现问题时，除非您告诉我们，否则我们无从得知。以下是最有效的反馈方式：",
+  "accountDiagnosticsTitle": "隐私与诊断",
+  "accountDisable": "停用",
+  "accountEnable": "启用",
+  "accountEnabled": "已启用",
+  "accountEnterPinBody": "输入 PIN 码以启用生物识别解锁。",
+  "accountEnterPinTitle": "输入 PIN 码",
+  "accountIncorrectPin": "PIN 码错误",
+  "accountLegalHeader": "法律信息",
+  "accountLogsClearAll": "全部清除",
+  "accountLogsCopied": "日志已复制到剪贴板",
+  "accountLogsCopyToClipboard": "复制到剪贴板",
+  "accountLogsCurrentSession": "当前会话",
+  "accountLogsEmptyBody": "关闭应用，重新打开，重现问题，然后回到这里再试一次。",
+  "accountLogsEmptyTitle": "没有可查看的日志。",
+  "accountLogsLineCount": "{count, plural, other{{count} 行}}",
+  "@accountLogsLineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountLogsPastDays": "过去 3 天",
+  "accountLogsReviewTitle": "查看日志",
+  "accountLogsSendViaEmail": "通过邮件发送（{email}）",
+  "@accountLogsSendViaEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountLogsShareFailed": "分享失败——请改用“复制到剪贴板”",
+  "accountManageAccounts": "管理账户",
+  "accountManageAccountsSubtitle": "添加或切换账户",
+  "accountMcpActivityHeader": "活动",
+  "accountMcpBearerToken": "Bearer 令牌",
+  "accountMcpBurstCapacity": "突发容量",
+  "accountMcpClearAuditLog": "清除审计日志",
+  "accountMcpClearAuditLogSubtitle": "删除所有已记录的工具调用",
+  "accountMcpConfigCopied": "配置已复制到剪贴板",
+  "accountMcpConfigFootnote": "将此 JSON 复制到 Claude Desktop 或 Claude Code 的 MCP 服务器配置中。",
+  "accountMcpConfigurationHeader": "配置",
+  "accountMcpConnectClientSubtitle": "为 Claude Desktop、Cursor 等提供引导式设置",
+  "accountMcpConnectClientTitle": "连接 AI 客户端",
+  "accountMcpConnectionHeader": "连接",
+  "accountMcpCopyConfig": "复制配置",
+  "accountMcpDisabled": "已停用",
+  "accountMcpEnable": "启用 AI 访问",
+  "accountMcpEnableFootnote": "启用后，Claude Desktop 和 Claude Code 等 AI 代理可以通过本地端点访问您的加密文件。",
+  "accountMcpEndpoint": "端点",
+  "accountMcpLastAgentCall": "最近一次代理调用：{time}",
+  "@accountMcpLastAgentCall": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accountMcpLockedAccessBlocked": "暂停代理",
+  "accountMcpLockedAccessBlockedHint": "PIN 锁定期间暂停所有代理访问",
+  "accountMcpLockedAccessFull": "保持 MCP 解锁",
+  "accountMcpLockedAccessFullHint": "PIN 锁定期间代理仍拥有完整访问权限，包括写入",
+  "accountMcpLockedAccessReadOnly": "只读",
+  "accountMcpLockedAccessReadOnlyHint": "PIN 锁定期间代理可以列出和搜索文件",
+  "accountMcpLockedAccessTitle": "Hoodik 锁定时",
+  "accountMcpLockedFootnote": "应用被 PIN 锁定时，解密文件内容需要您先解锁。只读访问仅暴露服务器本就知道的加密元数据。",
+  "accountMcpLockedFullWarning": "“保持 MCP 解锁”只会锁定应用窗口。您的保险库密钥仍保留在内存中，因此任何持有令牌的代理都可以读取和修改您的文件，直到您退出 Hoodik 或关闭此选项。",
+  "accountMcpNoAgentActivity": "还没有代理活动",
+  "accountMcpNotRunning": "未运行",
+  "accountMcpOffSubtitle": "开启 AI 访问以启动本地 MCP 服务器。",
+  "accountMcpPausedSubtitle": "端口 {port} 已保留 • 重启后恢复",
+  "@accountMcpPausedSubtitle": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMcpPerSecondOption": "每秒 {value} 次",
+  "@accountMcpPerSecondOption": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMcpPort": "端口",
+  "accountMcpPortRange": "端口必须在 1024 到 65535 之间",
+  "accountMcpPortUpdated": "端口已更新为 {port}",
+  "@accountMcpPortUpdated": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMcpQuickActionsHeader": "快捷操作",
+  "accountMcpRateLimitFootnote": "令牌桶会对每个 AI 会话进行限流。突发容量是指在令牌桶按设定速率开始补充之前，允许连续发出的请求数。",
+  "accountMcpRateLimitHeader": "速率限制",
+  "accountMcpRegenerate": "重新生成",
+  "accountMcpRequestsPerSecond": "每秒请求数",
+  "accountMcpRetentionDays": "{count, plural, other{{count} 天}}",
+  "@accountMcpRetentionDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMcpRetentionForever": "永久",
+  "accountMcpRetentionHeader": "审计保留期限",
+  "accountMcpRetentionOneYear": "1 年",
+  "accountMcpRetentionTitle": "记录保留时长",
+  "accountMcpRotateToken": "轮换 Bearer 令牌",
+  "accountMcpRotateTokenSubtitle": "使所有已配置的 AI 客户端失效",
+  "accountMcpRunningOnPort": "正在端口 {port} 上运行",
+  "@accountMcpRunningOnPort": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMcpSecurityHeader": "安全",
+  "accountMcpServerHeader": "MCP 服务器",
+  "accountMcpStarting": "正在启动……",
+  "accountMcpStatusOff": "关闭",
+  "accountMcpStatusPaused": "已暂停",
+  "accountMcpStatusRunning": "运行中",
+  "accountMcpStopServer": "停止服务器",
+  "accountMcpStopServerSubtitle": "关闭本地 MCP 端口",
+  "accountMcpTokenCopied": "令牌已复制到剪贴板",
+  "accountMcpTokenRegenerated": "令牌已重新生成",
+  "accountMcpToolsNoParams": "无参数",
+  "accountMcpToolsRawSchema": "原始 schema",
+  "accountMcpToolsRequired": "必填",
+  "accountMcpToolsSubtitle": "已连接的代理可以调用的工具",
+  "accountMcpToolsTitle": "代理工具",
+  "accountMcpUnavailable": "MCP 服务器不可用。请在 macOS 上登录后继续。",
+  "accountMcpViewAuditLog": "查看审计日志",
+  "accountMcpViewAuditLogSubtitle": "查看每一次 AI 工具调用",
+  "accountMcpWizardMacosOnly": "连接向导仅在 Hoodik 的 macOS 版本中可用。",
+  "accountNotConfigured": "未配置",
+  "accountNotSignedIn": "未登录",
+  "accountOfflineCacheStats": "{count, plural, other{{count} 个文件}} · {size}",
+  "@accountOfflineCacheStats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOfflineCacheTitle": "离线缓存",
+  "accountOfflineCacheOfLimit": "已用 {used}，上限 {limit}",
+  "@accountOfflineCacheOfLimit": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "accountOfflineCacheUnlimited": "{used} · 无限制",
+  "@accountOfflineCacheUnlimited": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCacheLimitTitle": "缓存上限",
+  "accountCacheLimit2Gb": "2 GB",
+  "accountCacheLimit8Gb": "8 GB",
+  "accountCacheLimit32Gb": "32 GB",
+  "accountCacheLimitUnlimited": "无限制",
+  "accountOfflineClearBody": "这会从此设备上删除所有文件的离线副本。服务器上的文件不受影响。",
+  "accountOfflineClearTitle": "清除离线缓存",
+  "accountOfflineCleared": "离线缓存已清除",
+  "accountOfflineNoFiles": "没有缓存的文件",
+  "accountOpenSourceLicenses": "开源许可证",
+  "accountPasscodeLock": "密码锁",
+  "accountPinLabel": "PIN 码",
+  "accountPrivacyPolicy": "隐私政策",
+  "accountRecoveryHide": "隐藏",
+  "accountRecoveryKeyBody": "如果您忘记密码，可以用这组凭据找回账户。请将它保存在安全且私密的地方——任何拿到它的人都能以您的身份登录。使用时，请在登录界面选择“使用密钥登录”。",
+  "accountRecoveryKeyCopied": "恢复密钥已复制",
+  "accountRecoveryKeyLocked": "您的密钥当前未解锁。请使用密码登录以导出恢复密钥。",
+  "accountRecoveryKeySubtitle": "备份您的登录密钥",
+  "accountRecoveryKeyTitle": "恢复密钥",
+  "accountRecoveryReveal": "显示",
+  "accountRemovePasscodeBody": "这会移除 PIN 锁屏。下次您需要使用密码登录。",
+  "accountRemovePasscodeTitle": "移除密码",
+  "accountSetUp": "设置",
+  "accountSetUpPinFirst": "请先设置 PIN 码",
+  "accountSettingsHeader": "设置",
+  "accountSharingDisabledMsg": "您将不再收到共享邮件。",
+  "accountSharingEmailToggle": "有文件与我共享时给我发邮件",
+  "accountSharingEmailsOff": "共享邮件通知已关闭。",
+  "accountSharingEmailsOn": "共享邮件通知已开启。",
+  "accountSharingEnabledMsg": "当有人与您共享文件时，您会收到邮件通知。",
+  "accountSharingHeader": "共享",
+  "accountSharingUpdateFailed": "无法更新共享通知。",
+  "accountSignOut": "退出登录",
+  "accountSignOutConfirm": "确定要退出登录吗？",
+  "accountStorageQuota": "配额：{size}",
+  "@accountStorageQuota": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "accountStorageTitle": "存储",
+  "accountStorageUnlimited": "无限制",
+  "accountStorageUsed": "已使用 {used}",
+  "@accountStorageUsed": {
+    "placeholders": {
+      "used": {}
+    }
+  },
+  "accountStorageUsedOfTotal": "已使用 {used}，共 {total}",
+  "@accountStorageUsedOfTotal": {
+    "placeholders": {
+      "used": {},
+      "total": {}
+    }
+  },
+  "accountTermsOfService": "服务条款",
+  "accountTitle": "账户",
+  "accountWizardCallingInitialize": "正在调用 initialize……",
+  "accountWizardCapabilitiesList": "功能：{list}",
+  "@accountWizardCapabilitiesList": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWizardCapabilitiesNone": "功能：未声明任何功能",
+  "accountWizardConnected": "已连接",
+  "accountWizardConnectionFailed": "连接失败。请检查服务器和令牌。",
+  "accountWizardCopyToClipboard": "复制到剪贴板",
+  "accountWizardCopyToken": "复制令牌",
+  "accountWizardEnableHint": "启用后才会绑定本地端口。",
+  "accountWizardFailed": "失败",
+  "accountWizardFinish": "完成",
+  "accountWizardHideToken": "隐藏令牌",
+  "accountWizardNext": "下一步",
+  "accountWizardNoToken": "（无令牌）",
+  "accountWizardOpenFolder": "打开配置文件夹",
+  "accountWizardProtocol": "协议 {version}",
+  "@accountWizardProtocol": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWizardReadyBody": "点击“运行测试”，对本地服务器调用 initialize。",
+  "accountWizardReadyTitle": "准备测试",
+  "accountWizardRegenerateConfirmBody": "这会使现有的代理会话失效。您需要将新令牌粘贴到所有已配置的 AI 客户端中。",
+  "accountWizardRegenerateConfirmTitle": "重新生成 Bearer 令牌？",
+  "accountWizardRunTest": "运行测试",
+  "accountWizardServerName": "服务器 {name}",
+  "@accountWizardServerName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWizardShowToken": "显示令牌",
+  "accountWizardStep1Subtitle": "本地 MCP 服务器必须先运行，我们才能将凭据交给您的 AI 客户端。",
+  "accountWizardStep1Title": "第 1 步，共 4 步：启动 MCP 服务器",
+  "accountWizardStep2Subtitle": "您的 AI 客户端使用此令牌验证每一次 MCP 调用。请像对待密码一样保管它。",
+  "accountWizardStep2Title": "第 2 步，共 4 步：查看 Bearer 令牌",
+  "accountWizardStep3Title": "第 3 步，共 4 步：复制到您的 AI 客户端",
+  "accountWizardStep4Subtitle": "我们将通过本地 MCP 套接字调用 initialize，并向您展示 AI 客户端将看到的具体内容。",
+  "accountWizardStep4Title": "第 4 步，共 4 步：验证握手",
+  "accountWizardTesting": "正在测试",
+  "accountWizardTryAgain": "重试",
+  "adminActionFailed": "失败：{error}",
+  "@adminActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminActionsHeader": "操作",
+  "adminAdminRole": "管理员角色",
+  "adminAllowRegistration": "允许注册",
+  "adminAllowRegistrationSubtitle": "允许新用户无需邀请即可注册",
+  "adminBadgeAdmin": "管理员",
+  "adminCopied": "已复制",
+  "adminDefaultQuotaGbLabel": "默认配额（GB）",
+  "adminDefaultQuotaHeader": "默认配额",
+  "adminDeleteUser": "删除用户",
+  "adminDeleteUserBody": "永久删除 {email} 及其所有文件？此操作无法撤销。",
+  "@adminDeleteUserBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDeleteUserSubtitle": "永久删除用户及其所有数据",
+  "adminDisable": "停用",
+  "adminDisableTfa": "停用双重验证",
+  "adminDisableTfaBody": "这会移除 {email} 的双重验证。对方需要自行重新启用。",
+  "@adminDisableTfaBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDisableTfaTitle": "停用双重验证",
+  "adminDisabled": "已停用",
+  "adminEditRoleQuotaTooltip": "编辑角色和配额",
+  "adminEditUserTitle": "编辑用户",
+  "adminEmailHeader": "邮件",
+  "adminEmailLabel": "电子邮箱",
+  "adminEmailTestFailed": "邮件测试失败：{error}",
+  "@adminEmailTestFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminEmailVerifiedLabel": "邮箱已验证",
+  "adminEnabled": "已启用",
+  "adminEnforceEmailVerification": "强制验证电子邮箱",
+  "adminEnforceEmailVerificationSubtitle": "要求用户验证邮箱后才能登录",
+  "adminExpire": "设为过期",
+  "adminExpireInvitationBody": "使 {email} 的邀请过期？对方将无法再用它注册。",
+  "@adminExpireInvitationBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "adminExpireInvitationTitle": "使邀请过期",
+  "adminFileCount": "{count, plural, other{{count} 个文件}}",
+  "@adminFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminInvitationCount": "{count, plural, other{{count} 个邀请}}",
+  "@adminInvitationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminInvitationSent": "邀请已发送至 {email}",
+  "@adminInvitationSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "adminInvite": "邀请",
+  "adminKillAll": "全部终止",
+  "adminKillAllSessions": "终止所有会话",
+  "adminKillAllSessionsBody": "这会让 {email} 在所有设备上退出登录。",
+  "@adminKillAllSessionsBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLastActive": "活跃于 {time}",
+  "@adminLastActive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoActiveSessions": "没有活跃会话",
+  "adminNoFiles": "没有文件",
+  "adminNoFilesSubtitle": "此用户尚未上传任何文件",
+  "adminNoInvitations": "还没有邀请",
+  "adminNoUsersFound": "未找到用户",
+  "adminNotVerified": "未验证",
+  "adminPaginationRange": "第 {start}–{end} 条，共 {total} 条",
+  "@adminPaginationRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPanelTitle": "管理面板",
+  "adminQuotaDefaultHint": "留空则使用默认值",
+  "adminQuotaGbLabel": "配额（GB）",
+  "adminQuotaLabel": "配额",
+  "adminQuotaUnlimitedHint": "留空则不限制",
+  "adminRegisteredLabel": "注册时间",
+  "adminRegistrationHeader": "用户注册",
+  "adminRoleAdmin": "管理员",
+  "adminRoleLabel": "角色",
+  "adminRoleUser": "用户",
+  "adminSaveSettings": "保存设置",
+  "adminSearchUsersHint": "搜索用户……",
+  "adminSendInvitationTitle": "发送邀请",
+  "adminSendTest": "发送测试",
+  "adminSessionsHeader": "会话（{count}）",
+  "@adminSessionsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSettingsLoadFailed": "无法加载设置",
+  "adminSettingsSaved": "设置已保存",
+  "adminSharingHeader": "共享",
+  "adminSharingSubtitle": "关闭后，“共享”操作会在所有地方消失，共享接口也会停止响应。已有的共享会保留。",
+  "adminSharingToggle": "账户间共享",
+  "adminStatusExpired": "已过期",
+  "adminStatusPending": "待接受",
+  "adminStatusRedeemed": "已使用",
+  "adminStorageHeader": "存储（{size} · {count, plural, other{{count} 个文件}}）",
+  "@adminStorageHeader": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminTabInvitations": "邀请",
+  "adminTabSettings": "设置",
+  "adminTabUsers": "用户",
+  "adminTestEmailSubtitle": "发送测试邮件以验证 SMTP",
+  "adminTestEmailTitle": "测试邮件配置",
+  "adminTotalSize": "总大小",
+  "adminTwoFactorLabel": "双重验证",
+  "adminUnlimited": "无限制",
+  "adminUserDeleted": "用户已删除",
+  "adminUserInfoHeader": "用户信息",
+  "adminUserUpdated": "用户已更新",
+  "authAddAnotherAccount": "添加其他账户",
+  "authAddNewServer": "添加新服务器",
+  "authAddServer": "添加服务器",
+  "authBiometricFailed": "生物识别失败",
+  "authBiometricFailedUsePin": "生物识别失败——请使用 PIN 码",
+  "authBiometricLockedOut": "尝试次数过多——请 30 秒后重试，或使用 PIN 码",
+  "authBiometricNotConfigured": "此版本未配置生物识别——请使用 PIN 码",
+  "authBiometricNotEnrolled": "此设备未录入生物识别信息——请使用 PIN 码",
+  "authBiometricPermanentlyLockedOut": "生物识别已锁定——请先解锁设备，然后重试",
+  "authBiometricPinNotFound": "找不到生物识别 PIN 码",
+  "authCheckEmailBody": "您的账户已创建。请验证电子邮箱，然后登录以解锁加密。",
+  "authCheckEmailTitle": "请查收邮件",
+  "authConfirmPasswordLabel": "确认密码",
+  "authConfirmPinLabel": "确认 PIN 码",
+  "authConnectToServer": "连接到服务器",
+  "authConnectionFailed": "连接失败：{error}",
+  "@authConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authCreateAccount": "创建账户",
+  "authCreateAnAccount": "创建账户",
+  "authCreatePasscode": "创建密码",
+  "authDeleteServerConfirm": "移除“{name}”及其所有账户？",
+  "@authDeleteServerConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authDeleteServerTitle": "删除服务器",
+  "authEmailLabel": "电子邮箱",
+  "authEmailPasswordRequired": "请填写电子邮箱和密码",
+  "authEnterPasscode": "输入密码",
+  "authEnterPinPrompt": "请输入您的 PIN 码",
+  "authEnterTfaCode": "请输入您的双重验证码",
+  "authExistingAccounts": "已有账户",
+  "authForget": "忘记",
+  "authForgetAccountConfirm": "这会从此设备上移除账户“{email}”。该账户的所有离线文件都将被删除。之后您可以重新登录。",
+  "@authForgetAccountConfirm": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authForgetAccountTitle": "忘记账户",
+  "authForgetThisAccount": "忘记此账户",
+  "authGetMyRecoveryKey": "获取我的恢复密钥",
+  "authInvalidCredentials": "电子邮箱或密码错误",
+  "authInvalidTfaCode": "双重验证码无效",
+  "authKeyLoginIntro": "粘贴您在设置账户时保存的恢复密钥。它不会离开此设备——仅用于签署登录挑战。",
+  "authKeyLoginInvalidKey": "这不是有效的私钥",
+  "authKeyLoginNoAccount": "服务器接受了该密钥，但没有返回账户",
+  "authKeyLoginNoIdentityKey": "此恢复密钥不包含可用的身份密钥",
+  "authKeyLoginSelfCheckFailed": "此恢复密钥未通过自检",
+  "authKeyLoginSessionFailed": "已登录，但无法建立会话",
+  "authKeyLoginTitle": "使用密钥登录",
+  "authKeyLoginUnrecognizedKey": "服务器无法识别此密钥",
+  "authLastUsed": "上次使用于 {time}",
+  "@authLastUsed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "authLater": "稍后",
+  "authLearnMore": "了解更多",
+  "authLegacyPasswordBody": "此服务器要求使用旧的登录方式，该方式会将您的密码发送到服务器。仅当此账户是在 Hoodik 2.0 之前创建时才继续。",
+  "authLegacyPasswordContinue": "继续",
+  "authLegacyPasswordTitle": "旧版登录方式",
+  "authLogIn": "登录",
+  "authLogInWithKey": "使用密钥登录",
+  "authLogInWithPassword": "使用电子邮箱和密码登录",
+  "authManageAccounts": "管理账户",
+  "authMigrationNoticeBody": "您的文件现在受到升级后的加密保护，登录时密码不会离开此设备。\n\n由于此次升级为您的账户创建了新密钥，请重新保存一份恢复密钥——如果忘记密码，它是找回账户的唯一途径。您随时可以在“账户 → 恢复密钥”中找到它。",
+  "authMigrationNoticeTitle": "您的账户安全性已升级",
+  "authNeedServerBody": "免费自行部署，或获取托管实例。",
+  "authNeedServerTitle": "需要服务器？",
+  "authNeverUsed": "从未使用",
+  "authNoAccountFound": "未找到账户",
+  "authNoActiveAccountOrKey": "没有可用的活动账户或私钥",
+  "authNoServerSelected": "未选择服务器",
+  "authOpaqueLoginRefused": "此账户使用安全登录，但服务器要求发送您的密码。登录已中止。",
+  "authPasswordLabel": "密码",
+  "authPasswordsDoNotMatch": "两次输入的密码不一致",
+  "authPasteRecoveryKeyFirst": "请先粘贴您的恢复密钥",
+  "authPinLabel": "PIN 码",
+  "authPinPlaceholder": "至少 4 个字符",
+  "authPinSetupFailed": "设置 PIN 码失败：{error}",
+  "@authPinSetupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authPinTooShort": "PIN 码至少需要 4 个字符",
+  "authPinsDoNotMatch": "两次输入的 PIN 码不一致",
+  "authRecoveryKeyEmpty": "恢复密钥为空",
+  "authRecoveryKeyLabel": "恢复密钥",
+  "authRecoveryKeyMissingKeys": "恢复密钥缺少身份密钥或包装密钥",
+  "authRecoveryKeyUnrecognized": "这看起来不是 Hoodik 恢复密钥",
+  "authRegistrationFailed": "注册失败：{error}",
+  "@authRegistrationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authRegistrationNotAllowed": "此电子邮箱不允许注册",
+  "authSavedServers": "已保存的服务器",
+  "authSecureSignInUnsupported": "此服务器不支持安全登录。请更新服务器后重试。",
+  "authServerTooOldForRegister": "此服务器版本过旧，无法从此应用创建账户。请更新服务器，或登录已有账户。",
+  "authServerUrlLabel": "服务器地址",
+  "authServerUrlRequired": "请输入服务器地址",
+  "authSetPin": "设置 PIN 码",
+  "authSetupPinIntro": "设置 PIN 码，下次无需输入密码即可快速解锁账户。",
+  "authSignIn": "登录",
+  "authSignInDifferentAccount": "使用其他账户登录",
+  "authSignInToContinue": "请登录后继续。",
+  "authSignInToUnlockEncryption": "请使用密码登录以解锁加密。",
+  "authSkip": "跳过",
+  "authSwitchAccount": "切换账户",
+  "authTagline": "端到端加密云存储",
+  "authTfaCodeLabel": "双重验证码",
+  "authTfaRequired": "需要双重验证码",
+  "authUnknownServer": "未知服务器",
+  "authUnlock": "解锁",
+  "authUnlockHoodik": "解锁 Hoodik",
+  "authValidationError": "验证错误——请检查您的输入",
+  "authWrongPin": "PIN 码错误",
+  "authWrongPinOrAuthFailed": "PIN 码错误或身份验证失败",
+  "authWrongPinOrVerifyFailed": "PIN 码错误或验证失败",
+  "commonAdd": "添加",
+  "commonCancel": "取消",
+  "commonClose": "关闭",
+  "commonConfirm": "确认",
+  "commonCopy": "复制",
+  "commonCreate": "创建",
+  "commonDelete": "删除",
+  "commonDone": "完成",
+  "commonDownload": "下载",
+  "commonEdit": "编辑",
+  "commonLoading": "正在加载……",
+  "commonMove": "移动",
+  "commonNever": "从不",
+  "commonNo": "否",
+  "commonOk": "确定",
+  "commonOpen": "打开",
+  "commonRemove": "移除",
+  "commonRename": "重命名",
+  "commonRetry": "重试",
+  "commonSave": "保存",
+  "commonSend": "发送",
+  "commonShare": "共享",
+  "commonUnknown": "未知",
+  "commonUpload": "上传",
+  "commonYes": "是",
+  "errorNoConnection": "无网络连接。请检查网络后重试。",
+  "errorNotAuthorized": "您无权执行此操作。请尝试重新登录。",
+  "errorRequestFailed": "请求失败（{status}）。",
+  "@errorRequestFailed": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "errorServerUnavailable": "服务器出现问题。请稍后重试。",
+  "filesAccountNotInitialized": "账户尚未完全初始化",
+  "filesAvailableOffline": "{name} 已可离线使用",
+  "@filesAvailableOffline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesAvailableOfflineCount": "{count, plural, other{{count} 个文件可离线使用}}",
+  "@filesAvailableOfflineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesAvailableOfflinePartial": "{total} 个文件中有 {ok} 个可离线使用",
+  "@filesAvailableOfflinePartial": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesCacheFailed": "缓存失败：{error}",
+  "@filesCacheFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesCancelled": "已取消",
+  "filesCannotBeUndone": "此操作无法撤销。",
+  "filesCannotDecryptKey": "无法解密文件密钥",
+  "filesCannotDecryptSharedKey": "无法解密共享文件密钥",
+  "filesCannotReadPath": "无法读取文件路径",
+  "filesChooseFolder": "选择文件夹",
+  "filesChunksLabel": "分块",
+  "filesCipherLabel": "加密算法",
+  "filesClear": "清除",
+  "filesConvertFailed": "转换失败：{error}",
+  "@filesConvertFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesConvertToNote": "转换为笔记",
+  "filesConvertedToNote": "已转换为笔记",
+  "filesCopiedToClipboard": "{label}已复制到剪贴板",
+  "@filesCopiedToClipboard": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "filesCopyLink": "复制链接",
+  "filesCreateFolder": "新建文件夹",
+  "filesCreateFolderFailed": "创建文件夹失败：{error}",
+  "@filesCreateFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesCreateLink": "创建链接",
+  "filesCreateLinkFailed": "创建链接失败：{error}",
+  "@filesCreateLinkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesCreatedLabel": "创建时间",
+  "filesDateLabel": "日期",
+  "filesDeleteConfirmMessage": "删除“{name}”？此操作无法撤销。",
+  "@filesDeleteConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesDeleteCountTitle": "{count, plural, other{删除 {count} 个项目？}}",
+  "@filesDeleteCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesDeleteFailed": "删除失败：{error}",
+  "@filesDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesDeleteFileTitle": "删除文件？",
+  "filesDeleteFolderTitle": "删除文件夹？",
+  "filesDeleted": "已删除",
+  "filesDeletedCount": "{count, plural, other{已删除 {count} 个项目}}",
+  "@filesDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesDetails": "详情",
+  "filesDiscard": "放弃",
+  "filesDownloadingForOffline": "正在下载以供离线使用……",
+  "filesDropToUpload": "拖放文件以上传",
+  "filesEmptyFolder": "空文件夹",
+  "filesEmptyAction": "添加您的第一个文件",
+  "filesEmptyTitle": "还没有文件",
+  "filesEncryptedFallback": "（已加密）",
+  "filesEncryptedPlaceholder": "[已加密] {id}...",
+  "@filesEncryptedPlaceholder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "filesExport": "导出",
+  "filesExportBulkBody": "每个文件都会先下载并解密。这可能需要一些时间，所有文件准备好后，您可以选择发送到哪里。",
+  "filesExportBulkTitle": "导出 {count} 个文件？",
+  "@filesExportBulkTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesExportedNone": "无法导出任何文件",
+  "filesExportedPartial": "已导出 {total} 个文件中的 {success} 个",
+  "@filesExportedPartial": {
+    "placeholders": {
+      "success": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesBulkFoldersSkipped": "{count, plural, other{将跳过 {count} 个文件夹。}}",
+  "@filesBulkFoldersSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesBulkLargeExport": "此次导出内容较多，可能需要几分钟。",
+  "filesBulkLargeDownload": "此次下载内容较多，可能需要几分钟。",
+  "filesExportFailed": "导出失败：{error}",
+  "@filesExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesExportStarted": "导出已开始——完成后会打开分享面板",
+  "filesExportingTo": "正在导出到 {path}",
+  "@filesExportingTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "filesFailedUploadsHeader": "上传失败（{count}）",
+  "@filesFailedUploadsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFailedUploadsTooltip": "{count, plural, other{{count} 个上传失败}}",
+  "@filesFailedUploadsTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesFolderCreated": "文件夹已创建",
+  "filesFolderLabel": "文件夹",
+  "filesFolderNameHint": "文件夹名称",
+  "filesForkFailed": "保存到您的网盘失败：{error}",
+  "@filesForkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesForkFolderUnsupported": "文件夹无法保存到您的网盘",
+  "filesForkQuotaExceeded": "空间不足，无法将此文件保存到您的网盘",
+  "filesForkSaved": "已将“{name}”保存到您的网盘",
+  "@filesForkSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesForkSaving": "正在将“{name}”保存到您的网盘……",
+  "@filesForkSaving": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesIdLabel": "ID",
+  "filesLeave": "退出",
+  "filesLeaveShareBody": "您之后将无法再访问“{name}”。您已经下载的内容仍会保留——端到端加密无法收回已在您设备上解密的内容，所有者也无法取消这部分共享。",
+  "@filesLeaveShareBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesLeaveShareTitle": "退出此共享？",
+  "filesLinkCopied": "链接已复制到剪贴板",
+  "filesLinkCreatedTitle": "链接已创建",
+  "filesLoadFailed": "加载文件失败：{error}",
+  "@filesLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesLoadSharedFailed": "加载共享项目失败：{error}",
+  "@filesLoadSharedFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesMakeAvailableOffline": "设为可离线使用",
+  "filesOfflineBulkBody": "加密副本将下载到此设备。这可能需要一些时间。已经离线的文件保持不变。",
+  "filesOfflineBulkTitle": "将 {count} 个文件设为可离线使用？",
+  "@filesOfflineBulkTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesOfflineNone": "没有可设为离线的内容",
+  "filesMembers": "成员",
+  "filesMoreActions": "更多操作",
+  "filesMoveFailed": "移动失败：{error}",
+  "@filesMoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesMoveHere": "移动到这里",
+  "filesMoveItems": "{count, plural, other{移动 {count} 个项目}}",
+  "@filesMoveItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesMoveToTitle": "移动到……",
+  "filesMyFiles": "我的文件",
+  "filesNameInvalid": "名称无效",
+  "filesNameInvalidChars": "名称不能包含 / 或 \\",
+  "filesNameLabel": "名称",
+  "filesNewNameHint": "新名称",
+  "filesNoAccessToLeave": "您没有权限退出",
+  "filesNoSubfolders": "没有子文件夹",
+  "filesNotAuthenticated": "未通过身份验证",
+  "filesOfflineChip": "离线",
+  "filesOfflineCopyRemoved": "离线副本已移除",
+  "filesOpsUnavailable": "文件操作不可用",
+  "filesOpsUnavailableNoKey": "文件操作不可用（没有私钥）",
+  "filesOwnedBy": "所有者：{name}",
+  "@filesOwnedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesPinnedForOffline": "{name} 已固定为可离线使用",
+  "@filesPinnedForOffline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesPreparing": "正在准备……",
+  "filesPreview": "预览",
+  "filesPublicKeyUnavailable": "公钥不可用",
+  "filesQueued": "排队中",
+  "filesRefresh": "刷新",
+  "filesRemoveOfflineCopy": "移除离线副本",
+  "filesRenameFailed": "重命名失败：{error}",
+  "@filesRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesRenamed": "已重命名",
+  "filesRevokeFailed": "撤销失败：{error}",
+  "@filesRevokeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesRootFolder": "根目录",
+  "filesSaveFileDialogTitle": "保存文件",
+  "filesSaveToMyDrive": "保存到我的网盘",
+  "filesSelect": "选择",
+  "filesSelectAll": "全选",
+  "filesSelectFilesTooltip": "选择文件",
+  "filesSelectedCount": "已选择 {count} 项",
+  "@filesSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesShareFailed": "共享失败：{error}",
+  "@filesShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesSharedItemsNeedConnection": "共享项目需要网络连接。",
+  "filesSharedWith": "已与 {count} 人共享",
+  "@filesSharedWith": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSizeLabel": "大小",
+  "filesSortTooltip": "排序",
+  "filesStillUploading": "此文件仍在上传——请稍等片刻。",
+  "filesTakePhoto": "拍照",
+  "filesTheseFolders": "这些文件夹",
+  "filesTitle": "文件",
+  "filesTransferActive": "{verb} {fileName}",
+  "@filesTransferActive": {
+    "placeholders": {
+      "verb": {
+        "type": "String"
+      },
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "filesTransferActiveMore": "{verb} {fileName}（另有 {count} 个）",
+  "@filesTransferActiveMore": {
+    "placeholders": {
+      "verb": {
+        "type": "String"
+      },
+      "fileName": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTransferCancelled": "{fileName} — 已取消",
+  "@filesTransferCancelled": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "filesTransferDone": "{fileName} — 已完成",
+  "@filesTransferDone": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "filesTransferDoneSize": "已完成  {size}",
+  "@filesTransferDoneSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "filesTransferFailed": "{fileName} — 失败",
+  "@filesTransferFailed": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "filesTransferQueued": "{fileName} — 排队中",
+  "@filesTransferQueued": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "filesTransfersCount": "{count, plural, other{{count} 个传输}}",
+  "@filesTransfersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesTransfersDismissTooltip": "关闭——传输会在后台继续",
+  "filesTransfersMinimizeTooltip": "最小化",
+  "filesTransfersTitle": "传输",
+  "filesTypeLabel": "类型",
+  "filesUnknownError": "未知错误",
+  "filesUploadFailed": "上传失败：{error}",
+  "@filesUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesUploadFile": "上传文件",
+  "filesUploadHere": "上传到这里",
+  "filesUploadMedia": "上传媒体",
+  "filesUploadTo": "上传到……",
+  "filesUploadingChunks": "正在上传…… {stored}/{total} 个分块",
+  "@filesUploadingChunks": {
+    "placeholders": {
+      "stored": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filesViewAsTooltip": "查看方式：{mode}",
+  "@filesViewAsTooltip": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "filesViewIcons": "图标",
+  "filesViewList": "列表",
+  "filesViewTree": "树形",
+  "filesYourDrive": "您的网盘",
+  "languageSubtitle": "应用显示语言",
+  "languageSystem": "跟随系统",
+  "languageTitle": "语言",
+  "linksCopiedToClipboard": "链接已复制到剪贴板",
+  "linksCopyTooltip": "复制链接",
+  "linksCouldNotDecrypt": "无法解密链接",
+  "linksDeleteBody": "这会移除“{name}”的共享链接。文件本身不会被删除。",
+  "@linksDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linksDeleteFailed": "删除失败：{error}",
+  "@linksDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "linksDeleteLink": "删除链接",
+  "linksDeleteTitle": "删除链接？",
+  "linksDeleted": "链接已删除",
+  "linksDownloadCount": "{count, plural, other{下载 {count} 次}}",
+  "@linksDownloadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "linksEmptySubtitle": "可从任意文件的上下文菜单中创建链接",
+  "linksEmptyTitle": "没有共享链接",
+  "linksExpired": "已过期",
+  "linksExpiresInDays": "{days} 天后过期",
+  "@linksExpiresInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "linksExpiresInHours": "{hours} 小时后过期",
+  "@linksExpiresInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "linksExpiresSoon": "即将过期",
+  "linksExpiryRemoved": "已移除过期时间——链接永不过期",
+  "linksExpiryUpdated": "过期时间已更新",
+  "linksNotAuthenticated": "未通过身份验证",
+  "linksRemoveExpiry": "移除过期时间",
+  "linksSetExpiry": "设置过期时间",
+  "linksUnknownCipher": "加密链接（请更新应用后查看）",
+  "linksUpdateFailed": "更新失败：{error}",
+  "@linksUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesAuthorAnonymous": "匿名",
+  "notesAuthorYou": "您",
+  "notesBlockquote": "引用",
+  "notesBold": "加粗",
+  "notesBulletList": "无序列表",
+  "notesCannotDecrypt": "无法解密文件",
+  "notesCannotOpenNoKey": "无法打开——解密密钥不可用",
+  "notesChunkCount": "{count, plural, other{{count} 个分块}}",
+  "@notesChunkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesClearHistoryBody": "此笔记的所有历史版本都将被永久删除。当前笔记会保留。",
+  "notesClearHistoryTitle": "清除全部历史？",
+  "notesClearHistoryTooltip": "清除全部历史",
+  "notesCloseEditor": "关闭编辑器",
+  "notesCloseNote": "关闭笔记",
+  "notesCode": "代码块",
+  "notesConflictBody": "服务器上有另一个会话对此笔记尚未完成的保存。覆盖将会丢弃该会话即将提交的内容。",
+  "notesConflictDiscardMine": "放弃我的更改",
+  "notesConflictOverwrite": "丢弃远端版本，保存我的版本",
+  "notesConflictTitle": "另一个保存正在进行",
+  "notesCreateFolderFailed": "创建文件夹失败：{error}",
+  "@notesCreateFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreateFolderIn": "在“{folder}”中新建文件夹",
+  "@notesCreateFolderIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreateFolderInRoot": "在根目录中新建文件夹",
+  "notesCreateHere": "在这里创建",
+  "notesCreateNoteFailed": "创建笔记失败：{error}",
+  "@notesCreateNoteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreateNoteIn": "在“{folder}”中新建笔记",
+  "@notesCreateNoteIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreateNoteInRoot": "在根目录中新建笔记",
+  "notesCreatedNote": "已创建“{name}”",
+  "@notesCreatedNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesCreatedNoteMissingKey": "已创建的笔记缺少加密密钥",
+  "notesDeleteAll": "全部删除",
+  "notesDeleteFolderBody": "“{name}”及其中的所有内容都将被永久删除。",
+  "@notesDeleteFolderBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeleteFolderFailed": "删除文件夹失败：{error}",
+  "@notesDeleteFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeleteFolderTitle": "删除文件夹？",
+  "notesDeleteNoteBody": "“{name}”将被永久删除。",
+  "@notesDeleteNoteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeleteNoteFailed": "删除失败：{error}",
+  "@notesDeleteNoteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeleteNoteTitle": "删除笔记？",
+  "notesDeleteThisVersion": "删除此版本",
+  "notesDeleteVersionFailed": "删除失败：{error}",
+  "@notesDeleteVersionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeleteVersionMsg": "永久删除 {date} 的 v{version}。此操作无法撤销。",
+  "@notesDeleteVersionMsg": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notesDeleteVersionTitle": "删除 v{version}？",
+  "@notesDeleteVersionTitle": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDetails": "详情",
+  "notesDiscard": "放弃",
+  "notesEmptyHint": "点击侧边栏的 + 按钮创建一篇。",
+  "notesEmptyTitle": "还没有笔记",
+  "notesEncryptedFallback": "[已加密] {id}…",
+  "@notesEncryptedFallback": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "notesEncryptedName": "（已加密）",
+  "notesExport": "导出",
+  "notesExportFailed": "导出失败：{error}",
+  "@notesExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesExportStarted": "导出已开始——准备好后会打开分享面板",
+  "notesExportToPdf": "导出为 PDF",
+  "notesExportingTo": "正在导出到 {path}",
+  "@notesExportingTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "notesFileNotFound": "找不到文件",
+  "notesFind": "查找",
+  "notesFindClose": "关闭查找",
+  "notesFindCaseSensitive": "区分大小写",
+  "notesFindMatches": "第 {index} 个，共 {count} 个",
+  "@notesFindMatches": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesFindNext": "下一个匹配项",
+  "notesFindPrev": "上一个匹配项",
+  "notesFolderName": "文件夹",
+  "notesFolderNameHint": "我的文件夹",
+  "notesForkFailed": "保存副本失败：{error}",
+  "@notesForkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesHeading": "标题 {level}",
+  "@notesHeading": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "notesHideSidebar": "隐藏侧边栏",
+  "notesHideKeyboard": "隐藏键盘",
+  "notesHistory": "版本历史",
+  "notesHistoryNamed": "历史 · {name}",
+  "@notesHistoryNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesItalic": "斜体",
+  "notesKeyUnavailable": "无法解密——文件密钥或客户端不可用",
+  "notesLoadFailed": "加载失败",
+  "notesLoadNotesFailed": "加载笔记失败：{error}",
+  "@notesLoadNotesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesMetadataUnavailable": "文件元数据不可用",
+  "notesModified": "修改于 {when}",
+  "@notesModified": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notesMore": "更多",
+  "notesMoreActions": "更多操作",
+  "notesMoveFailed": "移动失败：{error}",
+  "@notesMoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesMoveHere": "移动到这里",
+  "notesMoveToTitle": "移动到",
+  "notesMoved": "已移动",
+  "notesNameRequired": "请填写名称",
+  "notesNewFolder": "新建文件夹",
+  "notesNewIn": "在 {name} 中新建笔记或文件夹",
+  "@notesNewIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesNewNote": "新建笔记",
+  "notesNoHistory": "还没有历史记录。编辑笔记即可开始记录。",
+  "notesNoServerId": "服务器未返回 ID",
+  "notesNotAuthenticated": "未通过身份验证",
+  "notesNotSignedIn": "未登录",
+  "notesNoteNameHint": "我的笔记",
+  "notesNumberedList": "有序列表",
+  "notesPdfExportFailed": "PDF 导出失败：{error}",
+  "@notesPdfExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesPreview": "预览",
+  "notesPreviewFailed": "预览失败：{error}",
+  "@notesPreviewFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesPurgeFailed": "清除失败：{error}",
+  "@notesPurgeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesRecentHeader": "最近的笔记",
+  "notesRedo": "重做",
+  "notesRenameFailed": "重命名失败：{error}",
+  "@notesRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesRenameFolderFailed": "重命名文件夹失败：{error}",
+  "@notesRenameFolderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesRenameNote": "重命名笔记",
+  "notesResetZoom": "重置缩放",
+  "notesRestore": "恢复",
+  "notesRestoreAsNew": "恢复为新笔记",
+  "notesRestoreFailed": "恢复失败：{error}",
+  "@notesRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesRestoreHere": "原地恢复",
+  "notesRestoreThisVersion": "恢复此版本",
+  "notesRestoreVersionMsg": "这会用 {date} 的 v{version} 替换当前内容。您当前的版本会保留在历史记录中，之后可以撤销恢复。",
+  "@notesRestoreVersionMsg": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notesRestoreVersionTitle": "恢复 v{version}？",
+  "@notesRestoreVersionTitle": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "notesRestoredVersion": "已恢复 v{version}",
+  "@notesRestoredVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "notesRootName": "根目录",
+  "notesSaveAndClose": "保存并关闭",
+  "notesSaveFailed": "保存失败：{error}",
+  "@notesSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesSaveNoteDialogTitle": "保存笔记",
+  "notesShowSidebar": "显示侧边栏",
+  "notesSidebarEmpty": "没有笔记或文件夹",
+  "notesSidebarHeader": "笔记",
+  "notesStillUploading": "此笔记仍在上传。如果一直卡住，请在“文件”标签页中删除它并重新创建。",
+  "notesStrikethrough": "删除线",
+  "notesTable": "表格",
+  "notesTaskList": "清单",
+  "notesThisFolder": "此文件夹",
+  "notesThisNote": "此笔记",
+  "notesTitle": "笔记",
+  "notesUndo": "撤销",
+  "notesUnsavedChangesBody": "您有未保存的更改。您想怎么处理？",
+  "notesUnsavedChangesTitle": "未保存的更改 — {name}",
+  "@notesUnsavedChangesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notesUntitled": "无标题",
+  "notesZoomIn": "放大",
+  "notesZoomOut": "缩小",
+  "previewCannotDecrypt": "无法解密文件",
+  "previewDecryptAfterDownloadFailed": "下载后解密失败",
+  "previewDeleteFailed": "删除失败：{error}",
+  "@previewDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewDeleteFileBody": "删除“{name}”？此操作无法撤销。",
+  "@previewDeleteFileBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "previewDeleteFileTitle": "删除文件？",
+  "previewDownloadFailed": "下载失败",
+  "previewExport": "导出",
+  "previewFailedToLoadImage": "加载图片失败",
+  "previewFailedToRenderPage": "渲染页面失败：{error}",
+  "@previewFailedToRenderPage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "previewNoPreviewAvailable": "无法预览",
+  "previewNoPreviewableFiles": "没有可预览的文件",
+  "previewPageCounter": "第 {current} / {total} 页",
+  "@previewPageCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previewSaveFileTitle": "保存文件",
+  "previewShowingFirstMb": "正在显示 {size} 中的前 1 MB",
+  "@previewShowingFirstMb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "relativeDaysAgo": "{days} 天前",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeHoursAgo": "{hours} 小时前",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeJustNow": "刚刚",
+  "relativeMinutesAgo": "{minutes} 分钟前",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "searchEmptyPrompt": "搜索您的文件",
+  "searchEncryptedFileFallback": "[已加密] {id}...",
+  "@searchEncryptedFileFallback": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFailed": "搜索失败：{error}",
+  "@searchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "搜索文件和笔记……",
+  "searchNoResults": "未找到结果",
+  "serviceBugReportShareText": "请描述问题发生时您正在进行的操作，包括重现步骤。\n\n发送至：{email}",
+  "@serviceBugReportShareText": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceBugReportSubject": "Hoodik 问题报告",
+  "serviceDownloadCancelled": "下载已取消",
+  "serviceDownloadFailed": "下载失败",
+  "serviceFileAlreadyExists": "文件已存在",
+  "serviceTransferSelectionName": "所选项目",
+  "serviceUploadPartialConflict": "一个同名的中断上传包含不同的内容。请删除它后再上传此文件。",
+  "serviceFileNoEncryptionKey": "文件没有加密密钥",
+  "serviceLandingBranchFiles": "文件",
+  "serviceLandingBranchNotes": "笔记",
+  "serviceNotificationDownloadComplete": "下载完成",
+  "serviceNotificationReady": "就绪",
+  "serviceNotificationUploadComplete": "上传完成",
+  "serviceOfflineManagerUnavailable": "离线管理器不可用",
+  "serviceThemeModeDark": "深色",
+  "serviceThemeModeLight": "浅色",
+  "serviceThemeModeSystem": "跟随系统",
+  "serviceTransferCancelled": "已取消",
+  "serviceTransferDecrypting": "正在解密",
+  "serviceTransferDownloading": "正在下载",
+  "serviceTransferEncrypting": "正在加密",
+  "serviceTransferUploading": "正在上传",
+  "serviceUploadCancelled": "上传已取消",
+  "serviceUploadFailed": "上传失败",
+  "serviceUploadWorkerUnavailable": "上传需要处于活动状态的加密工作进程和 tar 传输。请重启应用后重试。",
+  "sharesAccessRevoked": "访问权限已撤销",
+  "sharesAccessRevokedFor": "已撤销 {email} 的访问权限",
+  "@sharesAccessRevokedFor": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAddFiles": "添加文件",
+  "sharesAddMember": "添加成员",
+  "sharesAddMemberFailed": "添加成员失败：{error}",
+  "@sharesAddMemberFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAddMemberToGroup": "向 {group} 添加成员",
+  "@sharesAddMemberToGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAddedByCoOwner": "由共同所有者添加",
+  "sharesAddedByOwner": "由所有者添加",
+  "sharesAddedByUnknown": "添加者未知",
+  "sharesAllowAddFiles": "允许对方添加新文件",
+  "sharesAuditARecipient": "一位接收者",
+  "sharesAuditARecipientCapital": "一位接收者",
+  "sharesAuditAccessFallback": "访问权限",
+  "sharesAuditBadgeMismatch": "不匹配",
+  "sharesAuditBadgeSystem": "系统",
+  "sharesAuditBadgeVerified": "已验证",
+  "sharesAuditCoOwnerRevoked": "{recipient} 通过共同所有者获得的对 {file} 的访问权限已被撤销",
+  "@sharesAuditCoOwnerRevoked": {
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditEdited": "{sender} 编辑了共享文件 {file}",
+  "@sharesAuditEdited": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditEmpty": "还没有共享活动。当您共享文件、更改角色或撤销访问权限时，事件会显示在这里。",
+  "sharesAuditEvicted": "{recipient} 失去了对 {file} 的访问权限（级联）",
+  "@sharesAuditEvicted": {
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditFileIdLabel": "文件 {head}…",
+  "@sharesAuditFileIdLabel": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditForked": "{sender} 将 {file} 的副本保存到了自己的网盘",
+  "@sharesAuditForked": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditGrant": "{sender} 将 {file} 共享给了 {recipient}",
+  "@sharesAuditGrant": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditGrantAsRole": "{sender} 将 {file} 以{role}身份共享给了 {recipient}",
+  "@sharesAuditGrantAsRole": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditKeyRotation": "{sender} 轮换了其账户加密密钥",
+  "@sharesAuditKeyRotation": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditLegendMismatch": "验证失败——请勿信任此行",
+  "sharesAuditLegendSystem": "由服务器记录的级联事件，无签名",
+  "sharesAuditLegendVerified": "签名和链校验均通过",
+  "sharesAuditLinkBroken": "与上一条可见事件的链连接已断开。",
+  "sharesAuditLoadFailed": "无法加载您的共享活动。",
+  "sharesAuditLoadFailedOffline": "无法加载您的共享活动。查看活动需要连接服务器——请在恢复网络后重试。",
+  "sharesAuditMovedOut": "{sender} 将 {file} 移出了共享文件夹",
+  "@sharesAuditMovedOut": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditPageBoundaryNote": "此链中更早的事件位于另一页",
+  "sharesAuditRecipientFallback": "接收者",
+  "sharesAuditReshared": "{sender} 将 {file} 再次共享给了 {recipient}",
+  "@sharesAuditReshared": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditResharedAsRole": "{sender} 将 {file} 以{role}身份再次共享给了 {recipient}",
+  "@sharesAuditResharedAsRole": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditRestored": "{sender} 恢复了共享文件 {file} 的先前版本",
+  "@sharesAuditRestored": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditRevoked": "{sender} 撤销了 {recipient} 对 {file} 的访问权限",
+  "@sharesAuditRevoked": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditRoleChanged": "{sender} 更改了 {recipient} 在 {file} 上的角色",
+  "@sharesAuditRoleChanged": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditRoleChangedFromTo": "{sender} 将 {recipient} 在 {file} 上的角色从{before}改为{after}",
+  "@sharesAuditRoleChangedFromTo": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "recipient": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesAuditSelfHashMismatch": "行内容与其存储的哈希不匹配。",
+  "sharesAuditShowingRecent": "正在显示 {total} 条事件中最近的 {shown} 条。",
+  "@sharesAuditShowingRecent": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesAuditSignatureFailed": "此事件的签名验证失败。",
+  "sharesAuditSystemSender": "系统",
+  "sharesAuditTamperedBody": "此事件未通过验证。请对其内容保持怀疑，并向文件所有者报告。",
+  "sharesAuditUploaded": "{sender} 上传了文件到共享文件夹 {file}",
+  "@sharesAuditUploaded": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesCannotAddSelfToGroup": "您不能将自己添加到群组。",
+  "sharesCannotDecryptFileKey": "无法解密文件密钥",
+  "sharesCannotShareWithSelf": "您不能与自己共享。",
+  "sharesChangeRole": "更改角色",
+  "sharesDeleteGroup": "删除群组",
+  "sharesDeleteGroupBody": "删除“{name}”？已经与这些人共享的文件仍保持共享；只是该群组会作为保存的选择被移除。",
+  "@sharesDeleteGroupBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesDeleteGroupTitle": "删除群组？",
+  "sharesDestinationIsShared": "目标位置本身是一个共享文件夹。请选择私人文件夹或您的网盘根目录。",
+  "sharesEmailPlaceholder": "someone@example.com",
+  "sharesEmailUnknownCannotChangeRole": "电子邮箱未知——无法更改角色",
+  "sharesEnterMemberEmailFirst": "请先输入成员的电子邮箱。",
+  "sharesEnterRecipientEmailFirst": "请先输入接收者的电子邮箱。",
+  "sharesEveryoneCanRead": "列出的所有人都能读取此文件夹中的每个文件。",
+  "sharesEvictFailed": "移除失败：{error}",
+  "@sharesEvictFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesFindUser": "查找用户",
+  "sharesGiveGroupName": "请为群组命名。",
+  "sharesGroupCreateFailed": "无法创建群组：{error}",
+  "@sharesGroupCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesGroupDeleteFailed": "无法删除群组。",
+  "sharesGroupDeleted": "“{name}”已删除。",
+  "@sharesGroupDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesGroupLabel": "群组",
+  "sharesGroupMemberKeyUnverified": "无法验证某位群组成员的密钥——已拒绝共享。（{email}）",
+  "@sharesGroupMemberKeyUnverified": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesGroupNameLabel": "群组名称",
+  "sharesGroupNamePlaceholder": "例如：市场团队",
+  "sharesGroupNameTaken": "已存在同名群组。",
+  "sharesGroupNoOneElse": "此群组还没有其他可共享的成员。",
+  "sharesGroupReady": "“{name}”已准备好添加成员。",
+  "@sharesGroupReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesGroupRenameFailed": "无法重命名群组：{error}",
+  "@sharesGroupRenameFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesGroupRoleCoOwnerDescription": "共同所有者——还可以管理成员和重命名。",
+  "sharesGroupRoleEditorDescription": "编辑者——可以将文件共享到群组。",
+  "sharesGroupRoleLabel": "群组角色",
+  "sharesGroupRoleOwnerDescription": "所有者——完全控制群组。",
+  "sharesGroupRoleReaderDescription": "阅读者——只能查看群组。",
+  "sharesGroupsExplainer": "群组可以让您一次与群组中的所有人共享。",
+  "sharesGroupsLoadFailed": "无法加载您的群组。",
+  "sharesInvalidEmail": "这看起来不是一个电子邮箱地址。",
+  "sharesItemCount": "{count, plural, other{{count} 个项目}}",
+  "@sharesItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesKeyFingerprintMismatch": "此账户的密钥与指纹不匹配。共享已被阻止——请勿继续。",
+  "sharesLookupFailed": "无法查找该用户。",
+  "sharesMemberAddedToGroup": "{email} 已加入“{group}”。",
+  "@sharesMemberAddedToGroup": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesMemberCount": "{count, plural, other{{count} 位成员}}",
+  "@sharesMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesMemberEmailLabel": "成员电子邮箱",
+  "sharesMemberNowRole": "{email} 现在是{role}。",
+  "@sharesMemberNowRole": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesMemberOfHeader": "已加入的群组",
+  "sharesMemberRemoveFailed": "无法移除该成员。",
+  "sharesMemberRemoved": "成员已移除。",
+  "sharesMemberRoleChangeFailed": "无法更改该成员的角色。",
+  "sharesMembersCount": "成员（{count}）",
+  "@sharesMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesMembersLoadFailed": "无法加载成员列表。",
+  "sharesMembersLoadFailedOffline": "无法加载成员列表。查看成员名单需要连接服务器——请在恢复网络后重试。",
+  "sharesMembersTitle": "成员",
+  "sharesMismatchAcknowledge": "我已通过其他渠道与接收者核实了这个新指纹。",
+  "sharesMoveAndShare": "移动并共享",
+  "sharesMoveAndShareTitle": "移动并共享文件夹？",
+  "sharesMoveCheckFailed": "无法确认这些项目所在的位置。请检查网络连接后重试。",
+  "sharesMoveFailed": "移动失败：{error}",
+  "@sharesMoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesMoveWillMove": "将“{folder}”移动到“{destination}”后，它及其{items}都会被移动。",
+  "@sharesMoveWillMove": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesMoveWillShare": "将“{folder}”移动到“{destination}”后，它及其{items}将与{members}共享。",
+  "@sharesMoveWillShare": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesMovedItems": "{count, plural, other{已移动 {count} 个项目}}",
+  "@sharesMovedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesNamesAndOthers": "{first}、{second} 等另外 {count} 人",
+  "@sharesNamesAndOthers": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesNewGroup": "新建群组",
+  "sharesNewShareGroup": "新建共享群组",
+  "sharesNoAccessYet": "还没有人拥有访问权限。",
+  "sharesNoLongerHaveAccess": "您已无法访问此文件夹。",
+  "sharesNoMemberOfGroups": "还没有人把您加入群组。",
+  "sharesNoMembersYet": "还没有成员——添加成员后即可与此群组共享。",
+  "sharesNoOwnedGroups": "您还没有创建任何群组。群组可以让您一次与多人共享。",
+  "sharesNoUserWithEmail": "没有使用该电子邮箱的 Hoodik 用户。",
+  "sharesNotAuthenticated": "未通过身份验证。",
+  "sharesNotGroupEditor": "您还不是任何群组的编辑者。请创建一个群组，或请群组所有者将您设为编辑者。",
+  "sharesOnlyOwnedIntoShared": "您只能将自己拥有的文件移动到共享文件夹中。",
+  "sharesOnlyOwnerCanMoveOut": "只有所有者才能将文件移出共享文件夹。",
+  "sharesOnlyOwnerCanMoveThisOut": "只有所有者才能将此文件移出共享文件夹。",
+  "sharesOwnedBy": "所有者：{email}",
+  "@sharesOwnedBy": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesOwnedGroupsHeader": "我拥有的群组",
+  "sharesOwnerCannotBeRemoved": "不能移除所有者。",
+  "sharesPeopleWithAccess": "有访问权限的人",
+  "sharesPickEditorToEnable": "选择“编辑者”或“共同所有者”后可启用",
+  "sharesPreparingAccess": "正在准备访问权限（{done} / {total}）",
+  "@sharesPreparingAccess": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesPreviouslyTrusted": "之前信任的",
+  "sharesRecipientEmailLabel": "接收者电子邮箱",
+  "sharesRecipientsLoadFailed": "无法加载现有接收者。",
+  "sharesRefresh": "刷新",
+  "sharesRemoveMember": "移除成员",
+  "sharesRemoveMemberBody": "将 {email} 从“{name}”中移除？已经与此人共享的文件仍保持共享；下次您与此群组共享时，将不再包含此人。",
+  "@sharesRemoveMemberBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesRemoveMemberTitle": "移除成员？",
+  "sharesRenameGroup": "重命名群组",
+  "sharesRenamedTo": "已重命名为“{name}”。",
+  "@sharesRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesRevoke": "撤销",
+  "sharesRevokeAccessTitle": "撤销访问权限？",
+  "sharesRevokeCascadeExtra": "这还会移除其在此文件夹下授予的 {count, plural, other{{count} 项共享}}。",
+  "@sharesRevokeCascadeExtra": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesRevokeFailed": "撤销失败：{error}",
+  "@sharesRevokeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesRevokeFileBody": "{email} 将无法再打开此文件。",
+  "@sharesRevokeFileBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesRevokeFolderBody": "{name} 将无法再访问 {folder}。",
+  "@sharesRevokeFolderBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesRoleCoOwner": "共同所有者",
+  "sharesRoleCoOwnerDescription": "共同所有者——可以查看、编辑、再次共享和保存副本。",
+  "sharesRoleEditor": "编辑者",
+  "sharesRoleEditorDescription": "编辑者——可以查看和编辑，不能再次共享。",
+  "sharesRoleLabel": "角色",
+  "sharesRoleOwner": "所有者",
+  "sharesRoleReader": "阅读者",
+  "sharesRoleReaderDescription": "阅读者——只能查看。",
+  "sharesServerReturnedNow": "服务器返回的当前指纹",
+  "sharesSetGroupRole": "设置群组角色",
+  "sharesShareFailed": "共享失败：{error}",
+  "@sharesShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesShareFileTitle": "共享文件",
+  "sharesShareFromShareMenu": "可从文件的共享菜单中将文件共享到此群组。",
+  "sharesShareToGroup": "共享到群组",
+  "sharesShareToGroupFailed": "共享到群组失败：{error}",
+  "@sharesShareToGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesShareWithGroup": "与群组共享",
+  "sharesSharedWith": "已共享给 {email}",
+  "@sharesSharedWith": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sharesSharedWithGroup": "已共享给群组。",
+  "sharesSharedWithMe": "与我共享",
+  "sharesSharingDisabled": "此服务器已禁用共享。",
+  "sharesSubtreeTooLargeMove": "此文件夹包含超过 {cap} 个文件。请改为移动其中的子文件夹。",
+  "@sharesSubtreeTooLargeMove": {
+    "placeholders": {
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesSubtreeTooLargeShare": "此文件夹包含超过 {cap} 个文件。请改为共享其中的子文件夹。",
+  "@sharesSubtreeTooLargeShare": {
+    "placeholders": {
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "sharesTabActivity": "活动",
+  "sharesTabGroups": "群组",
+  "sharesTabPublicLinks": "公开链接",
+  "sharesTooManyLookups": "查找次数过多，请稍后重试。",
+  "sharesTrustFirstSight": "首次与此账户共享。如果想确认无误，请通过其他渠道核对指纹——如果指纹日后发生变化，我们会醒目地提醒您。",
+  "sharesTrustMismatchBody": "自您上次信任以来，此接收者的密钥指纹已更改。这可能是正常的密钥轮换——但也正是密钥替换攻击的表现。服务器无法区分两者；只有您能通过其他渠道核实。",
+  "sharesTrustVerified": "已验证——此指纹与您之前信任的指纹一致。",
+  "sharesTwoNames": "{first} 和 {second}",
+  "@sharesTwoNames": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "tabAccount": "账户",
+  "tabFiles": "文件",
+  "tabNotes": "笔记",
+  "tabSearch": "搜索",
+  "tabShare": "共享",
+  "widgetDismiss": "关闭",
+  "widgetOutdatedServer": "您的 Hoodik 服务器版本为 {version}。请升级到 v{latest}，以获得最新功能和问题修复。",
+  "@widgetOutdatedServer": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetOutdatedServerNoLatest": "您的 Hoodik 服务器版本为 {version}。请升级到最新版本，以获得新功能和问题修复。",
+  "@widgetOutdatedServerNoLatest": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetServerVersionUnknown": "早于 v1.16.0",
+  "widgetUpdate": "更新",
+  "widgetUpdateAvailable": "Hoodik 有新版本（v{version}）可用。",
+  "@widgetUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetUpdateDownloaded": "Hoodik 新版本已下载完成。",
+  "widgetUpdateRestart": "重启",
+  "searchRequiresUpdate": "搜索功能需要更新应用。您的文件是安全的——请更新 Hoodik 以重新搜索它们。",
+  "searchViewFolder": "查看文件夹",
+  "reindexTitle": "搜索索引升级",
+  "reindexExplanation": "我们加强了文件名和笔记用于搜索的哈希方式，使其更难被破解。您的文件需要在此设备上重新建立索引才能使用新格式。笔记会在这里下载并解密，因此可能需要一些时间。尚未处理的文件不会出现在搜索结果中。",
+  "reindexProgress": "已处理 {done} 个，共 {total} 个文件",
+  "@reindexProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reindexFailed": "有 {count} 个文件无法重新建立索引，下次会重试。",
+  "@reindexFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reindexBackground": "在后台继续",
+  "reindexCancel": "取消",
+  "reindexDone": "完成",
+  "serverTooOldForSearch": "此服务器版本过旧，不支持搜索。请联系服务器管理员将 Hoodik 更新到 2.5.0 或更高版本。",
+  "appBelowMinimumVersion": "此服务器需要更新版本的应用。请更新 Hoodik 以继续使用。",
+  "appBelowRecommendedVersion": "此服务器有更新版本的应用可用。",
+  "serverBelowMinimumTitle": "此服务器版本过旧",
+  "serverBelowMinimumBody": "安全使用此应用需要 Hoodik {required} 或更高版本。此服务器报告的版本为 {reported}。请更新服务器后重试。",
+  "serverVersionUnknown": "一个无法确定的过旧版本",
+  "serverBelowRecommendedVersion": "此服务器版本低于此应用所针对的版本。在服务器更新之前，部分功能可能缺失。",
+  "@serverBelowMinimumBody": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      },
+      "reported": {
+        "type": "String"
+      }
+    }
+  },
+  "ownKeyMismatchSignInAgain": "此设备上的密钥与此账户不匹配。请重新登录后继续。"
+}

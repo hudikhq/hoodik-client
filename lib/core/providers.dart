@@ -532,7 +532,7 @@ final appThemeModeProvider = NotifierProvider<AppThemeModeNotifier, ThemeMode>(
 /// Persisted app display language. `null` follows the device locale;
 /// otherwise one of the codes in [AppLocaleNotifier.supported].
 class AppLocaleNotifier extends Notifier<Locale?> {
-  static const supported = ['en', 'fr', 'de', 'hr'];
+  static const supported = ['en', 'fr', 'de', 'hr', 'zh'];
 
   @override
   Locale? build() {

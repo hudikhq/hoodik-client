@@ -18,6 +18,7 @@ class LanguageTile extends ConsumerWidget {
     'fr': 'Français',
     'de': 'Deutsch',
     'hr': 'Hrvatski',
+    'zh': '简体中文',
   };
 
   @override
