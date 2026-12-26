@@ -70,7 +70,7 @@ jobs:
               with:
                   workspaces: rust -> target
 
-            - uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
@@ -186,7 +186,7 @@ jobs:
                   # and cache their own copy of it.
                   key: e2e-transfer
 
-            - uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
@@ -264,7 +264,7 @@ jobs:
                       ../hoodik -> target
                   key: e2e-transfer
 
-            - uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # latest
+            - uses: awalsh128/cache-apt-pkgs-action@e2386ded6683564b40299d8b8e2ecd74275cd899 # latest
               with:
                   packages: clang llvm pkg-config nettle-dev libpq-dev libc6-dev
                   version: 1.0
