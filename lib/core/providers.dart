@@ -288,18 +288,32 @@ final appStoreVersionFetcherProvider = Provider<AppStoreVersionFetcher>((ref) {
   return AppStoreVersionFetcher();
 });
 
-/// Latest Hoodik version published on the App Store, or `null` when Apple's
-/// lookup is unreachable / unparsable. Only queried on iOS and macOS — Android
-/// learns about updates from Play directly via the in-app update flow, so this
-/// stays null there and keeps the update banner Apple-only. Cached for the
-/// session like [latestServerReleaseProvider]; a `null` value means "we don't
-/// know" and never justifies a nudge.
+/// Whether this install can use Google Play's in-app update API. Overridden in
+/// tests to exercise Play vs non-Play Android behavior without platform channels.
+final playInAppUpdatesAllowedProvider = FutureProvider<bool>((ref) async {
+  if (!Platform.isAndroid) return false;
+  return isPlayInAppUpdatesAllowed();
+});
+
+/// Latest published Hoodik client version, or `null` when unreachable /
+/// unparsable. On iOS and macOS this queries Apple's App Store lookup. On
+/// Android, Play-installed builds return `null` (Play drives its own in-app
+/// update flow), while non-Play installs fall back to GitHub Releases for
+/// `hudikhq/hoodik-client`. Cached for the session like
+/// [latestServerReleaseProvider]; a `null` value means "we don't know" and
+/// never justifies a nudge.
 final latestAppStoreVersionProvider = FutureProvider<AppStoreVersion?>((
   ref,
 ) async {
-  if (!Platform.isIOS && !Platform.isMacOS) return null;
-  final fetcher = ref.watch(appStoreVersionFetcherProvider);
-  final version = await fetcher.fetch();
+  final version = await resolveLatestAppVersion(
+    isApple: Platform.isIOS || Platform.isMacOS,
+    isAndroid: Platform.isAndroid,
+    playUpdatesAllowed: () => ref.watch(playInAppUpdatesAllowedProvider.future),
+    fetchAppStore: () => ref.watch(appStoreVersionFetcherProvider).fetch(),
+    fetchGitHubRelease: () => fetchLatestGitHubClientVersion(
+      fetcher: ref.watch(latestReleaseFetcherProvider),
+    ),
+  );
   if (version != null) ref.keepAlive();
   return version;
 });

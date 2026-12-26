@@ -14,16 +14,19 @@ import 'app_icons.dart';
 /// Nudges the user to update the app when a newer build is available in the
 /// store they installed from. Two platform-native paths:
 ///
-///  - **Android** — Google Play's flexible in-app update. Play shows its own
-///    UI and downloads in the background; when it's ready we surface a restart
-///    snackbar. Nothing is rendered inline.
-///  - **iOS / macOS** — Apple has no in-app update API, so we compare the
+///  - **Android (Google Play)** - Google Play's flexible in-app update. Play
+///    shows its own UI and downloads in the background; when it's ready we
+///    surface a restart snackbar. Nothing is rendered inline.
+///  - **Android (non-Play / standalone APK)** - compares the running version
+///    against GitHub Releases for `hudikhq/hoodik-client` and shows a
+///    dismissible banner linking to the GitHub Release.
+///  - **iOS / macOS** - Apple has no in-app update API, so we compare the
 ///    running version against the App Store version (iTunes lookup) and show a
 ///    dismissible banner linking to the store page.
 ///
 /// The render path is driven entirely by [latestAppStoreVersionProvider],
-/// which is `null` off Apple platforms, so the banner is Apple-only without a
-/// host `Platform` check that would be untestable on the Linux CI runner.
+/// which returns `null` on Play-installed Android and desktop platforms other
+/// than macOS, keeping the banner testable on the Linux CI runner.
 class AppUpdateNudge extends ConsumerStatefulWidget {
   const AppUpdateNudge({super.key});
 

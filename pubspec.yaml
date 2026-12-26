@@ -1,7 +1,7 @@
 name: hoodik_app
 description: "Hoodik - End-to-End Encrypted Cloud Storage"
 publish_to: "none"
-version: 2.6.4+74
+version: 2.6.5+75
 
 environment:
     sdk: ^3.11.4
@@ -153,3 +153,4 @@ flutter:
         - assets/editor/
         - assets/icon.png
         - assets/icon_mcp_running.png
+        - google_fonts/

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show DioException;
 import 'package:intl/intl.dart' show Intl;
 
 import '../api/api_client.dart';

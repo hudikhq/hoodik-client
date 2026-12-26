@@ -20,15 +20,17 @@ stores ciphertext.
 
 | Platform | Distribution |
 |----------|--------------|
-| Android | [Google Play](https://play.google.com/store/apps/details?id=com.hudikhq.hoodik) or the Play-signed APK from [GitHub Releases](https://github.com/hudikhq/hoodik-client/releases) |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.hudikhq.hoodik) or the standalone APK from [GitHub Releases](https://github.com/hudikhq/hoodik-client/releases) |
 | iOS | [App Store](https://apps.apple.com/app/hoodik/id6761471179) |
 | macOS | [Mac App Store](https://apps.apple.com/app/hoodik/id6761471179) |
 
 Those listings and the Android APK attached to each
 [GitHub release](https://github.com/hudikhq/hoodik-client/releases) are the
 only places we publish builds; anything downloadable elsewhere was built by
-someone else and may have been modified. The release APK carries the same
-signature as a Play install, so either source can update the other. If you
+someone else and may have been modified. The GitHub release APK is a standalone
+upload-key-signed build (no Google Play dependency or Play wrapper), so its
+signature differs from Google Play installs; users switching from Google Play or
+an older Play-fetched GitHub APK need a one-time uninstall first. If you
 want certainty instead of trust, build from source below.
 
 Windows and Linux are not shipped yet. The Flutter scaffolding for both is in
@@ -156,7 +158,7 @@ See the [Testing Guide](docs/testing.md).
 | Workflow | Trigger | What it does |
 |----------|---------|-------------|
 | [CI](.github/workflows/ci.yml) | Push/PR to `main` | format, analyze, invariants, unit tests, iOS build verify |
-| [Release Android](.github/workflows/release-android.yml) | Tag `v*` | build the App Bundle, upload to Play, attach the Play-signed APK to the release |
+| [Release Android](.github/workflows/release-android.yml) | Tag `v*` | build the App Bundle and standalone APK, upload the bundle to Play, attach the standalone APK to the release |
 | [Release Apple](.github/workflows/release-apple.yml) | Tag `v*` | build and upload iOS and macOS to App Store Connect |
 | [Version verify](.github/workflows/version-verify.yml) | Push/PR | pubspec version and build number must move together |
 

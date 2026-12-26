@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hoodik_app/core/services/app_update.dart';
+import 'package:hoodik_app/core/services/latest_release.dart';
 
 class _ScriptedAdapter implements HttpClientAdapter {
   _ScriptedAdapter(this._reply);
@@ -245,5 +246,138 @@ void main() {
         );
       });
     }
+  });
+
+  group('fetchLatestGitHubClientVersion', () {
+    test(
+      'fetches hudikhq/hoodik-client latest release and strips +build metadata',
+      () async {
+        final adapter = _ScriptedAdapter(
+          (_) => _jsonBody({
+            'tag_name': 'v2.6.5+75',
+            'html_url':
+                'https://github.com/hudikhq/hoodik-client/releases/tag/v2.6.5+75',
+          }),
+        );
+        final fetcher = LatestReleaseFetcher(dio: _dioWith(adapter));
+
+        final result = await fetchLatestGitHubClientVersion(fetcher: fetcher);
+
+        expect(result, isNotNull);
+        expect(result!.version, '2.6.5');
+        expect(
+          result.storeUrl,
+          'https://github.com/hudikhq/hoodik-client/releases/tag/v2.6.5+75',
+        );
+        expect(
+          adapter.requests.single.uri.toString(),
+          'https://api.github.com/repos/hudikhq/hoodik-client/releases/latest',
+        );
+      },
+    );
+
+    test('falls back to releases page URL when html_url is absent', () async {
+      final adapter = _ScriptedAdapter(
+        (_) => _jsonBody({'tag_name': 'v2.6.5'}),
+      );
+      final fetcher = LatestReleaseFetcher(dio: _dioWith(adapter));
+
+      final result = await fetchLatestGitHubClientVersion(fetcher: fetcher);
+
+      expect(result, isNotNull);
+      expect(result!.version, '2.6.5');
+      expect(result.storeUrl, kClientGitHubReleasesUrl);
+    });
+
+    test('returns null when GitHub is unreachable', () async {
+      final adapter = _ScriptedAdapter(
+        (options) => throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        ),
+      );
+      final fetcher = LatestReleaseFetcher(dio: _dioWith(adapter));
+
+      expect(await fetchLatestGitHubClientVersion(fetcher: fetcher), isNull);
+    });
+  });
+
+  group('resolveLatestAppVersion', () {
+    const appleVersion = AppStoreVersion(
+      version: '2.6.5',
+      storeUrl: 'https://apps.apple.com/app/id123',
+    );
+    const githubVersion = AppStoreVersion(
+      version: '2.6.5',
+      storeUrl:
+          'https://github.com/hudikhq/hoodik-client/releases/tag/v2.6.5+75',
+    );
+
+    test('queries App Store on Apple platforms', () async {
+      var playChecked = false;
+      var githubCalled = false;
+      final res = await resolveLatestAppVersion(
+        isApple: true,
+        isAndroid: false,
+        playUpdatesAllowed: () async {
+          playChecked = true;
+          return false;
+        },
+        fetchAppStore: () async => appleVersion,
+        fetchGitHubRelease: () async {
+          githubCalled = true;
+          return githubVersion;
+        },
+      );
+      expect(res, same(appleVersion));
+      expect(playChecked, isFalse);
+      expect(githubCalled, isFalse);
+    });
+
+    test(
+      'returns null on Play-installed Android without hitting GitHub',
+      () async {
+        var githubCalled = false;
+        final res = await resolveLatestAppVersion(
+          isApple: false,
+          isAndroid: true,
+          playUpdatesAllowed: () async => true,
+          fetchAppStore: () async => appleVersion,
+          fetchGitHubRelease: () async {
+            githubCalled = true;
+            return githubVersion;
+          },
+        );
+        expect(res, isNull);
+        expect(githubCalled, isFalse);
+      },
+    );
+
+    test('falls back to GitHub Releases on non-Play Android', () async {
+      var appStoreCalled = false;
+      final res = await resolveLatestAppVersion(
+        isApple: false,
+        isAndroid: true,
+        playUpdatesAllowed: () async => false,
+        fetchAppStore: () async {
+          appStoreCalled = true;
+          return appleVersion;
+        },
+        fetchGitHubRelease: () async => githubVersion,
+      );
+      expect(res, same(githubVersion));
+      expect(appStoreCalled, isFalse);
+    });
+
+    test('returns null on unsupported platforms', () async {
+      final res = await resolveLatestAppVersion(
+        isApple: false,
+        isAndroid: false,
+        playUpdatesAllowed: () async => false,
+        fetchAppStore: () async => appleVersion,
+        fetchGitHubRelease: () async => githubVersion,
+      );
+      expect(res, isNull);
+    });
   });
 }
