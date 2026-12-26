@@ -96,7 +96,7 @@ dependencies:
     crypto: ^3.0.8
 
     # UI
-    shimmer: ^3.0.0
+    shimmer: ^4.0.0
     path: ^1.9.1
     uuid: ^4.6.0
     dio_cookie_manager: ^3.5.0
