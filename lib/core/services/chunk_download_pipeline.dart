@@ -47,23 +47,16 @@ class ChunkDownloadPipeline {
   final bool _directTransfer;
 
   ChunkDownloadPipeline({
-    required ApiClient client,
-    required OfflineManager offlineManager,
+    required this._client,
+    required this._offlineManager,
     required TarCapabilityCache tarCapabilityCache,
-    required String accountId,
+    required this._accountId,
     required ChunkDownloadTransport transport,
-    AppDatabase? database,
-    FileCrypto? fileCrypto,
-    TransferManager? transferManager,
-    bool directTransfer = true,
-  }) : _directTransfer = directTransfer,
-       _client = client,
-       _database = database,
-       _fileCrypto = fileCrypto,
-       _offlineManager = offlineManager,
-       _accountId = accountId,
-       _transferManager = transferManager,
-       _runner = ChunkDownloadRunner(
+    this._database,
+    this._fileCrypto,
+    this._transferManager,
+    this._directTransfer = true,
+  }) : _runner = ChunkDownloadRunner(
          transport: transport,
          tarCapabilityCache: tarCapabilityCache,
        );

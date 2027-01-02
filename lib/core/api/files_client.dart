@@ -30,12 +30,7 @@ class FilesClient {
   final String _baseUrl;
   final FilesClientAuth _auth;
 
-  FilesClient(
-    this._dio, {
-    required String baseUrl,
-    required FilesClientAuth auth,
-  }) : _baseUrl = baseUrl,
-       _auth = auth;
+  FilesClient(this._dio, {required this._baseUrl, required this._auth});
 
   /// Client-only ids (the "Shared with me" view's `__shared_with_me__` and
   /// any other `__`-prefixed sentinel) never name a server row. Refuse them

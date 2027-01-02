@@ -1,10 +1,10 @@
 name: hoodik_app
 description: "Hoodik - End-to-End Encrypted Cloud Storage"
 publish_to: "none"
-version: 2.6.5+75
+version: 2.6.6+76
 
 environment:
-    sdk: ^3.11.4
+    sdk: ^3.12.0
 
 dependencies:
     flutter:
@@ -12,8 +12,8 @@ dependencies:
     flutter_localizations:
         sdk: flutter
     intl: any
-    cupertino_icons: ^1.0.8
-    flutter_rust_bridge: 2.11.1
+    cupertino_icons: ^2.0.0
+    flutter_rust_bridge: 2.13.0
 
     # Injectable wall clock — use `clock.now()` instead of `DateTime.now()`
     # so goldens / unit tests can pin "now" via `withClock(Clock.fixed(...))`.
@@ -29,31 +29,26 @@ dependencies:
     dio: ^5.11.1
 
     # Local database (offline cache).
-    # Upper bound: drift 2.34.1 replaced GeneratedDatabase.allSchemaEntities
-    # with schema. drift_dev 2.34.0 is the newest generator that still accepts
-    # analyzer 10 (2.34.1+ needs analyzer ^13, blocked by Flutter 3.41.8's
-    # pinned meta 1.17.0) and it still implements allSchemaEntities. 2.35.x
-    # needs that newer drift_dev, so it stays out on this SDK.
-    drift: ">=2.22.1 <2.34.1"
-    sqlite3_flutter_libs: ^0.5.28
+    drift: ^2.32.1
+    sqlite3_flutter_libs: ^0.6.0+eol
 
     # Key-value preferences (view mode, default landing tab, etc.)
     shared_preferences: ^2.5.6
 
     # File system
     path_provider: ^2.1.6
-    share_plus: ^12.0.2
+    share_plus: ">=12.0.2 <13.1.0"
     file_picker: ^11.0.3
     image_picker: ^1.2.4
 
     # Desktop drag-and-drop
-    desktop_drop: ^0.5.0
+    desktop_drop: ^0.8.0
 
     # Mobile share intent handling
     flutter_sharing_intent: ^2.0.4
 
     # Connectivity
-    connectivity_plus: ^7.3.1
+    connectivity_plus: ">=7.3.1 <7.3.2"
 
     # Permissions. Stay on 11: permission_handler_android 14.1.1 (pulled by
     # 13.0.2) applies a kotlin {} block without the Kotlin plugin, so
@@ -63,6 +58,10 @@ dependencies:
 
     # Biometric authentication
     local_auth: ^3.0.2
+    # Stay on 9: v11 removed encryptedSharedPreferences and legacy ciphers with
+    # no direct migration path from v9 (permanent data loss on Android for users
+    # upgrading from 2.6.5 or earlier) and requires compileSdk 37. v10 also
+    # changed iOS/macOS accessibility filtering and defaults resetOnError: true.
     flutter_secure_storage: ^9.2.4
 
     # Preview
@@ -80,23 +79,19 @@ dependencies:
     # App-update nudge: Google Play in-app updates (Android) + running-version
     # lookup for the App Store version check (iOS/macOS)
     in_app_update: ^4.2.3
-    package_info_plus: ^9.0.1
+    package_info_plus: ">=9.0.1 <10.1.0"
 
     # Notes — PDF export of markdown content (parser + PDF builder + share sheet)
     pdf: ^3.11.0
     printing: ^5.13.0
-    # Transitive of pdf and printing. image 4.11.0 calls
-    # ZLibDecoder.decodeLazy, which archive 4.0.9 does not have. pdf 3.12.0
-    # (newest pdf on Dart 3.11) caps archive at <4.1.0, and image 4.11.1
-    # requires archive ^4.4.0, so 4.11.x cannot resolve here.
-    image: ">=4.1.0 <4.11.0"
+    image: ^4.10.0
     markdown: ^7.3.0
 
     # Hashing (streaming SHA-256 for isolates)
     crypto: ^3.0.8
 
     # UI
-    shimmer: ^3.0.0
+    shimmer: ^4.0.0
     path: ^1.9.1
     uuid: ^4.6.0
     dio_cookie_manager: ^3.5.0
@@ -105,7 +100,7 @@ dependencies:
         path: rust_builder
     background_downloader: ^9.5.4
     tray_manager: ^0.5.2
-    app_links: ^7.0.0
+    app_links: ^7.2.2
 
 dev_dependencies:
     flutter_test:
@@ -148,6 +143,11 @@ flutter_launcher_icons:
 
 flutter:
     uses-material-design: true
+    # Stay on CocoaPods until Patrol is out of dev_dependencies or SPM supports
+    # stripping dev-only plugins from Release builds (ios/Podfile strips
+    # patrol.framework from Release to avoid App Store ITMS-90338 rejection).
+    config:
+        enable-swift-package-manager: false
     generate: true
     assets:
         - assets/editor/

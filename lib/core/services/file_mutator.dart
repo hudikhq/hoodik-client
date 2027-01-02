@@ -23,20 +23,15 @@ class FileMutator {
   final SharedFolderUpload? _sharedUpload;
 
   FileMutator({
-    required ApiClient client,
-    required FileCrypto fileCrypto,
+    required this._client,
+    required this._fileCrypto,
     required String publicKeyPem,
     Future<String> Function()? resolveOwnWrapPublicKey,
-    String defaultCipher = 'aegis128l',
-    SharedFolderTargetResolver? sharedTarget,
-    SharedFolderUpload? sharedUpload,
-  }) : _client = client,
-       _fileCrypto = fileCrypto,
-       _ownWrapPublicKey =
-           resolveOwnWrapPublicKey ?? (() async => publicKeyPem),
-       _defaultCipher = defaultCipher,
-       _sharedTarget = sharedTarget,
-       _sharedUpload = sharedUpload;
+    this._defaultCipher = 'aegis128l',
+    this._sharedTarget,
+    this._sharedUpload,
+  }) : _ownWrapPublicKey =
+           resolveOwnWrapPublicKey ?? (() async => publicKeyPem);
 
   /// Create a new encrypted folder. Generates a per-folder symmetric key
   /// the owner can later use to encrypt names of children, hashes the

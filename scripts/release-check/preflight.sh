@@ -67,11 +67,11 @@ if ! command -v patrol >/dev/null 2>&1; then
   rc_banner_warn "$STEP" "patrol_cli not installed — run: dart pub global activate patrol_cli"
 fi
 
-# Flutter version: require 3.41.x per spec.
+# Flutter version: require 3.44.x per spec.
 FLUTTER_VERSION="$(flutter --version 2>/dev/null | head -1 | awk '{print $2}')"
 case "$FLUTTER_VERSION" in
-  3.41.*) ;;
-  *) rc_banner_warn "$STEP" "flutter $FLUTTER_VERSION (spec targets 3.41.x)" ;;
+  3.44.*) ;;
+  *) rc_banner_warn "$STEP" "flutter $FLUTTER_VERSION (spec targets 3.44.x)" ;;
 esac
 
 # Dart version: require 3.11.x per spec.

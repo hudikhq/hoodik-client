@@ -41,14 +41,11 @@ class FileOperations {
   final FileCrypto _fileCrypto;
 
   FileOperations._({
-    required FileMutator mutator,
-    required FileUploader uploader,
-    required FileDownloader downloader,
-    required FileCrypto fileCrypto,
-  }) : _mutator = mutator,
-       _uploader = uploader,
-       _downloader = downloader,
-       _fileCrypto = fileCrypto;
+    required this._mutator,
+    required this._uploader,
+    required this._downloader,
+    required this._fileCrypto,
+  });
 
   factory FileOperations({
     required ApiClient client,

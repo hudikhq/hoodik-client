@@ -29,10 +29,9 @@ class SharingUnavailableException implements Exception {
 /// The caller's own, never-shared trees keep the owner-only create path.
 class SharedFolderTargetResolver {
   SharedFolderTargetResolver({
-    required FilesClient files,
-    required bool sharingEnabled,
-  }) : _files = files,
-       _sharingEnabled = sharingEnabled;
+    required this._files,
+    required this._sharingEnabled,
+  });
 
   final FilesClient _files;
 

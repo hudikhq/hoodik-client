@@ -59,14 +59,11 @@ class ReindexProgress {
 /// is simply "whatever is still pending".
 class ReindexService {
   ReindexService({
-    required ApiClient client,
-    required FileCrypto fileCrypto,
-    required String fingerprint,
-    FileDownloader? downloader,
-  }) : _client = client,
-       _fileCrypto = fileCrypto,
-       _fingerprint = fingerprint,
-       _downloader = downloader;
+    required this._client,
+    required this._fileCrypto,
+    required this._fingerprint,
+    this._downloader,
+  });
 
   final ApiClient _client;
   final FileCrypto _fileCrypto;

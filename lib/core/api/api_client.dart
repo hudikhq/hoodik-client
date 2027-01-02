@@ -109,22 +109,18 @@ class ApiClient implements FilesClientAuth {
   late final SharesGroupsClient shareGroups = SharesGroupsClient(_dio);
   late final AdminClient admin = AdminClient(_dio);
 
-  ApiClient._({
-    required this.baseUrl,
-    required CookieJar cookieJar,
-    this.cookieDir,
-  }) : _cookieJar = cookieJar,
-       _dio = Dio(
-         BaseOptions(
-           baseUrl: baseUrl,
-           connectTimeout: const Duration(seconds: 15),
-           receiveTimeout: const Duration(seconds: 60),
-           headers: {
-             'Content-Type': 'application/json',
-             clientIdentityHeader: clientIdentity,
-           },
-         ),
-       ) {
+  ApiClient._({required this.baseUrl, required this._cookieJar, this.cookieDir})
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: baseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 60),
+          headers: {
+            'Content-Type': 'application/json',
+            clientIdentityHeader: clientIdentity,
+          },
+        ),
+      ) {
     // Header-auth interceptor: inject Authorization + x-auth-refresh on
     // every request when operating in header mode. Must run BEFORE
     // CookieManager so the headers are present for the request.

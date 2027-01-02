@@ -17,16 +17,12 @@ class BinaryUploadMetadata {
   final SharedFolderUpload? _sharedUpload;
 
   BinaryUploadMetadata({
-    required ApiClient client,
-    required FileCrypto fileCrypto,
-    required String publicKeyPem,
-    SharedFolderTargetResolver? sharedTarget,
-    SharedFolderUpload? sharedUpload,
-  }) : _client = client,
-       _fileCrypto = fileCrypto,
-       _publicKeyPem = publicKeyPem,
-       _sharedTarget = sharedTarget,
-       _sharedUpload = sharedUpload;
+    required this._client,
+    required this._fileCrypto,
+    required this._publicKeyPem,
+    this._sharedTarget,
+    this._sharedUpload,
+  });
 
   /// Create the file row for an upload landing in [parentDirId] and return the
   /// `{'id': ...}` the chunk pipeline uploads against.

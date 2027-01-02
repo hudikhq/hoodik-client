@@ -16,10 +16,9 @@ class ChunkDownloadRunner {
   final TarCapabilityCache _tarCapabilityCache;
 
   const ChunkDownloadRunner({
-    required ChunkDownloadTransport transport,
-    required TarCapabilityCache tarCapabilityCache,
-  }) : _transport = transport,
-       _tarCapabilityCache = tarCapabilityCache;
+    required this._transport,
+    required this._tarCapabilityCache,
+  });
 
   /// Run the download, preferring the tar endpoint. Drops back to
   /// per-chunk when the cache says the server doesn't speak tar or when

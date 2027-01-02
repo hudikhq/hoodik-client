@@ -87,15 +87,13 @@ class AuthService {
     this._securePinStorage, {
     CryptoService crypto = const CryptoService(),
     DeviceKeyVault? deviceKeyVault,
-    ApiClientFactory clientFactory = _defaultClientFactory,
+    this._clientFactory = _defaultClientFactory,
     OpaqueAccountMemory? opaqueAccounts,
-    OpaqueLoginCrypto opaqueLogin = const OpaqueLoginCrypto(),
+    this._opaqueLogin = const OpaqueLoginCrypto(),
   }) : _crypto = crypto,
        _ownWrap = OwnWrappingKey(crypto),
        _vault = deviceKeyVault ?? DeviceKeyVault(crypto: crypto),
-       _clientFactory = clientFactory,
-       _opaqueAccounts = opaqueAccounts ?? OpaqueAccountMemory(),
-       _opaqueLogin = opaqueLogin;
+       _opaqueAccounts = opaqueAccounts ?? OpaqueAccountMemory();
 
   ApiClient? get activeClient => _activeClient;
   Account? get activeAccount => _activeAccount;

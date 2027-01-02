@@ -13,8 +13,7 @@ import '../../../core/theme/hoodik_scheme.dart';
 /// any they don't want to share, then hand the remainder to the native
 /// share sheet or the clipboard.
 class LogRedactorScreen extends StatefulWidget {
-  const LogRedactorScreen({super.key, LogExportService? serviceOverride})
-    : _serviceOverride = serviceOverride;
+  const LogRedactorScreen({super.key, this._serviceOverride});
 
   final LogExportService? _serviceOverride;
 

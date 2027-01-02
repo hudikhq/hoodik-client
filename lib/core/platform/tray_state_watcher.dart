@@ -30,12 +30,10 @@ class TrayStateWatcher {
   bool _refreshInFlight = false;
 
   TrayStateWatcher({
-    required TrayObservedState Function() readState,
-    required Future<void> Function(TrayObservedState state) onChanged,
-    Duration interval = const Duration(milliseconds: 300),
-  }) : _readState = readState,
-       _onChanged = onChanged,
-       _interval = interval;
+    required this._readState,
+    required this._onChanged,
+    this._interval = const Duration(milliseconds: 300),
+  });
 
   bool get isRunning => _timer != null;
 

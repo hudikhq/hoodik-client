@@ -22,14 +22,11 @@ class AuditingMcpToolDispatcher implements McpToolDispatcher {
   final String? Function() _accountIdResolver;
 
   AuditingMcpToolDispatcher({
-    required McpToolDispatcher inner,
-    required McpAuditLogger logger,
-    required String Function() bearerTokenResolver,
-    required String? Function() accountIdResolver,
-  }) : _inner = inner,
-       _logger = logger,
-       _bearerTokenResolver = bearerTokenResolver,
-       _accountIdResolver = accountIdResolver;
+    required this._inner,
+    required this._logger,
+    required this._bearerTokenResolver,
+    required this._accountIdResolver,
+  });
 
   @override
   Future<Map<String, dynamic>> handleToolCall(McpRequest request) async {

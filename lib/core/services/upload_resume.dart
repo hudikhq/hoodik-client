@@ -19,10 +19,9 @@ class UploadResume {
     required this.cipher,
     required this.fileKey,
     required this.uploadedChunks,
-    required String? sha256,
-    required FileCrypto fileCrypto,
-  }) : _sha256 = sha256,
-       _fileCrypto = fileCrypto;
+    required this._sha256,
+    required this._fileCrypto,
+  });
 
   final String fileId;
   final String cipher;

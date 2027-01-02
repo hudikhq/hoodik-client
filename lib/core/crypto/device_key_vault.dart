@@ -33,9 +33,8 @@ class DeviceKeyVault {
 
   DeviceKeyVault({
     HardwareKeyStore? keychain,
-    CryptoService crypto = const CryptoService(),
-  }) : _keychain = keychain ?? HardwareKeyStore(),
-       _crypto = crypto;
+    this._crypto = const CryptoService(),
+  }) : _keychain = keychain ?? HardwareKeyStore();
 
   static const _keyPrefix = 'hoodik_devkey_';
   static const _formatV2 = 0x02;

@@ -82,12 +82,10 @@ class SyncService extends ChangeNotifier {
   bool _disposed = false;
 
   SyncService({
-    required AppDatabase db,
-    required ConnectivityService connectivity,
+    required this._db,
+    required this._connectivity,
     DateTime Function()? clock,
-  }) : _db = db,
-       _connectivity = connectivity,
-       _clock = clock ?? DateTime.now {
+  }) : _clock = clock ?? DateTime.now {
     _connectivity.onReconnected = _onReconnected;
   }
 

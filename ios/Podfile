@@ -54,6 +54,10 @@ post_install do |installer|
       # Xcode 26 enables "Explicitly Built Modules" by default, which breaks
       # Flutter plugins whose ObjC headers #import <Flutter/Flutter.h>.
       config.build_settings['SWIFT_ENABLE_EXPLICIT_MODULES'] = 'NO'
+      # Xcode 27 rejects pod deployment targets below 15.0 as Target Integrity errors.
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
 
       # Patrol's iOS code is wrapped in `#if PATROL_ENABLED` — without this
       # flag, PatrolServer.init() and .start() are empty stubs, server.appReady

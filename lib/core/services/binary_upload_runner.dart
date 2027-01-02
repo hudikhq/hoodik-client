@@ -27,8 +27,7 @@ typedef PerChunkUploadFn = Future<void> Function();
 class BinaryUploadRunner {
   final UploadTarTransport _tarTransport;
 
-  const BinaryUploadRunner({required UploadTarTransport tarTransport})
-    : _tarTransport = tarTransport;
+  const BinaryUploadRunner({required this._tarTransport});
 
   /// Try the tar upload path and return `true` when it succeeded. Returns
   /// `false` and runs [perChunk] when the tar attempt raises a

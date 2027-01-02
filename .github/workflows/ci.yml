@@ -36,7 +36,7 @@ jobs:
 
             - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
-                  flutter-version: "3.41.x"
+                  flutter-version: "3.44.x"
                   channel: stable
 
             # Use taiki-e/install-action's `@just` shorthand: it pulls
@@ -118,7 +118,7 @@ jobs:
 
             - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
-                  flutter-version: "3.41.x"
+                  flutter-version: "3.44.x"
                   channel: stable
 
             - run: flutter pub get --enforce-lockfile
@@ -193,7 +193,7 @@ jobs:
 
             - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
-                  flutter-version: "3.41.x"
+                  flutter-version: "3.44.x"
                   channel: stable
 
             - uses: taiki-e/install-action@262ea96a68a4effc27379c07c676063a76c6e740 # just
@@ -271,7 +271,7 @@ jobs:
 
             - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               with:
-                  flutter-version: "3.41.x"
+                  flutter-version: "3.44.x"
                   channel: stable
 
             - uses: taiki-e/install-action@262ea96a68a4effc27379c07c676063a76c6e740 # just
