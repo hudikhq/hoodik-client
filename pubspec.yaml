@@ -95,7 +95,10 @@ dependencies:
     path: ^1.9.1
     uuid: ^4.6.0
     dio_cookie_manager: ^3.5.0
-    cookie_jar: ^4.0.9
+    # Keep 4.0.9: 4.0.10 and later discard Secure session cookies received over
+    # HTTP. Hoodik marks session cookies Secure by default, including for
+    # self-hosted HTTP servers.
+    cookie_jar: ">=4.0.9 <4.0.10"
     hoodik_mobile:
         path: rust_builder
     background_downloader: ^9.5.4
