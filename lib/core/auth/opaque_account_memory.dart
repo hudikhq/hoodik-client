@@ -8,8 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// removal do not clear it, so a later sign-in on this device still knows
 /// the account.
 class OpaqueAccountMemory {
-  OpaqueAccountMemory({SharedPreferences? preferences})
-    : _preferences = preferences;
+  OpaqueAccountMemory({this._preferences});
 
   /// Preferences key. Public so tests can seed and read the same list.
   static const storageKey = 'auth.opaqueAccounts';

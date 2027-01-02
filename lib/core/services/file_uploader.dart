@@ -74,36 +74,23 @@ class FileUploader {
   final Map<String, _QueuedNoteSave> _queuedNoteSaves = {};
 
   FileUploader({
-    required ApiClient client,
-    required FileCrypto fileCrypto,
+    required this._client,
+    required this._fileCrypto,
     required String publicKeyPem,
     Future<String> Function()? resolveOwnWrapPublicKey,
-    String defaultCipher = 'aegis128l',
-    TransferManager? transferManager,
-    WorkerManager? workerManager,
-    OfflineManager? offlineManager,
-    BackgroundUploadService? backgroundUploadService,
-    DirectChunkUploadService? directUpload,
-    UploadTarTransport? uploadTarTransport,
-    bool tarSupported = true,
-    String? accountId,
-    SharedFolderTargetResolver? sharedTarget,
-    SharedFolderUpload? sharedUpload,
-  }) : _client = client,
-       _fileCrypto = fileCrypto,
-       _ownWrapPublicKey =
-           resolveOwnWrapPublicKey ?? (() async => publicKeyPem),
-       _defaultCipher = defaultCipher,
-       _transferManager = transferManager,
-       _workerManager = workerManager,
-       _offlineManager = offlineManager,
-       _backgroundUploadService = backgroundUploadService,
-       _directUpload = directUpload,
-       _uploadTarTransport = uploadTarTransport,
-       _tarSupported = tarSupported,
-       _accountId = accountId,
-       _sharedTarget = sharedTarget,
-       _sharedUpload = sharedUpload;
+    this._defaultCipher = 'aegis128l',
+    this._transferManager,
+    this._workerManager,
+    this._offlineManager,
+    this._backgroundUploadService,
+    this._directUpload,
+    this._uploadTarTransport,
+    this._tarSupported = true,
+    this._accountId,
+    this._sharedTarget,
+    this._sharedUpload,
+  }) : _ownWrapPublicKey =
+           resolveOwnWrapPublicKey ?? (() async => publicKeyPem);
 
   /// Mark the main-thread upload loop for [fileId] as cancelled. The next
   /// chunk-boundary check throws [TransferCancelledException]; background

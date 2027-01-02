@@ -5908,7 +5908,7 @@ final class $$ServersTableReferences
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
     db.accounts,
-    aliasName: $_aliasNameGenerator(db.servers.id, db.accounts.serverId),
+    aliasName: 'servers__id__accounts__server_id',
   );
 
   $$AccountsTableProcessedTableManager get accountsRefs {
@@ -6151,7 +6151,7 @@ class $$ServersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$ServersTable, Server>(table),
                   $$ServersTableReferences(db, table, e),
                 ),
               )
@@ -6164,14 +6164,19 @@ class $$ServersTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (accountsRefs)
-                    await $_getPrefetchedData<Server, $ServersTable, Account>(
+                    await $_getPrefetchedDataByColumns<
+                      Server,
+                      $ServersTable,
+                      Account,
+                      $AccountsTable
+                    >(
                       currentTable: table,
                       referencedTable: $$ServersTableReferences
                           ._accountsRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$ServersTableReferences(db, table, p0).accountsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.serverId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'server_id',
                       typedResults: items,
                     ),
                 ];
@@ -6245,8 +6250,8 @@ final class $$AccountsTableReferences
     extends BaseReferences<_$AppDatabase, $AccountsTable, Account> {
   $$AccountsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ServersTable _serverIdTable(_$AppDatabase db) => db.servers
-      .createAlias($_aliasNameGenerator(db.accounts.serverId, db.servers.id));
+  static $ServersTable _serverIdTable(_$AppDatabase db) =>
+      db.servers.createAlias('accounts__server_id__servers__id');
 
   $$ServersTableProcessedTableManager get serverId {
     final $_column = $_itemColumn<String>('server_id')!;
@@ -6265,7 +6270,7 @@ final class $$AccountsTableReferences
   static MultiTypedResultKey<$CachedFilesTable, List<CachedFile>>
   _cachedFilesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.cachedFiles,
-    aliasName: $_aliasNameGenerator(db.accounts.id, db.cachedFiles.accountId),
+    aliasName: 'accounts__id__cached_files__account_id',
   );
 
   $$CachedFilesTableProcessedTableManager get cachedFilesRefs {
@@ -6782,7 +6787,7 @@ class $$AccountsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$AccountsTable, Account>(table),
                   $$AccountsTableReferences(db, table, e),
                 ),
               )
@@ -6826,10 +6831,11 @@ class $$AccountsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (cachedFilesRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       Account,
                       $AccountsTable,
-                      CachedFile
+                      CachedFile,
+                      $CachedFilesTable
                     >(
                       currentTable: table,
                       referencedTable: $$AccountsTableReferences
@@ -6839,8 +6845,8 @@ class $$AccountsTableTableManager
                         table,
                         p0,
                       ).cachedFilesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.accountId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'account_id',
                       typedResults: items,
                     ),
                 ];
@@ -6913,9 +6919,7 @@ final class $$CachedFilesTableReferences
   $$CachedFilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $AccountsTable _accountIdTable(_$AppDatabase db) =>
-      db.accounts.createAlias(
-        $_aliasNameGenerator(db.cachedFiles.accountId, db.accounts.id),
-      );
+      db.accounts.createAlias('cached_files__account_id__accounts__id');
 
   $$AccountsTableProcessedTableManager get accountId {
     final $_column = $_itemColumn<String>('account_id')!;
@@ -7368,7 +7372,7 @@ class $$CachedFilesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable(table),
+                  e.readTable<$CachedFilesTable, CachedFile>(table),
                   $$CachedFilesTableReferences(db, table, e),
                 ),
               )
@@ -7652,7 +7656,16 @@ class $$OfflineFilesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$OfflineFilesTable, OfflineFile>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OfflineFilesTable,
+                    OfflineFile
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -7911,7 +7924,16 @@ class $$PendingUploadsTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PendingUploadsTable, PendingUpload>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingUploadsTable,
+                    PendingUpload
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -8174,7 +8196,16 @@ class $$PendingDownloadsTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$PendingDownloadsTable, PendingDownload>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingDownloadsTable,
+                    PendingDownload
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -8502,7 +8533,16 @@ class $$McpSettingsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$McpSettingsTable, McpSetting>(table),
+                  BaseReferences<_$AppDatabase, $McpSettingsTable, McpSetting>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -8780,7 +8820,16 @@ class $$McpAuditLogTableTableManager
                 durationMs: durationMs,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$McpAuditLogTable, McpAuditLogData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $McpAuditLogTable,
+                    McpAuditLogData
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -9038,7 +9087,18 @@ class $$TrustedFingerprintsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$TrustedFingerprintsTable, TrustedFingerprint>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $TrustedFingerprintsTable,
+                    TrustedFingerprint
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

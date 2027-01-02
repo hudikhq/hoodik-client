@@ -112,14 +112,12 @@ class BackgroundDownloaderChunkTransport implements ChunkDownloadTransport {
 
   @visibleForTesting
   BackgroundDownloaderChunkTransport.forTesting({
-    required TarDownloadBackend backend,
-    required Future<String> Function(String) stagingTarPath,
+    required this._backend,
+    required this._stagingTarPath,
     required DirectChunkDownloadService directChunks,
     TransferProgressReader? readProgress,
-  }) : _backend = backend,
-       _direct = directChunks,
-       _readProgress = readProgress ?? _readRustProgress,
-       _stagingTarPath = stagingTarPath;
+  }) : _direct = directChunks,
+       _readProgress = readProgress ?? _readRustProgress;
 
   static (int, int)? _readRustProgress(String fileId) {
     final progress = rust.getTransferProgress(fileId: fileId);

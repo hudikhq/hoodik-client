@@ -45,24 +45,16 @@ class FileDownloader {
   final Set<String> _cancelledFileIds = {};
 
   FileDownloader({
-    required ApiClient client,
-    required FileCrypto fileCrypto,
-    TransferManager? transferManager,
-    OfflineManager? offlineManager,
-    TarCapabilityCache? tarCapabilityCache,
-    ChunkDownloadTransport? chunkDownloadTransport,
-    AppDatabase? database,
-    String? accountId,
-    bool directTransfer = true,
-  }) : _client = client,
-       _database = database,
-       _fileCrypto = fileCrypto,
-       _transferManager = transferManager,
-       _offlineManager = offlineManager,
-       _tarCapabilityCache = tarCapabilityCache,
-       _chunkDownloadTransport = chunkDownloadTransport,
-       _directTransfer = directTransfer,
-       _accountId = accountId {
+    required this._client,
+    required this._fileCrypto,
+    this._transferManager,
+    this._offlineManager,
+    this._tarCapabilityCache,
+    this._chunkDownloadTransport,
+    this._database,
+    this._accountId,
+    this._directTransfer = true,
+  }) {
     _offlineManager?.activeTransferIds = () {
       final ids = <String>{};
       for (final t in _transferManager?.activeTransfers ?? const []) {

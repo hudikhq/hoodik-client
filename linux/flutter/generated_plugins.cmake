@@ -3,14 +3,13 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  app_links_linux
   desktop_drop
   file_selector_linux
   flutter_secure_storage_linux
-  gtk
   media_kit_libs_linux
   media_kit_video
   printing
-  sqlite3_flutter_libs
   tray_manager
   url_launcher_linux
 )

@@ -155,17 +155,13 @@ class TrayService with TrayListener {
   bool _initialized = false;
 
   TrayService({
-    required TrayCallbacks callbacks,
+    required this._callbacks,
     TrayBackend? backend,
-    String iconAssetPath = 'assets/icon.png',
-    String runningIconAssetPath = 'assets/icon_mcp_running.png',
-    Future<void> Function()? onDispose,
-  }) : _callbacks = callbacks,
-       _backend =
-           backend ?? (isDesktop ? _RealTrayBackend() : NoopTrayBackend()),
-       _iconAssetPath = iconAssetPath,
-       _runningIconAssetPath = runningIconAssetPath,
-       _onDispose = onDispose;
+    this._iconAssetPath = 'assets/icon.png',
+    this._runningIconAssetPath = 'assets/icon_mcp_running.png',
+    this._onDispose,
+  }) : _backend =
+           backend ?? (isDesktop ? _RealTrayBackend() : NoopTrayBackend());
 
   /// True on desktop platforms where the tray actually installs.
   bool get isSupported => isDesktop;

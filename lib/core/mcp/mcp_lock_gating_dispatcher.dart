@@ -49,22 +49,15 @@ class LockGatingMcpToolDispatcher implements McpToolDispatcher {
   final Logger _log;
 
   LockGatingMcpToolDispatcher({
-    required McpToolDispatcher inner,
-    required McpAuditLogger auditLogger,
-    required bool Function() isLockedResolver,
-    required bool Function() allowReadOnlyWhileLockedResolver,
+    required this._inner,
+    required this._auditLogger,
+    required this._isLockedResolver,
+    required this._allowReadOnlyWhileLockedResolver,
     bool Function()? fullAccessWhileLockedResolver,
-    required String Function() bearerTokenResolver,
-    required String? Function() accountIdResolver,
-    Logger log = const Logger('mcp.dispatch'),
-  }) : _inner = inner,
-       _auditLogger = auditLogger,
-       _isLockedResolver = isLockedResolver,
-       _allowReadOnlyWhileLockedResolver = allowReadOnlyWhileLockedResolver,
-       _fullAccessWhileLockedResolver = fullAccessWhileLockedResolver ?? _never,
-       _bearerTokenResolver = bearerTokenResolver,
-       _accountIdResolver = accountIdResolver,
-       _log = log;
+    required this._bearerTokenResolver,
+    required this._accountIdResolver,
+    this._log = const Logger('mcp.dispatch'),
+  }) : _fullAccessWhileLockedResolver = fullAccessWhileLockedResolver ?? _never;
 
   @override
   Future<Map<String, dynamic>> handleToolCall(McpRequest request) async {

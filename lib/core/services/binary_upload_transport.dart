@@ -73,10 +73,9 @@ class BackgroundDownloaderUploadTarTransport implements UploadTarTransport {
 
   @visibleForTesting
   BackgroundDownloaderUploadTarTransport.forTesting({
-    required TarUploadBackend backend,
-    required Future<String> Function(String) stagingTarPath,
-  }) : _backend = backend,
-       _stagingTarPath = stagingTarPath;
+    required this._backend,
+    required this._stagingTarPath,
+  });
 
   @override
   Future<UploadTarResult> uploadAsTar({

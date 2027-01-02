@@ -20,12 +20,10 @@ import '../utils/log_file_sink.dart';
 /// means the UI can stay thin and the logic is easy to unit-test.
 class LogExportService {
   LogExportService({
-    LogFileSink? sinkOverride,
-    Directory? tempDirOverride,
+    this._sinkOverride,
+    this._tempDirOverride,
     DateTime Function()? nowOverride,
-  }) : _sinkOverride = sinkOverride,
-       _tempDirOverride = tempDirOverride,
-       _now = nowOverride ?? DateTime.now;
+  }) : _now = nowOverride ?? DateTime.now;
 
   final LogFileSink? _sinkOverride;
   final Directory? _tempDirOverride;

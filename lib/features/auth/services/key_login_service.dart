@@ -38,16 +38,13 @@ final keyLoginServiceProvider = Provider<KeyLoginService>((ref) {
 /// used only to sign locally; it is never sent anywhere.
 class KeyLoginService {
   KeyLoginService({
-    required AuthService authService,
-    required CryptoService crypto,
-    required AppDatabase db,
+    required this._authService,
+    required this._crypto,
+    required this._db,
     ApiClient Function({required String baseUrl})? createProbeClient,
     Future<ApiClient> Function({required String baseUrl, String? accountId})?
     createAccountClient,
-  }) : _authService = authService,
-       _crypto = crypto,
-       _db = db,
-       _createProbeClient = createProbeClient ?? ApiClient.createTemporary,
+  }) : _createProbeClient = createProbeClient ?? ApiClient.createTemporary,
        _createAccountClient = createAccountClient ?? ApiClient.create;
 
   final AuthService _authService;

@@ -51,20 +51,14 @@ class RateLimitingMcpToolDispatcher implements McpToolDispatcher {
   RateLimitSettings? _lastSettings;
 
   RateLimitingMcpToolDispatcher({
-    required McpToolDispatcher inner,
-    required McpAuditLogger auditLogger,
-    required RateLimitSettings Function() settingsResolver,
-    required String Function() bearerTokenResolver,
-    required String? Function() accountIdResolver,
-    Clock clock = DateTime.now,
-    Logger log = const Logger('mcp.dispatch'),
-  }) : _inner = inner,
-       _auditLogger = auditLogger,
-       _settingsResolver = settingsResolver,
-       _bearerTokenResolver = bearerTokenResolver,
-       _accountIdResolver = accountIdResolver,
-       _clock = clock,
-       _log = log;
+    required this._inner,
+    required this._auditLogger,
+    required this._settingsResolver,
+    required this._bearerTokenResolver,
+    required this._accountIdResolver,
+    this._clock = DateTime.now,
+    this._log = const Logger('mcp.dispatch'),
+  });
 
   @override
   Future<Map<String, dynamic>> handleToolCall(McpRequest request) async {

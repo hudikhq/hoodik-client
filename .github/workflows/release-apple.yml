@@ -116,7 +116,7 @@ jobs:
             - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
               if: steps.store.outputs.ios_uploaded != 'true' || steps.store.outputs.macos_uploaded != 'true'
               with:
-                  flutter-version: "3.41.x"
+                  flutter-version: "3.44.x"
                   channel: stable
 
             # All three Apple certs go into one keychain. The iOS import creates the
